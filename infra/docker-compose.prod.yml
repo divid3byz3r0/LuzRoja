@@ -1,0 +1,85 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - web
+
+  frontend:
+    build:
+      context: ../frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    expose:
+      - "4000"
+    networks:
+      - web
+
+  backend:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    env_file:
+      - ../backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://model_ads:model_ads@postgres:5432/model_ads
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - web
+      - private
+
+  scheduler:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    env_file:
+      - ../backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://model_ads:model_ads@postgres:5432/model_ads
+    command: python -m app.scheduler.jobs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - private
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: model_ads
+      POSTGRES_USER: model_ads
+      POSTGRES_PASSWORD: model_ads
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U model_ads -d model_ads"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - private
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  web:
+  private:

@@ -1,0 +1,32 @@
+# Env/secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+firebase-service-account*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node/Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# OS/IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Docker/local data
+infra/postgres-data/

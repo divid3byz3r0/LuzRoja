@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" role="img" aria-labelledby="title desc">
+  <title id="title">Old railroad lamppost with a red light</title>
+  <desc id="desc">A moody noir illustration of a vintage railroad lamppost glowing red against a black night background.</desc>
+  <defs>
+    <!-- Large atmospheric glow centered on the lamp -->
+    <radialGradient id="atmo" cx="67%" cy="35%" r="45%">
+      <stop offset="0%" stop-color="#e0232a" stop-opacity="0.55"/>
+      <stop offset="25%" stop-color="#b0171d" stop-opacity="0.30"/>
+      <stop offset="60%" stop-color="#6b0d11" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Tight core glow -->
+    <radialGradient id="coreGlow" cx="67%" cy="35%" r="18%">
+      <stop offset="0%" stop-color="#ff8a8a" stop-opacity="0.75"/>
+      <stop offset="35%" stop-color="#d7262d" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#d7262d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lampCore" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#ffe1e1"/>
+      <stop offset="22%" stop-color="#ff5757"/>
+      <stop offset="65%" stop-color="#c11d22"/>
+      <stop offset="100%" stop-color="#7d0e12"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" x2="1">
+      <stop offset="0%" stop-color="#1e1e1e"/>
+      <stop offset="32%" stop-color="#6f6f6f"/>
+      <stop offset="50%" stop-color="#cfcfcf"/>
+      <stop offset="68%" stop-color="#5a5a5a"/>
+      <stop offset="100%" stop-color="#141414"/>
+    </linearGradient>
+    <linearGradient id="metalDark" x1="0" x2="1">
+      <stop offset="0%" stop-color="#0e0e0e"/>
+      <stop offset="50%" stop-color="#3f3f3f"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#151515"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </linearGradient>
+    <filter id="blurSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="blurMist" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="1600" fill="#070707"/>
+  <rect width="1200" height="1600" fill="url(#atmo)"/>
+  <rect width="1200" height="1600" fill="url(#coreGlow)"/>
+
+  <!-- Subtle fog layers -->
+  <g fill="#b9b9b9" opacity="0.05" filter="url(#blurMist)">
+    <ellipse cx="330" cy="1150" rx="280" ry="46"/>
+    <ellipse cx="800" cy="1220" rx="360" ry="54"/>
+    <ellipse cx="560" cy="1310" rx="460" ry="60"/>
+  </g>
+
+  <!-- Distant rail hint -->
+  <g opacity="0.25">
+    <path d="M0 1300 L1200 1300" stroke="#2a2a2a" stroke-width="3"/>
+    <path d="M0 1322 L1200 1322" stroke="#221b1b" stroke-width="2"/>
+  </g>
+
+  <!-- Ground -->
+  <path d="M0 1300 C180 1282 360 1274 600 1276 C840 1278 1020 1288 1200 1304 L1200 1600 L0 1600 Z" fill="url(#groundGrad)"/>
+
+  <!-- Red light pool on ground -->
+  <ellipse cx="740" cy="1290" rx="230" ry="30" fill="#d7262d" opacity="0.14" filter="url(#blurSoft)"/>
+  <ellipse cx="720" cy="1290" rx="90" ry="14" fill="#ff4a4a" opacity="0.10" filter="url(#blurSoft)"/>
+
+  <!-- Lamppost -->
+  <g>
+    <!-- Base -->
+    <path d="M470 1290 L730 1290 L700 1230 L500 1230 Z" fill="url(#metalDark)"/>
+    <path d="M500 1230 L700 1230 L682 1192 L518 1192 Z" fill="url(#metal)"/>
+    <rect x="546" y="1132" width="108" height="64" rx="8" fill="url(#metalDark)"/>
+    <rect x="560" y="1086" width="80" height="52" rx="6" fill="url(#metal)"/>
+
+    <!-- Pole -->
+    <rect x="582" y="646" width="36" height="446" rx="9" fill="url(#metalDark)"/>
+    <rect x="589" y="652" width="9" height="434" rx="4" fill="#e6e6e6" opacity="0.28"/>
+    <!-- Rings -->
+    <g fill="url(#metal)">
+      <rect x="566" y="1050" width="68" height="18" rx="5"/>
+      <rect x="572" y="906" width="56" height="14" rx="5"/>
+      <rect x="572" y="786" width="56" height="14" rx="5"/>
+      <rect x="566" y="686" width="68" height="18" rx="5"/>
+    </g>
+
+    <!-- Bracket/arm -->
+    <path d="M600 706 C600 666 640 646 700 646 L756 646" fill="none" stroke="url(#metal)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M600 706 C600 674 642 656 700 656 L752 656" fill="none" stroke="#f2f2f2" stroke-width="2" opacity="0.22"/>
+    <path d="M646 646 L646 706 L606 706" fill="none" stroke="#333333" stroke-width="8"/>
+    <circle cx="646" cy="706" r="10" fill="#666666" stroke="#d7d7d7" stroke-width="2"/>
+
+    <!-- Lamp top -->
+    <path d="M761 476 L841 476 L820 436 L782 436 Z" fill="url(#metalDark)"/>
+    <path d="M793 436 L809 436 L803 406 L799 406 Z" fill="url(#metal)"/>
+    <rect x="786" y="464" width="30" height="18" rx="3" fill="url(#metal)"/>
+    <ellipse cx="801" cy="484" rx="70" ry="15" fill="url(#metalDark)"/>
+    <ellipse cx="801" cy="480" rx="70" ry="15" fill="url(#metal)"/>
+
+    <!-- Housing frame -->
+    <path d="M746 496 L856 496 L842 644 L760 644 Z" fill="none" stroke="url(#metal)" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M801 496 L801 644" stroke="#8a8a8a" stroke-width="4" opacity="0.65"/>
+    <path d="M757 548 L845 548" stroke="#8a8a8a" stroke-width="3" opacity="0.32"/>
+    <path d="M761 596 L841 596" stroke="#8a8a8a" stroke-width="3" opacity="0.32"/>
+
+    <!-- Red glass -->
+    <path d="M756 504 L846 504 L834 636 L768 636 Z" fill="url(#lampCore)" opacity="0.95"/>
+    <path d="M766 514 L836 514 L827 626 L775 626 Z" fill="#ff3b3b" opacity="0.20"/>
+    <ellipse cx="801" cy="570" rx="30" ry="50" fill="#ffe4e4" opacity="0.32" filter="url(#blurSoft)"/>
+    <path d="M777 526 C791 516 811 516 825 526" fill="none" stroke="#ffe0e0" stroke-width="3" opacity="0.55"/>
+
+    <!-- Lamp bottom -->
+    <ellipse cx="801" cy="644" rx="52" ry="14" fill="url(#metal)"/>
+    <ellipse cx="801" cy="658" rx="38" ry="10" fill="url(#metalDark)"/>
+    <path d="M787 658 L815 658 L807 704 L795 704 Z" fill="url(#metalDark)"/>
+  </g>
+
+  <!-- Rim light on pole near lamp -->
+  <path d="M612 700 L612 1080" stroke="#ff5a5a" stroke-width="2" opacity="0.10"/>
+</svg>

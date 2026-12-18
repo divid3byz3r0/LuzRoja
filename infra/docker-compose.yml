@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: model_ads
+      POSTGRES_USER: model_ads
+      POSTGRES_PASSWORD: model_ads
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U model_ads -d model_ads"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+    env_file:
+      - ../backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://model_ads:model_ads@postgres:5432/model_ads
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../backend:/app
+    command: flask --app app run --debug --host=0.0.0.0 --port=8000
+
+  frontend:
+    build:
+      context: ../frontend
+    ports:
+      - "4000:4000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
