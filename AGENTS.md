@@ -1,0 +1,164 @@
+# AGENTS.md
+
+Guidance for AI coding agents (and humans) working on this repository.
+Read this before making changes.
+
+## Project Summary
+
+Model ads platform: Angular (SSR) frontend, Python Flask backend (Flask-Smorest),
+PostgreSQL, Firebase Auth, Bunny.net media. The app is self-hosted on a private
+VPS using Docker. Models self-register (Google/Gmail/social via Firebase), publish
+free/premium ads with media, and respond to guest comments. Premium ads rank higher
+and expire after 7, 15, or 30 days.
+
+MVP payment model: **no payment gateway**. Premium is granted manually by an admin
+after off-platform proof verification through private communication.
+
+## Golden Rules
+
+1. **Do not break the ranking contract.** Ranking logic lives in
+   `backend/app/ads/service.py` → `get_ranked_ads()`. Any change must keep
+   the response shape `{ items, total, page, pageSize }`.
+2. **Never serve media through the API.** Uploads go client → Bunny.net via
+   signed URLs. The API only signs URLs and stores metadata.
+3. **Premium activation is server-side and trusted only.** Never activate premium
+   from the frontend. In MVP, only an admin-authenticated backend action may set
+   `tier` / `premium_expires_at` (and it must create an audit record in
+   `premium_grants`). If a payment provider is added later, only a verified
+   server-side webhook/IPN may activate premium.
+4. **Respect media limits.** Max 12 photos, max 2 videos, video ≤ 30s,
+   image ≤ 10 MB. Enforce on both client and server.
+5. **Guest comments are untrusted input.** Rate-limit, sanitize, and store
+   moderation status (`pending` | `approved` | `rejected`).
+6. **No secrets in code.** Use `.env` / Docker secrets / environment config.
+   Never commit keys, Firebase service account files, or Bunny credentials.
+7. **No external web hosting for UX/API.** The UX and API are hosted on a private
+   VPS with Docker containers. Do not introduce Vercel/Firebase Hosting/Railway
+   for app hosting.
+
+## Architecture Conventions
+
+### Frontend (Angular)
+- Standalone components preferred; avoid NgModules for new code.
+- Feature folders under `src/app/{public,dashboard,admin}`.
+- All HTTP calls go through services in `src/app/core/services/`.
+- Use `HttpInterceptor` for Firebase ID token injection and error handling.
+- SSR-safe code: guard `window` / `document` / `localStorage` access with
+  `isPlatformBrowser()`.
+- Reactive forms only for registration/profile, ad creation, and media upload.
+- Use Angular v20/v21-first patterns (signals, `inject()`, `input()`/`output()`,
+  native control flow) per global Angular rules.
+
+### Backend (Flask)
+- Use Flask app factory pattern (`create_app()`).
+- Use Flask-Smorest blueprints/resources for API structure and OpenAPI.
+- One module per domain: `ads`, `auth`, `comments`, `media`, `models`, `admin`.
+- Keep routes/resources thin; business logic lives in services (e.g. `ads/service.py`).
+- Use Marshmallow schemas for every request/response payload (validation + serialization).
+- AuthZ/AuthN:
+  - verify Firebase ID tokens with Firebase Admin SDK
+  - decorators/guards for authenticated users, admin-only actions, and ad ownership
+- Use SQLAlchemy models and Alembic migrations; no raw SQL unless justified in a comment.
+- Scheduled jobs live in `app/scheduler/` and run as a dedicated process/container
+  (avoid duplicate expiry jobs across multiple web workers).
+
+### Database
+- Migrations only — never edit schema by hand in production.
+- Table names snake_case, plural (`models`, `ads`, `comments`, `media`, `premium_grants`).
+- UUID primary keys.
+- Timestamps: `created_at`, `updated_at` (UTC).
+
+## Key Files
+
+| Path | Purpose |
+|------|---------|
+| `backend/app/ads/service.py` | Ranking + premium logic (`get_ranked_ads()`) |
+| `backend/app/admin/routes.py` | Admin premium grants (manual MVP activation) |
+| `backend/app/media/service.py` | Bunny signed URL generation |
+| `backend/app/comments/service.py` | Comment CRUD + moderation |
+| `backend/app/auth/firebase.py` | Firebase token verification / identity mapping |
+| `frontend/src/app/core/services/ads.service.ts` | Frontend ads API client |
+| `frontend/src/app/dashboard/ad-form/` | Ad creation/edit form |
+| `infra/docker-compose.prod.yml` | VPS production stack |
+
+## Data Model (core)
+
+- **models** — id, firebase_uid, email, display_name, role/is_admin, physical (jsonb), created_at, updated_at
+- **ads** — id, model_id, title, description, services (jsonb), tier
+  (`free|silver|gold|platinum`), premium_expires_at, status, created_at, updated_at
+- **media** — id, ad_id, type (`photo|video`), url, thumbnail_url, position, created_at, updated_at
+- **comments** — id, ad_id, author_name (guest) or model_id, body, status, created_at, updated_at
+- **premium_grants** — id, ad_id, granted_by_admin_id, tier, duration_days, proof_reference,
+  notes, starts_at, expires_at, created_at
+
+## Testing Expectations
+
+- Backend: pytest unit tests for ranking, premium grant authorization, premium expiration/demotion,
+  and media/comment validation.
+- Frontend: component tests for ad form validation and media limits.
+- Run `pytest` in backend and `npm test` in frontend before opening a PR.
+
+## Common Tasks
+
+**Add a new ranking factor**
+1. Update `get_ranked_ads()` in `backend/app/ads/service.py`.
+2. Add/update pytest coverage in `backend/tests/`.
+3. If the factor needs new data, add an Alembic migration + SQLAlchemy model field.
+
+**Change premium durations**
+1. Update constants in `backend/app/admin/constants.py` (or shared premium constants module).
+2. Update the pricing/duration UI in `frontend/src/app/dashboard/`.
+3. Keep manual admin-grant validation and tests in sync.
+
+**Add a new media type**
+1. Extend the media type enum via Alembic migration.
+2. Update limits/constants in `backend/app/media/constants.py`.
+3. Update Angular upload component validators.
+
+## Do Not
+
+- Do not commit `.env`, Firebase service account files, or Bunny API keys.
+- Do not bypass ad-owner checks on ad mutations.
+- Do not activate premium from the frontend.
+- Do not create a self-serve payment activation path in MVP.
+- Do not store media binaries in PostgreSQL or on the API server.
+- Do not remove rate limiting on guest comments.
+- Do not add external app-hosting providers for the UX/API (Vercel/Firebase Hosting/Railway/Render/Fly).
+
+## Useful Commands
+
+```bash
+# Backend (local)
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+flask --app app run --debug --port 8000
+alembic upgrade head
+pytest
+
+# Frontend (local)
+cd frontend
+npm install
+npm start
+npm run build
+npm test
+
+# Docker (VPS/prod-style)
+docker compose -f infra/docker-compose.prod.yml up -d --build
+docker compose -f infra/docker-compose.prod.yml logs -f
+```
+
+## UX Direction (MVP)
+
+- Visual style: black backgrounds, red accents/decals, white text.
+- Prioritize readability and contrast (WCAG-aware): white primary text, muted gray secondary text, red only for emphasis/CTA/status.
+- Keep SSR-friendly layouts: fast first paint, no layout shift, minimal client-only effects.
+- Use bold editorial typography, clear spacing, and obvious CTA hierarchy for "View profile" / "Contact admin for premium".
+
+## Legal Reminder
+
+This project handles adult-oriented UGC. Any change touching registration,
+media upload, or public listings must preserve:
+- age verification / record-keeping hooks
+- moderation queue for media and comments
+- reporting mechanism for guests
