@@ -54,7 +54,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
           <p class="ok-text">{{ actionMsg() }}</p>
         }
 
-        <div class="grid">
+        <div class="stack">
           <div class="card panel">
             <h2 i18n="@@admin.grantPremium">Grant premium</h2>
             <form [formGroup]="grantForm" (ngSubmit)="submitGrant()" novalidate>
@@ -167,7 +167,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
             }
           </div>
 
-          <div class="card panel wide">
+          <div class="card panel">
             <h2 i18n="@@admin.models">Models</h2>
             <div class="table-wrap">
               <table>
@@ -199,7 +199,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
             </div>
           </div>
 
-          <div class="card panel wide">
+          <div class="card panel">
             <h2 i18n="@@admin.grantAudit">Premium grant audit</h2>
             @if (grants().length === 0) {
               <p class="muted" i18n="@@admin.noGrants">No premium grants yet.</p>
@@ -244,9 +244,8 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
     .state h2 { margin-top: 0; }
     .account-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; margin: 1.5rem 0 1rem; flex-wrap: wrap; }
     .account-bar p { margin: 0.15rem 0 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; align-items: start; }
-    .panel { padding: 1.25rem; }
-    .panel.wide { grid-column: 1 / -1; }
+    .stack { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+    .panel { padding: 1.25rem; width: 100%; }
     .panel h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
     label { display: block; font-size: 0.85rem; color: var(--text-muted); margin: 0.75rem 0 0.3rem; }
     input, textarea, select { width: 100%; padding: 0.65rem 0.75rem; background: #0d0d0d; border: 1px solid var(--border); border-radius: 4px; color: var(--text); font: inherit; }
