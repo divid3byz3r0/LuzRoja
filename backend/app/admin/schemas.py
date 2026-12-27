@@ -21,3 +21,20 @@ class PremiumGrantSchema(Schema):
     starts_at = fields.DateTime()
     expires_at = fields.DateTime()
     created_at = fields.DateTime()
+
+
+class CommentModerationSchema(Schema):
+    status = fields.String(required=True, validate=validate.OneOf(["approved", "rejected"]))
+
+
+class CommentModerationQuerySchema(Schema):
+    status = fields.String(load_default="pending", validate=validate.OneOf(["pending", "approved", "rejected", "all"]))
+
+
+class AdminModelSchema(Schema):
+    id = fields.String()
+    email = fields.String()
+    display_name = fields.String()
+    role = fields.String()
+    is_admin = fields.Boolean()
+    created_at = fields.DateTime()

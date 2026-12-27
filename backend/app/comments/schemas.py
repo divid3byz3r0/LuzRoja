@@ -6,6 +6,10 @@ class CommentCreateSchema(Schema):
     body = fields.String(required=True, validate=validate.Length(min=1, max=2000))
 
 
+class CommentReplySchema(Schema):
+    body = fields.String(required=True, validate=validate.Length(min=1, max=5000))
+
+
 class CommentSchema(Schema):
     id = fields.String()
     ad_id = fields.String()

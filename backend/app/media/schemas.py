@@ -16,3 +16,25 @@ class MediaSignResponseSchema(Schema):
     headers = fields.Dict()
     public_url = fields.String()
     expires_in = fields.Integer()
+
+
+class MediaCreateSchema(Schema):
+    ad_id = fields.UUID(required=True)
+    type = fields.String(required=True, validate=validate.OneOf(["photo", "video"]))
+    url = fields.String(required=True, validate=validate.URL(schemes=["http", "https"]))
+    thumbnail_url = fields.String(load_default=None, allow_none=True, validate=validate.URL(schemes=["http", "https"]))
+    position = fields.Integer(load_default=0, validate=validate.Range(min=0))
+
+
+class MediaSchema(Schema):
+    id = fields.String()
+    ad_id = fields.String()
+    type = fields.String()
+    url = fields.String()
+    thumbnail_url = fields.String(allow_none=True)
+    position = fields.Integer()
+    created_at = fields.DateTime()
+
+
+class MediaQuerySchema(Schema):
+    ad_id = fields.UUID(required=True)

@@ -43,6 +43,16 @@ class AdsResource(MethodView):
         return ad
 
 
+@blp.route("/mine")
+class MyAdsResource(MethodView):
+    @firebase_auth_required
+    @blp.response(200, AdSchema(many=True))
+    def get(self):
+        return db.session.scalars(
+            db.select(Ad).where(Ad.model_id == g.current_model.id).order_by(Ad.created_at.desc())
+        ).all()
+
+
 @blp.route("/<uuid:ad_id>")
 class AdResource(MethodView):
     @blp.response(200, AdSchema)

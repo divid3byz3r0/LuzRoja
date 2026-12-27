@@ -18,6 +18,10 @@ export class AdsService {
     return this.http.get<RankedAdsResponse>(`${this.baseUrl}/`, { params: httpParams });
   }
 
+  getMyAds(): Observable<Ad[]> {
+    return this.http.get<Ad[]>(`${this.baseUrl}/mine`);
+  }
+
   getAd(id: string): Observable<Ad> {
     return this.http.get<Ad>(`${this.baseUrl}/${id}`);
   }
