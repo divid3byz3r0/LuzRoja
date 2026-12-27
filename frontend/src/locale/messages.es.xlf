@@ -391,8 +391,8 @@
         <target>Gestiona tus anuncios</target>
       </trans-unit>
       <trans-unit id="dashboard.lead" datatype="html">
-        <source> Sign in with Firebase to publish ads. Premium upgrades are granted manually by admin after private verification. </source>
-        <target>Inicia sesión con Firebase para publicar anuncios. Las mejoras premium se conceden manualmente por un administrador tras verificación privada.</target>
+        <source> Sign in to publish ads. Premium upgrades are granted manually by admin after private verification. </source>
+        <target>Inicia sesión para publicar anuncios. Las mejoras premium se conceden manualmente por un administrador tras verificación privada.</target>
       </trans-unit>
       <trans-unit id="dashboard.checkingSession" datatype="html">
         <source>Checking session...</source>

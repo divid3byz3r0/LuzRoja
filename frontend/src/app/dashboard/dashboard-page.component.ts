@@ -18,7 +18,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
       <p class="eyebrow" i18n="@@dashboard.eyebrow">Model dashboard</p>
       <h1 i18n="@@dashboard.title">Manage your ads</h1>
       <p class="muted lead" i18n="@@dashboard.lead">
-        Sign in with Firebase to publish ads. Premium upgrades are granted manually by admin after private verification.
+        Sign in to publish ads. Premium upgrades are granted manually by admin after private verification.
       </p>
 
       @if (!auth.ready()) {
