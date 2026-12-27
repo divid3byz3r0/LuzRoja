@@ -456,6 +456,10 @@
         <source>Request verification</source>
         <target>Solicitar verificación</target>
       </trans-unit>
+      <trans-unit id="dashboard.editAd" datatype="html">
+        <source>Edit ad</source>
+        <target>Editar anuncio</target>
+      </trans-unit>
       <trans-unit id="dashboard.createAd" datatype="html">
         <source>Create ad</source>
         <target>Crear anuncio</target>
@@ -512,9 +516,17 @@
         <source>Saving...</source>
         <target>Guardando...</target>
       </trans-unit>
+      <trans-unit id="form.saveChanges" datatype="html">
+        <source>Save changes</source>
+        <target>Guardar cambios</target>
+      </trans-unit>
       <trans-unit id="form.createAdButton" datatype="html">
         <source>Create ad</source>
         <target>Crear anuncio</target>
+      </trans-unit>
+      <trans-unit id="form.cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Cancelar</target>
       </trans-unit>
       <trans-unit id="dashboard.yourAds" datatype="html">
         <source>Your ads</source>
@@ -533,6 +545,10 @@
         </source>
         <target>caduca <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
         </target>
+      </trans-unit>
+      <trans-unit id="dashboard.edit" datatype="html">
+        <source>Edit</source>
+        <target>Editar</target>
       </trans-unit>
       <trans-unit id="dashboard.premiumStatus" datatype="html">
         <source>Premium status</source>
@@ -570,9 +586,17 @@
         <source>Ad submitted for review.</source>
         <target>Anuncio enviado a revisión.</target>
       </trans-unit>
+      <trans-unit id="dashboard.adUpdated" datatype="html">
+        <source>Ad updated.</source>
+        <target>Anuncio actualizado.</target>
+      </trans-unit>
       <trans-unit id="dashboard.adCreated" datatype="html">
         <source>Ad created.</source>
         <target>Anuncio creado.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.updateAdError" datatype="html">
+        <source>Could not update ad. Check your session and try again.</source>
+        <target>No se pudo actualizar el anuncio. Comprueba tu sesión e inténtalo de nuevo.</target>
       </trans-unit>
       <trans-unit id="dashboard.createAdError" datatype="html">
         <source>Could not create ad. Check your session and try again.</source>

@@ -96,8 +96,8 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
             }
           </div>
 
-          <div class="card panel">
-            <h2 i18n="@@dashboard.createAd">Create ad</h2>
+          <div class="card panel" id="ad-form-panel">
+            <h2>@if (editingAdId()) {<span i18n="@@dashboard.editAd">Edit ad</span>} @else {<span i18n="@@dashboard.createAd">Create ad</span>}</h2>
             <form [formGroup]="adForm" (ngSubmit)="submitAd()" novalidate>
               <label for="ad-title" i18n="@@form.title">Title</label>
               <input id="ad-title" type="text" formControlName="title" placeholder="e.g. Elegant companion" i18n-placeholder="@@form.titlePlaceholder" />
@@ -142,7 +142,12 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
               @if (submitOk()) {
                 <p class="ok-text">{{ submitOk() }}</p>
               }
-              <button type="submit" class="btn" [disabled]="saving()">@if (saving()) {<span i18n="@@form.saving">Saving...</span>} @else {<span i18n="@@form.createAdButton">Create ad</span>}</button>
+              <div class="form-actions">
+                <button type="submit" class="btn" [disabled]="saving()">@if (saving()) {<span i18n="@@form.saving">Saving...</span>} @else if (editingAdId()) {<span i18n="@@form.saveChanges">Save changes</span>} @else {<span i18n="@@form.createAdButton">Create ad</span>}</button>
+                @if (editingAdId()) {
+                  <button type="button" class="btn btn-secondary" (click)="cancelEdit()" i18n="@@form.cancel">Cancel</button>
+                }
+              </div>
             </form>
           </div>
 
@@ -171,6 +176,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
                       @if (ad.premium_expires_at) {
                         <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
                       }
+                      <button type="button" class="btn btn-secondary small-btn" (click)="editAd(ad)" i18n="@@dashboard.edit">Edit</button>
                     </div>
                   </li>
                 }
@@ -220,6 +226,9 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
     input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
     button[type='submit'], .panel > .btn { margin-top: 1rem; width: 100%; }
+    .form-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
+    .form-actions .btn { flex: 1; margin-top: 0; }
+    .small-btn { padding: 0.45rem 0.75rem; min-height: 36px; font-size: 0.82rem; }
     button[disabled] { opacity: 0.6; cursor: not-allowed; }
     .checkbox-row { display: flex; gap: 0.5rem; align-items: start; font-size: 0.85rem; }
     .verification-box { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; }
@@ -249,6 +258,7 @@ export class DashboardPageComponent {
   readonly verificationPending = signal(false);
   readonly verificationError = signal<string | null>(null);
   readonly attestation = signal(false);
+  readonly editingAdId = signal<string | null>(null);
   readonly countries = signal<LocationCountry[]>([]);
   readonly selectedCountryCode = signal<string>('');
 
@@ -360,6 +370,38 @@ export class DashboardPageComponent {
     });
   }
 
+  editAd(ad: Ad): void {
+    this.editingAdId.set(ad.id);
+    this.submitError.set(null);
+    this.submitOk.set(null);
+    const status: AdStatus = ad.status === 'published' ? 'published' : 'draft';
+    this.selectedCountryCode.set(ad.country_code ?? '');
+    this.adForm.setValue({
+      title: ad.title,
+      description: ad.description ?? '',
+      country_code: ad.country_code ?? '',
+      city_id: ad.city_id ?? '',
+      status,
+    });
+    if (typeof document !== 'undefined') {
+      document.getElementById('ad-form-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  cancelEdit(): void {
+    this.editingAdId.set(null);
+    this.submitError.set(null);
+    this.submitOk.set(null);
+    this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
+    this.selectedCountryCode.set('');
+  }
+
+  private resetForm(): void {
+    this.editingAdId.set(null);
+    this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
+    this.selectedCountryCode.set('');
+  }
+
   submitAd(): void {
     if (this.adForm.invalid) {
       this.adForm.markAllAsTouched();
@@ -373,27 +415,41 @@ export class DashboardPageComponent {
     this.saving.set(true);
     this.submitError.set(null);
     this.submitOk.set(null);
-    this.adsService
-      .createAd({
-        title: value.title,
-        description: value.description,
-        status: value.status,
-        services: {},
-        country_code: value.country_code || null,
-        city_id: value.city_id || null,
-      })
-      .subscribe({
-        next: (ad) => {
-          this.saving.set(false);
-          this.submitOk.set(ad.status === 'pending_review' ? $localize`:@@dashboard.adReviewSubmitted:Ad submitted for review.` : $localize`:@@dashboard.adCreated:Ad created.`);
-          this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
-          this.selectedCountryCode.set('');
-          this.loadAds();
-        },
-        error: () => {
-          this.saving.set(false);
-          this.submitError.set($localize`:@@dashboard.createAdError:Could not create ad. Check your session and try again.`);
-        },
-      });
+
+    const commonPayload = {
+      title: value.title,
+      description: value.description,
+      status: value.status,
+      country_code: value.country_code || null,
+      city_id: value.city_id || null,
+    };
+    const editingId = this.editingAdId();
+    const request$ = editingId
+      ? this.adsService.updateAd(editingId, commonPayload)
+      : this.adsService.createAd({ ...commonPayload, services: {} });
+
+    request$.subscribe({
+      next: (ad) => {
+        this.saving.set(false);
+        const wasPublished = ad.status === 'pending_review' && value.status === 'published';
+        this.submitOk.set(
+          wasPublished
+            ? $localize`:@@dashboard.adReviewSubmitted:Ad submitted for review.`
+            : editingId
+              ? $localize`:@@dashboard.adUpdated:Ad updated.`
+              : $localize`:@@dashboard.adCreated:Ad created.`
+        );
+        this.resetForm();
+        this.loadAds();
+      },
+      error: () => {
+        this.saving.set(false);
+        this.submitError.set(
+          editingId
+            ? $localize`:@@dashboard.updateAdError:Could not update ad. Check your session and try again.`
+            : $localize`:@@dashboard.createAdError:Could not create ad. Check your session and try again.`
+        );
+      },
+    });
   }
 }
