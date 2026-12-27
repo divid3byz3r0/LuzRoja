@@ -34,7 +34,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
       } @else {
         <div class="account-bar card">
           <div>
-            <strong>{{ auth.user()?.displayName || 'Signed in' }}</strong>
+            <strong>@if (auth.user()?.displayName) {{{ auth.user()?.displayName }}} @else {<span i18n="@@dashboard.signedIn">Signed in</span>}</strong>
             <p class="muted">{{ auth.user()?.email }}</p>
             @if (profile()) {
               <p class="profile-meta">
@@ -83,7 +83,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
             <h2 i18n="@@dashboard.createAd">Create ad</h2>
             <form [formGroup]="adForm" (ngSubmit)="submitAd()" novalidate>
               <label for="ad-title" i18n="@@form.title">Title</label>
-              <input id="ad-title" type="text" formControlName="title" placeholder="e.g. Elegant companion" />
+              <input id="ad-title" type="text" formControlName="title" placeholder="e.g. Elegant companion" i18n-placeholder="@@form.titlePlaceholder" />
               @if (adForm.controls.title.invalid && adForm.controls.title.touched) {
                 <p class="error-text" i18n="@@form.titleError">Title must be at least 3 characters.</p>
               }
@@ -125,7 +125,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
               @if (submitOk()) {
                 <p class="ok-text">{{ submitOk() }}</p>
               }
-              <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Create ad' }}</button>
+              <button type="submit" class="btn" [disabled]="saving()">@if (saving()) {<span i18n="@@form.saving">Saving...</span>} @else {<span i18n="@@form.createAdButton">Create ad</span>}</button>
             </form>
           </div>
 
@@ -171,7 +171,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
                 <p class="error-text">{{ verificationError() }}</p>
               }
               <button type="button" class="btn" [disabled]="!attestation() || verificationPending()" (click)="requestVerification()">
-                {{ verificationPending() ? 'Submitting...' : 'Request verification' }}
+                @if (verificationPending()) {<span i18n="@@verification.submitting">Submitting...</span>} @else {<span i18n="@@verification.requestButton">Request verification</span>}
               </button>
             }
           </div>
@@ -305,7 +305,7 @@ export class DashboardPageComponent {
       },
       error: () => {
         this.loading.set(false);
-        this.error.set('Could not load your ads.');
+        this.error.set($localize`:@@dashboard.loadAdsError:Could not load your ads.`);
       },
     });
   }
@@ -329,9 +329,9 @@ export class DashboardPageComponent {
     this.users.updateMe({ category: this.profileForm.getRawValue().category }).subscribe({
       next: (profile) => {
         this.profile.set(profile);
-        this.profileOk.set('Category saved.');
+        this.profileOk.set($localize`:@@dashboard.categorySaved:Category saved.`);
       },
-      error: () => this.profileOk.set('Could not save category.'),
+      error: () => this.profileOk.set($localize`:@@dashboard.categorySaveError:Could not save category.`),
     });
   }
 
@@ -346,7 +346,7 @@ export class DashboardPageComponent {
       },
       error: () => {
         this.verificationPending.set(false);
-        this.verificationError.set('Could not create verification request.');
+        this.verificationError.set($localize`:@@verification.createError:Could not create verification request.`);
       },
     });
   }
@@ -358,7 +358,7 @@ export class DashboardPageComponent {
     }
     const value = this.adForm.getRawValue();
     if (value.status === 'published' && (!value.country_code || !value.city_id)) {
-      this.submitError.set('Country and city are required to publish an ad.');
+      this.submitError.set($localize`:@@form.locationRequired:Country and city are required to publish an ad.`);
       return;
     }
     this.saving.set(true);
@@ -376,13 +376,13 @@ export class DashboardPageComponent {
       .subscribe({
         next: (ad) => {
           this.saving.set(false);
-          this.submitOk.set(ad.status === 'pending_review' ? 'Ad submitted for review.' : 'Ad created.');
+          this.submitOk.set(ad.status === 'pending_review' ? $localize`:@@dashboard.adReviewSubmitted:Ad submitted for review.` : $localize`:@@dashboard.adCreated:Ad created.`);
           this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
           this.loadAds();
         },
         error: () => {
           this.saving.set(false);
-          this.submitError.set('Could not create ad. Check your session and try again.');
+          this.submitError.set($localize`:@@dashboard.createAdError:Could not create ad. Check your session and try again.`);
         },
       });
   }

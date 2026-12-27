@@ -10,15 +10,15 @@ import { setCookie } from './core/services/cookie.util';
     <div class="app-shell">
       <header class="site-header">
         <div class="container header-inner">
-          <a class="brand" href="/" aria-label="Luz Roja home">
+          <a class="brand" href="/" aria-label="Luz Roja home" i18n-aria-label="@@nav.homeAria">
             <span class="brand-mark" aria-hidden="true"></span>
             <span class="brand-name">Luz Roja</span>
           </a>
-          <nav class="main-nav" aria-label="Primary">
+          <nav class="main-nav" aria-label="Primary" i18n-aria-label="@@nav.primaryAria">
             <a href="/" class="nav-link" i18n="@@nav.listings">Listings</a>
             <a routerLink="/dashboard" class="nav-link" i18n="@@nav.dashboard">Dashboard</a>
             <a routerLink="/admin" class="nav-link" i18n="@@nav.admin">Admin</a>
-            <button type="button" class="locale-btn" (click)="switchLocale()" [attr.aria-label]="locale.startsWith('es') ? 'Switch to English' : 'Cambiar a español'">
+            <button type="button" class="locale-btn" (click)="switchLocale()" [attr.aria-label]="locale.startsWith('es') ? switchToEnglishLabel : switchToSpanishLabel">
               {{ locale.startsWith('es') ? 'EN' : 'ES' }}
             </button>
           </nav>
@@ -59,6 +59,8 @@ import { setCookie } from './core/services/cookie.util';
 export class AppComponent {
   readonly locale = inject(LOCALE_ID);
   private readonly platformId = inject(PLATFORM_ID);
+  readonly switchToEnglishLabel = $localize`:@@locale.switchToEnglish:Switch to English`;
+  readonly switchToSpanishLabel = $localize`:@@locale.switchToSpanish:Switch to Spanish`;
 
   switchLocale(): void {
     if (!isPlatformBrowser(this.platformId)) return;

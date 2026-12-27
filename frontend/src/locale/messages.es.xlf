@@ -62,6 +62,18 @@
         <source>Tier</source>
         <target>Nivel</target>
       </trans-unit>
+      <trans-unit id="tier.silver" datatype="html">
+        <source>Silver</source>
+        <target>Plata</target>
+      </trans-unit>
+      <trans-unit id="tier.gold" datatype="html">
+        <source>Gold</source>
+        <target>Oro</target>
+      </trans-unit>
+      <trans-unit id="tier.platinum" datatype="html">
+        <source>Platinum</source>
+        <target>Platino</target>
+      </trans-unit>
       <trans-unit id="admin.duration" datatype="html">
         <source>Duration</source>
         <target>Duración</target>
@@ -86,6 +98,10 @@
         <source>Notes</source>
         <target>Notas</target>
       </trans-unit>
+      <trans-unit id="admin.granting" datatype="html">
+        <source>Granting...</source>
+        <target>Concediendo...</target>
+      </trans-unit>
       <trans-unit id="admin.pendingComments" datatype="html">
         <source>Moderation queue (<x id="INTERPOLATION" equiv-text="{{ pending().length }}" />)</source>
         <target>Cola de moderación (<x id="INTERPOLATION" equiv-text="{{ pending().length }}" />)</target>
@@ -93,6 +109,10 @@
       <trans-unit id="admin.noPendingComments" datatype="html">
         <source>No pending comments.</source>
         <target>No hay comentarios pendientes.</target>
+      </trans-unit>
+      <trans-unit id="admin.guest" datatype="html">
+        <source>Guest</source>
+        <target>Invitado</target>
       </trans-unit>
       <trans-unit id="admin.approve" datatype="html">
         <source>Approve</source>
@@ -146,6 +166,18 @@
         <source>Verification</source>
         <target>Verificación</target>
       </trans-unit>
+      <trans-unit id="category.female" datatype="html">
+        <source>Women</source>
+        <target>Mujeres</target>
+      </trans-unit>
+      <trans-unit id="category.male" datatype="html">
+        <source>Men</source>
+        <target>Hombres</target>
+      </trans-unit>
+      <trans-unit id="category.trans" datatype="html">
+        <source>Trans</source>
+        <target>Trans</target>
+      </trans-unit>
       <trans-unit id="admin.grantAudit" datatype="html">
         <source>Premium grant audit</source>
         <target>Auditoría de concesiones premium</target>
@@ -162,6 +194,70 @@
         <source>Granted</source>
         <target>Concedido</target>
       </trans-unit>
+      <trans-unit id="admin.loadProfileError" datatype="html">
+        <source>Could not load your profile.</source>
+        <target>No se pudo cargar tu perfil.</target>
+      </trans-unit>
+      <trans-unit id="admin.loadDataError" datatype="html">
+        <source>Could not load admin data.</source>
+        <target>No se pudieron cargar los datos de administración.</target>
+      </trans-unit>
+      <trans-unit id="admin.grantSuccess" datatype="html">
+        <source>Premium granted and audited.</source>
+        <target>Premium concedido y auditado.</target>
+      </trans-unit>
+      <trans-unit id="admin.grantError" datatype="html">
+        <source>Could not grant premium.</source>
+        <target>No se pudo conceder premium.</target>
+      </trans-unit>
+      <trans-unit id="admin.commentApproved" datatype="html">
+        <source>Comment approved.</source>
+        <target>Comentario aprobado.</target>
+      </trans-unit>
+      <trans-unit id="admin.commentRejected" datatype="html">
+        <source>Comment rejected.</source>
+        <target>Comentario rechazado.</target>
+      </trans-unit>
+      <trans-unit id="admin.commentModerateError" datatype="html">
+        <source>Could not moderate comment.</source>
+        <target>No se pudo moderar el comentario.</target>
+      </trans-unit>
+      <trans-unit id="admin.adStatusUpdated" datatype="html">
+        <source>Ad status updated.</source>
+        <target>Estado del anuncio actualizado.</target>
+      </trans-unit>
+      <trans-unit id="admin.adModerateError" datatype="html">
+        <source>Could not moderate ad.</source>
+        <target>No se pudo moderar el anuncio.</target>
+      </trans-unit>
+      <trans-unit id="admin.verificationApproved" datatype="html">
+        <source>Verification approved.</source>
+        <target>Verificación aprobada.</target>
+      </trans-unit>
+      <trans-unit id="admin.verificationRejected" datatype="html">
+        <source>Verification rejected.</source>
+        <target>Verificación rechazada.</target>
+      </trans-unit>
+      <trans-unit id="admin.verificationUpdateError" datatype="html">
+        <source>Could not update verification request.</source>
+        <target>No se pudo actualizar la solicitud de verificación.</target>
+      </trans-unit>
+      <trans-unit id="admin.categoryUpdated" datatype="html">
+        <source>Category updated.</source>
+        <target>Categoría actualizada.</target>
+      </trans-unit>
+      <trans-unit id="admin.categoryUpdateError" datatype="html">
+        <source>Could not update category.</source>
+        <target>No se pudo actualizar la categoría.</target>
+      </trans-unit>
+      <trans-unit id="nav.homeAria" datatype="html">
+        <source>Luz Roja home</source>
+        <target>Inicio de Luz Roja</target>
+      </trans-unit>
+      <trans-unit id="nav.primaryAria" datatype="html">
+        <source>Primary</source>
+        <target>Principal</target>
+      </trans-unit>
       <trans-unit id="nav.listings" datatype="html">
         <source>Listings</source>
         <target>Anuncios</target>
@@ -177,6 +273,38 @@
       <trans-unit id="footer.legal" datatype="html">
         <source>Adult-oriented UGC platform. Moderation and reporting required.</source>
         <target>Plataforma de contenido generado por usuarios para adultos. Se requiere moderación y denuncias.</target>
+      </trans-unit>
+      <trans-unit id="locale.switchToEnglish" datatype="html">
+        <source>Switch to English</source>
+        <target>Cambiar a inglés</target>
+      </trans-unit>
+      <trans-unit id="locale.switchToSpanish" datatype="html">
+        <source>Switch to Spanish</source>
+        <target>Cambiar a español</target>
+      </trans-unit>
+      <trans-unit id="route.women" datatype="html">
+        <source>Luz Roja — Women</source>
+        <target>Luz Roja — Mujeres</target>
+      </trans-unit>
+      <trans-unit id="route.men" datatype="html">
+        <source>Luz Roja — Men</source>
+        <target>Luz Roja — Hombres</target>
+      </trans-unit>
+      <trans-unit id="route.trans" datatype="html">
+        <source>Luz Roja — Trans</source>
+        <target>Luz Roja — Trans</target>
+      </trans-unit>
+      <trans-unit id="route.dashboard" datatype="html">
+        <source>Luz Roja — Dashboard</source>
+        <target>Luz Roja — Panel</target>
+      </trans-unit>
+      <trans-unit id="route.admin" datatype="html">
+        <source>Luz Roja — Admin</source>
+        <target>Luz Roja — Admin</target>
+      </trans-unit>
+      <trans-unit id="auth.signInFailed" datatype="html">
+        <source>Sign-in failed</source>
+        <target>Error al iniciar sesión</target>
       </trans-unit>
       <trans-unit id="dashboard.eyebrow" datatype="html">
         <source>Model dashboard</source>
@@ -201,6 +329,10 @@
       <trans-unit id="dashboard.signInHint" datatype="html">
         <source>Use your Google account to access the model dashboard.</source>
         <target>Usa tu cuenta de Google para acceder al panel del modelo.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.signedIn" datatype="html">
+        <source>Signed in</source>
+        <target>Sesión iniciada</target>
       </trans-unit>
       <trans-unit id="dashboard.yourAds" datatype="html">
         <source>Your ads</source>
@@ -227,6 +359,10 @@
       <trans-unit id="form.title" datatype="html">
         <source>Title</source>
         <target>Título</target>
+      </trans-unit>
+      <trans-unit id="form.titlePlaceholder" datatype="html">
+        <source>e.g. Elegant companion</source>
+        <target>p. ej. Acompañante elegante</target>
       </trans-unit>
       <trans-unit id="form.titleError" datatype="html">
         <source>Title must be at least 3 characters.</source>
@@ -268,6 +404,14 @@
         <source>Unverified accounts: published ads go to review before appearing publicly.</source>
         <target>Cuentas no verificadas: los anuncios publicados pasan a revisión antes de aparecer públicamente.</target>
       </trans-unit>
+      <trans-unit id="form.saving" datatype="html">
+        <source>Saving...</source>
+        <target>Guardando...</target>
+      </trans-unit>
+      <trans-unit id="form.createAdButton" datatype="html">
+        <source>Create ad</source>
+        <target>Crear anuncio</target>
+      </trans-unit>
       <trans-unit id="dashboard.profile" datatype="html">
         <source>Profile</source>
         <target>Perfil</target>
@@ -275,18 +419,6 @@
       <trans-unit id="form.category" datatype="html">
         <source>Category</source>
         <target>Categoría</target>
-      </trans-unit>
-      <trans-unit id="category.female" datatype="html">
-        <source>Women</source>
-        <target>Mujeres</target>
-      </trans-unit>
-      <trans-unit id="category.male" datatype="html">
-        <source>Men</source>
-        <target>Hombres</target>
-      </trans-unit>
-      <trans-unit id="category.trans" datatype="html">
-        <source>Trans</source>
-        <target>Trans</target>
       </trans-unit>
       <trans-unit id="form.saveProfile" datatype="html">
         <source>Save category</source>
@@ -314,6 +446,14 @@
         <source>I confirm I am 18+ and consent to identity/age verification and record keeping.</source>
         <target>Confirmo que soy mayor de 18 años y doy mi consentimiento para la verificación de identidad/edad y el mantenimiento de registros.</target>
       </trans-unit>
+      <trans-unit id="verification.submitting" datatype="html">
+        <source>Submitting...</source>
+        <target>Enviando...</target>
+      </trans-unit>
+      <trans-unit id="verification.requestButton" datatype="html">
+        <source>Request verification</source>
+        <target>Solicitar verificación</target>
+      </trans-unit>
       <trans-unit id="dashboard.premiumStatus" datatype="html">
         <source>Premium status</source>
         <target>Estado premium</target>
@@ -325,6 +465,38 @@
       <trans-unit id="dashboard.premiumContact" datatype="html">
         <source> To request premium, contact admin through the private channel configured by the platform. </source>
         <target>Para solicitar premium, contacta al administrador por el canal privado configurado en la plataforma.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.loadAdsError" datatype="html">
+        <source>Could not load your ads.</source>
+        <target>No se pudieron cargar tus anuncios.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.categorySaved" datatype="html">
+        <source>Category saved.</source>
+        <target>Categoría guardada.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.categorySaveError" datatype="html">
+        <source>Could not save category.</source>
+        <target>No se pudo guardar la categoría.</target>
+      </trans-unit>
+      <trans-unit id="verification.createError" datatype="html">
+        <source>Could not create verification request.</source>
+        <target>No se pudo crear la solicitud de verificación.</target>
+      </trans-unit>
+      <trans-unit id="form.locationRequired" datatype="html">
+        <source>Country and city are required to publish an ad.</source>
+        <target>Se requieren país y ciudad para publicar un anuncio.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.adReviewSubmitted" datatype="html">
+        <source>Ad submitted for review.</source>
+        <target>Anuncio enviado a revisión.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.adCreated" datatype="html">
+        <source>Ad created.</source>
+        <target>Anuncio creado.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.createAdError" datatype="html">
+        <source>Could not create ad. Check your session and try again.</source>
+        <target>No se pudo crear el anuncio. Comprueba tu sesión e inténtalo de nuevo.</target>
       </trans-unit>
       <trans-unit id="home.heroEyebrow" datatype="html">
         <source>Premium visibility. Private control.</source>
@@ -366,6 +538,10 @@
         <source>Premium tiers appear first. Expired premium is demoted automatically.</source>
         <target>Los niveles premium aparecen primero. Los premium caducados se degradan automáticamente.</target>
       </trans-unit>
+      <trans-unit id="listings.categoryTabs" datatype="html">
+        <source>Category</source>
+        <target>Categoría</target>
+      </trans-unit>
       <trans-unit id="filters.country" datatype="html">
         <source>Country</source>
         <target>País</target>
@@ -402,15 +578,27 @@
         <source>Verified</source>
         <target>Verificado</target>
       </trans-unit>
+      <trans-unit id="listings.noDescription" datatype="html">
+        <source>No description provided.</source>
+        <target>Sin descripción.</target>
+      </trans-unit>
       <trans-unit id="listings.views" datatype="html">
         <source>
           <x id="INTERPOLATION" equiv-text="{{ ad.view_count }}" /> views</source>
         <target>
           <x id="INTERPOLATION" equiv-text="{{ ad.view_count }}" /> views</target>
       </trans-unit>
+      <trans-unit id="listings.viewProfileAria" datatype="html">
+        <source>View profile</source>
+        <target>Ver perfil</target>
+      </trans-unit>
       <trans-unit id="listings.viewProfile" datatype="html">
         <source> View profile </source>
         <target>Ver perfil</target>
+      </trans-unit>
+      <trans-unit id="listings.loadError" datatype="html">
+        <source>The API may be offline. Please try again shortly.</source>
+        <target>La API puede estar desconectada. Inténtalo de nuevo en breve.</target>
       </trans-unit>
     </body>
   </file>

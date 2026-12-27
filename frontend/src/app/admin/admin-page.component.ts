@@ -67,9 +67,9 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
 
               <label for="grant-tier" i18n="@@admin.tier">Tier</label>
               <select id="grant-tier" formControlName="tier">
-                <option value="silver">Silver</option>
-                <option value="gold">Gold</option>
-                <option value="platinum">Platinum</option>
+                <option value="silver" i18n="@@tier.silver">Silver</option>
+                <option value="gold" i18n="@@tier.gold">Gold</option>
+                <option value="platinum" i18n="@@tier.platinum">Platinum</option>
               </select>
 
               <label for="grant-days" i18n="@@admin.duration">Duration</label>
@@ -89,7 +89,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                 <p class="error-text">{{ grantError() }}</p>
               }
               <button type="submit" class="btn" [disabled]="grantSaving()">
-                {{ grantSaving() ? 'Granting...' : 'Grant premium' }}
+                @if (grantSaving()) {<span i18n="@@admin.granting">Granting...</span>} @else {<span i18n="@@admin.grantPremium">Grant premium</span>}
               </button>
             </form>
           </div>
@@ -103,7 +103,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                 @for (comment of pending(); track comment.id) {
                   <li class="row">
                     <div>
-                      <strong>{{ comment.author_name || 'Guest' }}</strong>
+                      <strong>@if (comment.author_name) {{{ comment.author_name }}} @else {<span i18n="@@admin.guest">Guest</span>}</strong>
                       <p class="muted">{{ comment.body }}</p>
                     </div>
                     <div class="actions">
@@ -184,10 +184,10 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                       <td>{{ model.display_name }}</td>
                       <td>{{ model.email }}</td>
                       <td>
-                        <select [value]="model.category" (change)="changeCategory(model.id, $any($event.target).value)" aria-label="Category">
-                          <option value="female">Women</option>
-                          <option value="male">Men</option>
-                          <option value="trans">Trans</option>
+                        <select [value]="model.category" (change)="changeCategory(model.id, $any($event.target).value)" aria-label="Category" i18n-aria-label="@@admin.category">
+                          <option value="female" i18n="@@category.female">Women</option>
+                          <option value="male" i18n="@@category.male">Men</option>
+                          <option value="trans" i18n="@@category.trans">Trans</option>
                         </select>
                       </td>
                       <td>{{ model.verification_status }}</td>
@@ -321,7 +321,7 @@ export class AdminPageComponent {
       },
       error: () => {
         this.profileLoading.set(false);
-        this.error.set('Could not load your profile.');
+        this.error.set($localize`:@@admin.loadProfileError:Could not load your profile.`);
       },
     });
   }
@@ -341,7 +341,7 @@ export class AdminPageComponent {
         this.models.set(models);
         this.verificationRequests.set(verification);
       },
-      error: () => this.error.set('Could not load admin data.'),
+      error: () => this.error.set($localize`:@@admin.loadDataError:Could not load admin data.`),
     });
   }
 
@@ -367,13 +367,13 @@ export class AdminPageComponent {
     this.admin.createGrant(value.adId, payload).subscribe({
       next: () => {
         this.grantSaving.set(false);
-        this.actionMsg.set('Premium granted and audited.');
+        this.actionMsg.set($localize`:@@admin.grantSuccess:Premium granted and audited.`);
         this.grantForm.reset({ adId: '', tier: 'gold', duration_days: 7, proof_reference: '', notes: '' });
         this.loadAdminData();
       },
       error: () => {
         this.grantSaving.set(false);
-        this.grantError.set('Could not grant premium.');
+        this.grantError.set($localize`:@@admin.grantError:Could not grant premium.`);
       },
     });
   }
@@ -382,10 +382,10 @@ export class AdminPageComponent {
     this.actionMsg.set(null);
     this.admin.moderateComment(commentId, status).subscribe({
       next: () => {
-        this.actionMsg.set(`Comment ${status}.`);
+        this.actionMsg.set(status === 'approved' ? $localize`:@@admin.commentApproved:Comment approved.` : $localize`:@@admin.commentRejected:Comment rejected.`);
         this.pending.update((list) => list.filter((c) => c.id !== commentId));
       },
-      error: () => this.error.set('Could not moderate comment.'),
+      error: () => this.error.set($localize`:@@admin.commentModerateError:Could not moderate comment.`),
     });
   }
 
@@ -393,10 +393,10 @@ export class AdminPageComponent {
     this.actionMsg.set(null);
     this.admin.moderateAd(adId, status).subscribe({
       next: () => {
-        this.actionMsg.set(`Ad moved to ${status}.`);
+        this.actionMsg.set($localize`:@@admin.adStatusUpdated:Ad status updated.`);
         this.loadAdminData();
       },
-      error: () => this.error.set('Could not moderate ad.'),
+      error: () => this.error.set($localize`:@@admin.adModerateError:Could not moderate ad.`),
     });
   }
 
@@ -404,10 +404,10 @@ export class AdminPageComponent {
     this.actionMsg.set(null);
     this.admin.decideVerification(requestId, action).subscribe({
       next: () => {
-        this.actionMsg.set(`Verification ${action === 'approve' ? 'approved' : 'rejected'}.`);
+        this.actionMsg.set(action === 'approve' ? $localize`:@@admin.verificationApproved:Verification approved.` : $localize`:@@admin.verificationRejected:Verification rejected.`);
         this.loadAdminData();
       },
-      error: () => this.error.set('Could not update verification request.'),
+      error: () => this.error.set($localize`:@@admin.verificationUpdateError:Could not update verification request.`),
     });
   }
 
@@ -415,10 +415,10 @@ export class AdminPageComponent {
     this.actionMsg.set(null);
     this.admin.updateModelCategory(modelId, category).subscribe({
       next: () => {
-        this.actionMsg.set('Category updated.');
+        this.actionMsg.set($localize`:@@admin.categoryUpdated:Category updated.`);
         this.loadAdminData();
       },
-      error: () => this.error.set('Could not update category.'),
+      error: () => this.error.set($localize`:@@admin.categoryUpdateError:Could not update category.`),
     });
   }
 }

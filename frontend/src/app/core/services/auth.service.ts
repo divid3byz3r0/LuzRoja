@@ -62,7 +62,7 @@ export class AuthService {
       const provider = new this.authModule.GoogleAuthProvider();
       await this.authModule.signInWithPopup(this.authInstance, provider);
     } catch (err) {
-      this.authError.set(err instanceof Error ? err.message : 'Sign-in failed');
+      this.authError.set(err instanceof Error ? err.message : $localize`:@@auth.signInFailed:Sign-in failed`);
     }
   }
 

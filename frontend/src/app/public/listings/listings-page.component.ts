@@ -47,7 +47,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
         <p class="muted" i18n="@@listings.subtitle">Premium tiers appear first. Expired premium is demoted automatically.</p>
       </div>
 
-      <div class="category-bar" role="tablist" aria-label="Category">
+      <div class="category-bar" role="tablist" aria-label="Category" i18n-aria-label="@@listings.categoryTabs">
         <button
           type="button"
           role="tab"
@@ -125,7 +125,11 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
               </div>
               <div class="listing-body">
                 <h3>{{ ad.title }}</h3>
-                <p class="muted desc">{{ ad.description || 'No description provided.' }}</p>
+                @if (ad.description) {
+                  <p class="muted desc">{{ ad.description }}</p>
+                } @else {
+                  <p class="muted desc" i18n="@@listings.noDescription">No description provided.</p>
+                }
                 @if (ad.city_name) {
                   <p class="location">{{ ad.city_name }}@if (ad.country_name) {, {{ ad.country_name }}}</p>
                 }
@@ -133,7 +137,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
                   <span>{{ ad.status }}</span>
                   <span i18n="@@listings.views">{{ ad.view_count }} views</span>
                 </div>
-                <button type="button" class="btn btn-secondary view-btn" [attr.aria-label]="'View profile for ' + ad.title" i18n="@@listings.viewProfile">
+                <button type="button" class="btn btn-secondary view-btn" aria-label="View profile" i18n-aria-label="@@listings.viewProfileAria" i18n="@@listings.viewProfile">
                   View profile
                 </button>
               </div>
@@ -278,7 +282,7 @@ export class ListingsPageComponent {
         },
         error: () => {
           this.loading.set(false);
-          this.error.set('The API may be offline. Please try again shortly.');
+          this.error.set($localize`:@@listings.loadError:The API may be offline. Please try again shortly.`);
         },
       });
   }
