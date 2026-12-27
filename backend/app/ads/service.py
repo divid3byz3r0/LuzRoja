@@ -32,6 +32,21 @@ def _normalize_pagination(page: int, page_size: int) -> tuple[int, int]:
     return page, page_size
 
 
+def cover_image_url(ad: Ad) -> str | None:
+    model = getattr(ad, "model", None)
+    if not model:
+        return None
+    media = list(getattr(model, "media", None) or [])
+    photos = sorted((m for m in media if m.type == "photo"), key=lambda m: (m.position or 0))
+    if photos:
+        return photos[0].url
+    videos = sorted((m for m in media if m.type == "video"), key=lambda m: (m.position or 0))
+    for video in videos:
+        if video.thumbnail_url:
+            return video.thumbnail_url
+    return None
+
+
 def serialize_ad(ad: Ad, lang: str = "en") -> dict:
     """Public ad representation (shared by ranking and CRUD responses)."""
     name_key = "name_es" if lang == "es" else "name_en"
@@ -59,6 +74,7 @@ def serialize_ad(ad: Ad, lang: str = "en") -> dict:
         "country_name": getattr(country, name_key, None) if country else None,
         "category": getattr(model, "category", None) if model else None,
         "verified": bool(model and getattr(model, "verification_status", None) == "verified"),
+        "cover_image_url": cover_image_url(ad),
     }
 
 
@@ -98,7 +114,7 @@ def get_ranked_ads(
         .outerjoin(City, City.id == Ad.city_id)
         .outerjoin(Country, Country.code == Ad.country_code)
         .outerjoin(comment_count, comment_count.c.ad_id == Ad.id)
-        .options(selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country))
+        .options(selectinload(Ad.model).selectinload(Model.media), selectinload(Ad.city), selectinload(Ad.country))
     )
     if status:
         base = base.where(Ad.status == status)

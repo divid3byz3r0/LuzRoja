@@ -24,6 +24,7 @@ export interface Ad {
   country_name: string | null;
   category: AdCategory | null;
   verified: boolean;
+  cover_image_url: string | null;
 }
 
 export interface RankedAdsResponse {
@@ -127,7 +128,7 @@ export interface AdminModel {
 
 export interface MediaItem {
   id: string;
-  ad_id: string;
+  model_id: string;
   type: 'photo' | 'video';
   url: string;
   thumbnail_url: string | null;

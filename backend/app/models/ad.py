@@ -27,6 +27,5 @@ class Ad(UUIDMixin, TimestampMixin, db.Model):
     model = relationship("Model", back_populates="ads")
     country = relationship("Country")
     city = relationship("City")
-    media = relationship("Media", back_populates="ad", cascade="all, delete-orphan")
     comments = relationship("Comment", back_populates="ad", cascade="all, delete-orphan")
     premium_grants = relationship("PremiumGrant", back_populates="ad", cascade="all, delete-orphan")

@@ -109,6 +109,8 @@ BUNNY_STORAGE_ZONE=your-zone
 BUNNY_API_KEY=your-key
 BUNNY_PULL_ZONE_URL=https://your-pull-zone.b-cdn.net
 BUNNY_PRIVATE_STORAGE_ZONE=your-private-zone
+BUNNY_STORAGE_PASSWORD=your-storage-zone-password
+BUNNY_STORAGE_REGION=de
 FRONTEND_URL=http://localhost:4200
 CORS_ORIGINS=http://localhost:4200
 ```
@@ -208,8 +210,10 @@ Future (post-traction): a payment provider may be added, but premium activation 
 
 ## Media Handling
 
-- Client requests a **signed upload URL** from `POST /api/media/sign`
-- Client uploads directly to Bunny.net (no media passes through the API)
+- **Media belongs to the model profile** (`media.model_id`), not individual ads — one gallery per model shared by all of that model's ads (and by the dashboard upload UI).
+- Dashboard **Gallery** panel lets models upload photos/videos and delete items; listing cards show the first photo as a 16:10 cover (no placeholder box when the gallery is empty).
+- Client requests a **presigned upload URL** from `POST /api/media/sign`; the API uses Bunny Storage's **S3-compatible presigned PUT** (`BUNNY_STORAGE_ZONE` as access key, `BUNNY_STORAGE_PASSWORD` as secret, `BUNNY_STORAGE_REGION` `de`/`ny`/`sg`; zone must have S3 compatibility enabled). The API never proxies media bytes.
+- Client uploads directly to Bunny, then saves metadata via `POST /api/media/` (`GET /api/media/mine` lists the model's gallery).
 - Limits enforced server-side and client-side: **12 photos**, **2 videos**, **30s max video**, 10 MB max image
 - Videos are transcoded by Bunny Stream; thumbnails generated automatically
 

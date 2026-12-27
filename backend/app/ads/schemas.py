@@ -53,6 +53,7 @@ class AdSchema(Schema):
     country_name = fields.String(allow_none=True)
     category = fields.String(allow_none=True)
     verified = fields.Boolean()
+    cover_image_url = fields.String(allow_none=True)
 
 
 class RankedAdsResponseSchema(Schema):

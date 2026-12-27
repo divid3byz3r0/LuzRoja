@@ -11,11 +11,11 @@ from app.models.base import TimestampMixin, UUIDMixin
 class Media(UUIDMixin, TimestampMixin, db.Model):
     __tablename__ = "media"
 
-    ad_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ads.id"), nullable=False, index=True)
+    model_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("models.id"), nullable=False, index=True)
     type: Mapped[str] = mapped_column(String(10), nullable=False)  # photo|video
     url: Mapped[str] = mapped_column(String(1024), nullable=False)
     thumbnail_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     perceptual_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
 
-    ad = relationship("Ad", back_populates="media")
+    model = relationship("Model", back_populates="media")

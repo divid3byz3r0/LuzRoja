@@ -24,6 +24,7 @@ from app.ads.service import (
 from app.auth.firebase import firebase_auth_required
 from app.extensions import db
 from app.models.ad import Ad
+from app.models.model import Model
 
 blp = Blueprint("Ads", __name__, description="Ads endpoints")
 
@@ -37,7 +38,7 @@ def _load_ad(ad_id: UUID) -> Ad:
     ad = db.session.get(
         Ad,
         ad_id,
-        options=[selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country)],
+        options=[selectinload(Ad.model).selectinload(Model.media), selectinload(Ad.city), selectinload(Ad.country)],
     )
     if not ad:
         raise NotFound("Ad not found")
@@ -104,7 +105,7 @@ class MyAdsResource(MethodView):
     def get(self):
         ads = db.session.scalars(
             db.select(Ad)
-            .options(selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country))
+            .options(selectinload(Ad.model).selectinload(Model.media), selectinload(Ad.city), selectinload(Ad.country))
             .where(Ad.model_id == g.current_model.id)
             .order_by(Ad.created_at.desc())
         ).all()

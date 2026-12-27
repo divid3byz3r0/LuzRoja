@@ -89,7 +89,7 @@ after off-platform proof verification through private communication.
 - **ads** — id, model_id, title, description, services (jsonb), tier
   (`free|silver|gold|platinum`), premium_expires_at, status
   (`draft|pending_review|published|paused|archived`), country_code, city_id, created_at, updated_at
-- **media** — id, ad_id, type (`photo|video`), url, thumbnail_url, position, created_at, updated_at
+- **media** — id, model_id, type (`photo|video`), url, thumbnail_url, position, perceptual_hash, created_at, updated_at
 - **comments** — id, ad_id, author_name (guest) or model_id, body, status, created_at, updated_at
 - **premium_grants** — id, ad_id, granted_by_admin_id, tier, duration_days, proof_reference,
   notes, starts_at, expires_at, created_at
@@ -153,6 +153,12 @@ npm test
 docker compose -f infra/docker-compose.prod.yml up -d --build
 docker compose -f infra/docker-compose.prod.yml logs -f
 ```
+
+## Media (model-scoped)
+
+- Media belongs to the **model** (one gallery per model shared by all ads), not per ad.
+- Upload flow: `POST /api/media/sign` (presigned Bunny S3 PUT) → browser PUT directly to Bunny → `POST /api/media/` metadata; never proxy media bytes through the API.
+- Limits per model: 12 photos, 2 videos, 10 MB/image, 30s/video; enforce server + client.
 
 ## Categories, Location, Verification & i18n
 

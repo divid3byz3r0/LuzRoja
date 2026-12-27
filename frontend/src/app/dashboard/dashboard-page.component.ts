@@ -2,13 +2,15 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { AdsService } from '../core/services/ads.service';
 import { LocationsService } from '../core/services/locations.service';
 import { UserService } from '../core/services/user.service';
 import { VerificationService } from '../core/services/verification.service';
 import { LabelsService } from '../core/services/labels.service';
-import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, VerificationRequest } from '../core/services/api.types';
+import { MediaService } from '../core/services/media.service';
+import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, MediaItem, VerificationRequest } from '../core/services/api.types';
 
 @Component({
   selector: 'app-dashboard-page',
@@ -204,6 +206,48 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
           </div>
 
           <div class="card panel">
+            <h2 i18n="@@media.title">Gallery</h2>
+            <p class="muted small" i18n="@@media.hint">
+              Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds). Your gallery is shared across all your ads.
+            </p>
+            <p class="muted small">
+              <span i18n="@@media.photos">Photos</span>: {{ photos().length }}/12 ·
+              <span i18n="@@media.videos">Videos</span>: {{ videos().length }}/2
+            </p>
+            <div class="media-upload-row">
+              <input id="photo-upload" type="file" accept="image/*" multiple (change)="onPhotosSelected($event)" [disabled]="mediaUploading() || photos().length >= 12" class="sr-only-input" />
+              <label for="photo-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || photos().length >= 12" i18n="@@media.addPhotos">Add photos</label>
+              <input id="video-upload" type="file" accept="video/*" multiple (change)="onVideosSelected($event)" [disabled]="mediaUploading() || videos().length >= 2" class="sr-only-input" />
+              <label for="video-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || videos().length >= 2" i18n="@@media.addVideos">Add videos</label>
+            </div>
+            @if (mediaUploading()) {
+              <p class="muted small" i18n="@@media.uploading">Uploading...</p>
+            }
+            @if (mediaError()) {
+              <p class="error-text">{{ mediaError() }}</p>
+            }
+            @if (mediaOk()) {
+              <p class="ok-text">{{ mediaOk() }}</p>
+            }
+            @if (media().length === 0) {
+              <p class="muted" i18n="@@media.none">No media uploaded yet.</p>
+            } @else {
+              <div class="media-grid">
+                @for (item of media(); track item.id) {
+                  <figure class="media-item card">
+                    @if (item.type === 'photo') {
+                      <img [src]="item.url" alt="" loading="lazy" />
+                    } @else {
+                      <video [src]="item.url" [poster]="item.thumbnail_url || undefined" controls preload="metadata"></video>
+                    }
+                    <button type="button" class="media-delete" (click)="deleteMedia(item)" aria-label="Delete media" i18n-aria-label="@@media.deleteAria">✕</button>
+                  </figure>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="card panel">
             <h2 i18n="@@dashboard.premiumStatus">Premium status</h2>
             <p class="muted" i18n="@@dashboard.premiumInfo">
               Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action.
@@ -248,6 +292,14 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
     .form-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
     .form-actions .btn { flex: 1; margin-top: 0; }
     .small-btn { padding: 0.45rem 0.75rem; min-height: 36px; font-size: 0.82rem; }
+    .media-upload-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.75rem 0 0.5rem; }
+    .sr-only-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .btn.disabled { opacity: 0.5; pointer-events: none; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+    .media-item { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1 / 1; background: #111; }
+    .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; }
+    .media-delete { position: absolute; top: 0.35rem; right: 0.35rem; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border); background: rgba(10,10,10,0.85); color: #fff; cursor: pointer; font-size: 0.8rem; line-height: 1; }
+    .media-delete:hover { border-color: var(--accent); background: var(--accent); }
     button[disabled] { opacity: 0.6; cursor: not-allowed; }
     .checkbox-row { display: flex; gap: 0.5rem; align-items: start; font-size: 0.85rem; }
     .verification-box { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; }
@@ -262,6 +314,7 @@ export class DashboardPageComponent {
   private readonly locationsService = inject(LocationsService);
   private readonly users = inject(UserService);
   private readonly verification = inject(VerificationService);
+  private readonly mediaService = inject(MediaService);
   private readonly fb = inject(NonNullableFormBuilder);
   readonly labels = inject(LabelsService);
 
@@ -279,6 +332,10 @@ export class DashboardPageComponent {
   readonly attestation = signal(false);
   readonly editingAdId = signal<string | null>(null);
   readonly countries = signal<LocationCountry[]>([]);
+  readonly media = signal<MediaItem[]>([]);
+  readonly mediaUploading = signal(false);
+  readonly mediaError = signal<string | null>(null);
+  readonly mediaOk = signal<string | null>(null);
   readonly selectedCountryCode = signal<string>('');
 
   readonly adForm = this.fb.group({
@@ -295,6 +352,9 @@ export class DashboardPageComponent {
     phone_number: ['', [Validators.pattern(/^\+[0-9\s\-()]{7,24}$/)]],
     category: this.fb.control<AdCategory>('female'),
   });
+
+  readonly photos = computed(() => this.media().filter((m) => m.type === 'photo'));
+  readonly videos = computed(() => this.media().filter((m) => m.type === 'video'));
 
   readonly formCities = computed<LocationCity[]>(() => {
     const code = this.selectedCountryCode();
@@ -317,10 +377,12 @@ export class DashboardPageComponent {
       if (user) {
         this.loadAds();
         this.loadProfile();
+        this.loadMedia();
       } else {
         this.ads.set([]);
         this.profile.set(null);
         this.verificationRequests.set([]);
+        this.media.set([]);
       }
     });
   }
@@ -437,6 +499,129 @@ export class DashboardPageComponent {
     this.editingAdId.set(null);
     this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
     this.selectedCountryCode.set('');
+  }
+
+  private loadMedia(): void {
+    this.mediaService.listMine().subscribe({
+      next: (items) => this.media.set(items),
+      error: () => this.media.set([]),
+    });
+  }
+
+  async onPhotosSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    await this.uploadMediaFiles(files, 'photo');
+    input.value = '';
+  }
+
+  async onVideosSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    await this.uploadMediaFiles(files, 'video');
+    input.value = '';
+  }
+
+  private getVideoDuration(file: File): Promise<number | null> {
+    return new Promise((resolve) => {
+      if (typeof document === 'undefined') {
+        resolve(null);
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      const cleanup = (value: number | null) => {
+        URL.revokeObjectURL(url);
+        video.remove();
+        resolve(value);
+      };
+      video.preload = 'metadata';
+      video.onloadedmetadata = () => cleanup(Number.isFinite(video.duration) ? video.duration : null);
+      video.onerror = () => cleanup(null);
+      video.src = url;
+    });
+  }
+
+  private async uploadMediaFiles(files: File[], type: 'photo' | 'video'): Promise<void> {
+    if (!files.length) return;
+    this.mediaError.set(null);
+    this.mediaOk.set(null);
+    this.mediaUploading.set(true);
+
+    const maxPhotos = 12;
+    const maxVideos = 2;
+    const available = type === 'photo' ? maxPhotos - this.photos().length : maxVideos - this.videos().length;
+    if (available <= 0 || files.length > available) {
+      this.mediaError.set($localize`:@@media.limitError:You can only have up to 12 photos and 2 videos in your gallery.`);
+      this.mediaUploading.set(false);
+      return;
+    }
+
+    let uploaded = 0;
+    let errorMessage: string | null = null;
+
+    for (const file of files) {
+      try {
+        let durationSeconds: number | null = null;
+        if (type === 'photo') {
+          if (!file.type.startsWith('image/')) throw new Error('INVALID_TYPE');
+          if (file.size > 10 * 1024 * 1024) throw new Error('PHOTO_TOO_LARGE');
+        } else {
+          if (!file.type.startsWith('video/')) throw new Error('INVALID_TYPE');
+          const duration = await this.getVideoDuration(file);
+          if (duration === null) throw new Error('DURATION_ERROR');
+          if (duration > 30) throw new Error('VIDEO_TOO_LONG');
+          durationSeconds = Math.ceil(duration);
+        }
+
+        const signed = await firstValueFrom(
+          this.mediaService.sign({
+            type,
+            filename: file.name,
+            content_type: file.type || 'application/octet-stream',
+            size_bytes: file.size,
+            duration_seconds: durationSeconds,
+          })
+        );
+        await firstValueFrom(this.mediaService.uploadToSignedUrl(signed, file));
+        await firstValueFrom(this.mediaService.create({ type, url: signed.public_url }));
+        uploaded++;
+      } catch (err) {
+        const code = err instanceof Error ? err.message : '';
+        if (code === 'PHOTO_TOO_LARGE') {
+          errorMessage = $localize`:@@media.photoTooLarge:Each photo must be 10 MB or smaller.`;
+        } else if (code === 'VIDEO_TOO_LONG') {
+          errorMessage = $localize`:@@media.videoTooLong:Videos must be 30 seconds or shorter.`;
+        } else if (code === 'INVALID_TYPE') {
+          errorMessage = $localize`:@@media.invalidType:Invalid file type.`;
+        } else if (code === 'DURATION_ERROR') {
+          errorMessage = $localize`:@@media.durationError:Could not read video duration.`;
+        } else {
+          errorMessage = $localize`:@@media.uploadError:Could not upload media. Check the file and storage configuration.`;
+        }
+      }
+    }
+
+    this.mediaUploading.set(false);
+    if (uploaded > 0) {
+      this.mediaOk.set($localize`:@@media.uploaded:Media uploaded.`);
+      this.loadMedia();
+    }
+    if (errorMessage) {
+      this.mediaError.set(errorMessage);
+    }
+  }
+
+  deleteMedia(item: MediaItem): void {
+    this.mediaError.set(null);
+    this.mediaOk.set(null);
+    this.mediaService.delete(item.id).subscribe({
+      next: () => {
+        this.media.update((list) => list.filter((m) => m.id !== item.id));
+        this.mediaOk.set($localize`:@@media.deleted:Media deleted.`);
+      },
+      error: () => this.mediaError.set($localize`:@@media.deleteError:Could not delete media.`),
+    });
   }
 
   submitAd(): void {

@@ -2,7 +2,6 @@ from marshmallow import Schema, fields, validate
 
 
 class MediaSignSchema(Schema):
-    ad_id = fields.UUID(required=True)
     type = fields.String(required=True, validate=validate.OneOf(["photo", "video"]))
     filename = fields.String(required=True, validate=validate.Length(min=1, max=255))
     content_type = fields.String(required=True, validate=validate.Length(min=1, max=120))
@@ -19,7 +18,6 @@ class MediaSignResponseSchema(Schema):
 
 
 class MediaCreateSchema(Schema):
-    ad_id = fields.UUID(required=True)
     type = fields.String(required=True, validate=validate.OneOf(["photo", "video"]))
     url = fields.String(required=True, validate=validate.URL(schemes=["http", "https"]))
     thumbnail_url = fields.String(load_default=None, allow_none=True, validate=validate.URL(schemes=["http", "https"]))
@@ -29,7 +27,7 @@ class MediaCreateSchema(Schema):
 
 class MediaSchema(Schema):
     id = fields.String()
-    ad_id = fields.String()
+    model_id = fields.String()
     type = fields.String()
     url = fields.String()
     thumbnail_url = fields.String(allow_none=True)
@@ -38,4 +36,5 @@ class MediaSchema(Schema):
 
 
 class MediaQuerySchema(Schema):
-    ad_id = fields.UUID(required=True)
+    model_id = fields.UUID(load_default=None, allow_none=True)
+    ad_id = fields.UUID(load_default=None, allow_none=True)

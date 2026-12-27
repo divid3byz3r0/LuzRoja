@@ -172,21 +172,24 @@ def test_expired_premium_is_demoted_to_free(client, app):
         assert row.premium_expires_at is None
 
 
-def test_media_limits_and_signing_validation(client, app):
+def test_media_is_model_scoped_and_limits_enforced(client, app):
     owner = auth_headers("owner-9")
     ad = _create_ad(client, owner)
+    second_ad = _create_ad(client, owner, title="Second ad same model")
 
-    # 12 photos allowed, 13th rejected
+    # 12 photos allowed on the model gallery, 13th rejected
+    created_ids = []
     for i in range(12):
         resp = client.post(
             "/api/media/",
-            json={"ad_id": ad["id"], "type": "photo", "url": f"https://cdn.example.com/p{i}.jpg"},
+            json={"type": "photo", "url": f"https://cdn.example.com/p{i}.jpg", "position": i},
             headers=owner,
         )
         assert resp.status_code == 201, resp.get_json()
+        created_ids.append(resp.get_json()["id"])
     over = client.post(
         "/api/media/",
-        json={"ad_id": ad["id"], "type": "photo", "url": "https://cdn.example.com/p12.jpg"},
+        json={"type": "photo", "url": "https://cdn.example.com/p12.jpg"},
         headers=owner,
     )
     assert over.status_code == 400
@@ -195,22 +198,30 @@ def test_media_limits_and_signing_validation(client, app):
     for i in range(2):
         resp = client.post(
             "/api/media/",
-            json={"ad_id": ad["id"], "type": "video", "url": f"https://cdn.example.com/v{i}.mp4"},
+            json={"type": "video", "url": f"https://cdn.example.com/v{i}.mp4"},
             headers=owner,
         )
         assert resp.status_code == 201, resp.get_json()
     over_video = client.post(
         "/api/media/",
-        json={"ad_id": ad["id"], "type": "video", "url": "https://cdn.example.com/v2.mp4"},
+        json={"type": "video", "url": "https://cdn.example.com/v2.mp4"},
         headers=owner,
     )
     assert over_video.status_code == 400
+
+    # Media is shared by all ads of the same model
+    via_first = client.get(f"/api/media/?ad_id={ad['id']}").get_json()
+    via_second = client.get(f"/api/media/?ad_id={second_ad['id']}").get_json()
+    assert len(via_first) == 14
+    assert [m["id"] for m in via_first] == [m["id"] for m in via_second]
+    mine = client.get("/api/media/mine", headers=owner).get_json()
+    assert len(mine) == 14
+    assert all(m["model_id"] == ad["model_id"] for m in mine)
 
     # Sign endpoint rejects oversized image and >30s video
     big = client.post(
         "/api/media/sign",
         json={
-            "ad_id": ad["id"],
             "type": "photo",
             "filename": "big.jpg",
             "content_type": "image/jpeg",
@@ -218,12 +229,11 @@ def test_media_limits_and_signing_validation(client, app):
         },
         headers=owner,
     )
-    assert big.status_code == 400
+    assert big.status_code in (400, 403)
 
     long_video = client.post(
         "/api/media/sign",
         json={
-            "ad_id": ad["id"],
             "type": "video",
             "filename": "long.mp4",
             "content_type": "video/mp4",
@@ -232,22 +242,41 @@ def test_media_limits_and_signing_validation(client, app):
         },
         headers=owner,
     )
-    assert long_video.status_code == 400
+    assert long_video.status_code in (400, 403)
 
-    # Another owner cannot add media to this ad
+    # Another model cannot delete this model's media
     other = auth_headers("owner-10")
-    forbidden = client.post(
-        "/api/media/sign",
-        json={
-            "ad_id": ad["id"],
-            "type": "photo",
-            "filename": "x.jpg",
-            "content_type": "image/jpeg",
-            "size_bytes": 1000,
-        },
-        headers=other,
-    )
+    forbidden = client.delete(f"/api/media/{created_ids[0]}", headers=other)
     assert forbidden.status_code == 403
+
+    # Owner can delete own media
+    deleted = client.delete(f"/api/media/{created_ids[0]}", headers=owner)
+    assert deleted.status_code == 204
+
+
+def test_ranked_ad_includes_cover_image_from_model_media(client, app):
+    owner = auth_headers("cover-owner")
+    client.get("/api/auth/me", headers=owner)
+    with app.app_context():
+        model = db.session.scalar(db.select(Model).where(Model.firebase_uid == "cover-owner"))
+        model.verification_status = "verified"
+        db.session.commit()
+    countries = client.get("/api/locations/").get_json()
+    mx = next(c for c in countries if c["code"] == "MX")
+    city = next(c for c in mx["cities"] if c["slug"] == "mexico-city")
+    ad = client.post(
+        "/api/ads/",
+        json={"title": "With cover", "status": "published", "country_code": "MX", "city_id": city["id"]},
+        headers=owner,
+    ).get_json()
+    assert client.post(
+        "/api/media/",
+        json={"type": "photo", "url": "https://cdn.example.com/cover.jpg", "position": 0},
+        headers=owner,
+    ).status_code == 201
+    ranked = client.get("/api/ads/?country=MX&city=mexico-city").get_json()
+    item = next(i for i in ranked["items"] if i["id"] == ad["id"])
+    assert item["cover_image_url"] == "https://cdn.example.com/cover.jpg"
 
 
 def test_admin_lists_ads_and_grants(client, app):

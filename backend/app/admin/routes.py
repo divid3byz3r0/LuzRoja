@@ -57,7 +57,7 @@ class AdminAdsResource(MethodView):
     def get(self, args):
         stmt = (
             db.select(Ad)
-            .options(selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country))
+            .options(selectinload(Ad.model).selectinload(Model.media), selectinload(Ad.city), selectinload(Ad.country))
             .order_by(Ad.created_at.desc())
         )
         if args.get("status"):
@@ -74,7 +74,7 @@ class AdminAdResource(MethodView):
     @blp.response(200, AdSchema)
     def patch(self, payload, ad_id):
         ad = db.session.get(
-            Ad, ad_id, options=[selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country)]
+            Ad, ad_id, options=[selectinload(Ad.model).selectinload(Model.media), selectinload(Ad.city), selectinload(Ad.country)]
         )
         if not ad:
             raise NotFound("Ad not found")

@@ -118,13 +118,24 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
         <div class="grid">
           @for (ad of ads(); track ad.id) {
             <article class="card listing-card">
-              <div class="media-placeholder">
-                <span class="tier" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
-                @if (ad.verified) {
-                  <span class="verified-badge" i18n="@@listings.verified">Verified</span>
-                }
-              </div>
+              @if (ad.cover_image_url) {
+                <div class="listing-media">
+                  <img [src]="ad.cover_image_url" [alt]="ad.title" loading="lazy" />
+                  <span class="tier" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
+                  @if (ad.verified) {
+                    <span class="verified-badge" i18n="@@listings.verified">Verified</span>
+                  }
+                </div>
+              }
               <div class="listing-body">
+                @if (!ad.cover_image_url) {
+                  <div class="card-badges">
+                    <span class="tier-inline" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
+                    @if (ad.verified) {
+                      <span class="verified-inline" i18n="@@listings.verified">Verified</span>
+                    }
+                  </div>
+                }
                 <h3>{{ ad.title }}</h3>
                 @if (ad.description) {
                   <p class="muted desc">{{ ad.description }}</p>
@@ -177,10 +188,15 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .error { border-color: rgba(215,38,45,0.5); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
     .listing-card { overflow: hidden; display: flex; flex-direction: column; }
-    .media-placeholder { aspect-ratio: 4 / 5; background: linear-gradient(180deg, #1f1f1f, #121212); border-bottom: 1px solid var(--border); position: relative; }
-    .tier { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: #111; border: 1px solid var(--border); color: var(--text-muted); }
-    .tier.premium { color: #fff; border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); }
+    .listing-media { aspect-ratio: 16 / 10; position: relative; overflow: hidden; background: #111; border-bottom: 1px solid var(--border); }
+    .listing-media img { width: 100%; height: 100%; object-fit: cover; }
+    .tier { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: rgba(10,10,10,0.82); border: 1px solid var(--border); color: var(--text-muted); }
+    .tier.premium { color: #fff; border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.55); }
+    .tier-inline { padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: #111; border: 1px solid var(--border); color: var(--text-muted); border-radius: 3px; }
+    .tier-inline.premium { color: #fff; border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); }
     .verified-badge { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
+    .verified-inline { padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
+    .card-badges { display: flex; gap: 0.4rem; align-items: center; }
     .listing-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
     .listing-body h3 { margin: 0; font-size: 1.1rem; }
     .desc { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.2em; }

@@ -586,6 +586,42 @@
         <source>Edit</source>
         <target>Editar</target>
       </trans-unit>
+      <trans-unit id="media.title" datatype="html">
+        <source>Gallery</source>
+        <target>Galería</target>
+      </trans-unit>
+      <trans-unit id="media.hint" datatype="html">
+        <source> Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds). Your gallery is shared across all your ads. </source>
+        <target>Sube hasta 12 fotos (máx. 10 MB cada una) y 2 videos (máx. 30 segundos). Tu galería se comparte en todos tus anuncios.</target>
+      </trans-unit>
+      <trans-unit id="media.photos" datatype="html">
+        <source>Photos</source>
+        <target>Fotos</target>
+      </trans-unit>
+      <trans-unit id="media.videos" datatype="html">
+        <source>Videos</source>
+        <target>Videos</target>
+      </trans-unit>
+      <trans-unit id="media.addPhotos" datatype="html">
+        <source>Add photos</source>
+        <target>Añadir fotos</target>
+      </trans-unit>
+      <trans-unit id="media.addVideos" datatype="html">
+        <source>Add videos</source>
+        <target>Añadir videos</target>
+      </trans-unit>
+      <trans-unit id="media.uploading" datatype="html">
+        <source>Uploading...</source>
+        <target>Subiendo...</target>
+      </trans-unit>
+      <trans-unit id="media.none" datatype="html">
+        <source>No media uploaded yet.</source>
+        <target>Aún no se ha subido contenido multimedia.</target>
+      </trans-unit>
+      <trans-unit id="media.deleteAria" datatype="html">
+        <source>Delete media</source>
+        <target>Eliminar multimedia</target>
+      </trans-unit>
       <trans-unit id="dashboard.premiumStatus" datatype="html">
         <source>Premium status</source>
         <target>Estado premium</target>
@@ -613,6 +649,42 @@
       <trans-unit id="verification.createError" datatype="html">
         <source>Could not create verification request.</source>
         <target>No se pudo crear la solicitud de verificación.</target>
+      </trans-unit>
+      <trans-unit id="media.limitError" datatype="html">
+        <source>You can only have up to 12 photos and 2 videos in your gallery.</source>
+        <target>Solo puedes tener hasta 12 fotos y 2 videos en tu galería.</target>
+      </trans-unit>
+      <trans-unit id="media.photoTooLarge" datatype="html">
+        <source>Each photo must be 10 MB or smaller.</source>
+        <target>Cada foto debe pesar 10 MB o menos.</target>
+      </trans-unit>
+      <trans-unit id="media.videoTooLong" datatype="html">
+        <source>Videos must be 30 seconds or shorter.</source>
+        <target>Los videos deben durar 30 segundos o menos.</target>
+      </trans-unit>
+      <trans-unit id="media.invalidType" datatype="html">
+        <source>Invalid file type.</source>
+        <target>Tipo de archivo no válido.</target>
+      </trans-unit>
+      <trans-unit id="media.durationError" datatype="html">
+        <source>Could not read video duration.</source>
+        <target>No se pudo leer la duración del video.</target>
+      </trans-unit>
+      <trans-unit id="media.uploadError" datatype="html">
+        <source>Could not upload media. Check the file and storage configuration.</source>
+        <target>No se pudo subir el contenido multimedia. Comprueba el archivo y la configuración de almacenamiento.</target>
+      </trans-unit>
+      <trans-unit id="media.uploaded" datatype="html">
+        <source>Media uploaded.</source>
+        <target>Contenido multimedia subido.</target>
+      </trans-unit>
+      <trans-unit id="media.deleted" datatype="html">
+        <source>Media deleted.</source>
+        <target>Contenido multimedia eliminado.</target>
+      </trans-unit>
+      <trans-unit id="media.deleteError" datatype="html">
+        <source>Could not delete media.</source>
+        <target>No se pudo eliminar el contenido multimedia.</target>
       </trans-unit>
       <trans-unit id="form.locationRequired" datatype="html">
         <source>Country and city are required to publish an ad.</source>

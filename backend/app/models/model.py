@@ -28,6 +28,7 @@ class Model(UUIDMixin, TimestampMixin, db.Model):
     phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     ads = relationship("Ad", back_populates="model", cascade="all, delete-orphan")
+    media = relationship("Media", back_populates="model", cascade="all, delete-orphan")
 
     @property
     def verified(self) -> bool:
