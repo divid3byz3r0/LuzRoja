@@ -45,6 +45,9 @@ export interface CurrentUser {
   verified: boolean;
   verified_at: string | null;
   age_verified_at: string | null;
+  contact_email: string | null;
+  phone_number: string | null;
+  phone_verified_at: string | null;
   physical: Record<string, unknown>;
 }
 
@@ -130,4 +133,9 @@ export interface MediaItem {
   thumbnail_url: string | null;
   position: number;
   created_at: string;
+}
+
+export interface AdContact {
+  contact_email: string | null;
+  phone_number: string | null;
 }

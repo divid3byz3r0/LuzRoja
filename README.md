@@ -272,6 +272,14 @@ Minimum backend coverage: ranking contract/order, premium grant authorization, p
 - `ALLOWED_HOSTS` — comma-separated hostnames allowed by Angular's SSR CommonEngine (default `localhost,127.0.0.1`; set your production domain in the VPS `.env`).
 - Frontend build output is multi-locale; run `node server-wrapper.mjs` (Dockerfile already does) instead of the old single-locale server entry.
 
+
+## Public contact info
+
+- Models can optionally set a public **contact email** and **phone number** (E.164, e.g. `+525512345678`) once on their profile (not per ad).
+- `PATCH /api/auth/me` validates/normalizes these fields; the login/auth email stays private.
+- Ad detail pages show a **Contact model** button that reveals the details via `GET /api/ads/:id/contact` (published ads only, rate-limited) rather than embedding them in listing payloads/SSR HTML.
+- Phone ownership verification (OTP) is planned (`phone_verified_at` column is ready).
+
 ## Legal & Compliance
 
 This platform hosts user-generated content that may be adult-oriented. Before launch:

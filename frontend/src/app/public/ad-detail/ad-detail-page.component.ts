@@ -10,7 +10,7 @@ import { CommentsService } from '../../core/services/comments.service';
 import { LabelsService } from '../../core/services/labels.service';
 import { MediaService } from '../../core/services/media.service';
 import { UserService } from '../../core/services/user.service';
-import { Ad, AdCategory, Comment, CurrentUser, MediaItem } from '../../core/services/api.types';
+import { Ad, AdCategory, AdContact, Comment, CurrentUser, MediaItem } from '../../core/services/api.types';
 
 const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men', trans: 'trans' };
 
@@ -54,6 +54,29 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           <p class="description">{{ item.description || '' }}</p>
           @if (item.status !== 'published') {
             <p class="muted notice" i18n="@@adDetail.notPublished">This ad is not publicly published yet.</p>
+          } @else {
+            <div class="contact-block">
+              <button type="button" class="btn" (click)="loadContact()" [disabled]="contactLoading()">
+                @if (contactLoading()) {<span i18n="@@adDetail.contactLoading">Loading contact...</span>} @else {<span i18n="@@adDetail.contactModel">Contact model</span>}
+              </button>
+              @if (contactError()) {
+                <p class="error-text">{{ contactError() }}</p>
+              }
+              @if (contactOpen()) {
+                <div class="contact-card">
+                  @if (contact()?.contact_email || contact()?.phone_number) {
+                    @if (contact()?.contact_email; as email) {
+                      <p><span i18n="@@adDetail.emailLabel">Email:</span> <a [href]="'mailto:' + email">{{ email }}</a></p>
+                    }
+                    @if (contact()?.phone_number; as phone) {
+                      <p><span i18n="@@adDetail.phoneLabel">Phone:</span> <a [href]="'tel:' + phone">{{ phone }}</a></p>
+                    }
+                  } @else {
+                    <p class="muted" i18n="@@adDetail.noContact">Contact not provided.</p>
+                  }
+                </div>
+              }
+            </div>
           }
         </article>
 
@@ -167,6 +190,10 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .verified-badge { padding: 0.25rem 0.5rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
     .description { margin: 1rem 0 0; white-space: pre-line; }
     .notice { margin: 0.75rem 0 0; }
+    .contact-block { margin-top: 1rem; }
+    .contact-card { margin-top: 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 6px; background: #111; display: inline-flex; flex-direction: column; gap: 0.35rem; }
+    .contact-card p { margin: 0; }
+    .contact-card a { color: #fff; text-decoration: underline; }
     .section { padding: 1.5rem 0 0; }
     .section-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; margin-bottom: 0.75rem; }
     .section-head h2 { margin: 0; font-size: 1.3rem; }
@@ -213,6 +240,10 @@ export class AdDetailPageComponent {
   readonly commentSubmitted = signal(false);
   readonly replySending = signal(false);
   readonly replyError = signal<string | null>(null);
+  readonly contact = signal<AdContact | null>(null);
+  readonly contactOpen = signal(false);
+  readonly contactLoading = signal(false);
+  readonly contactError = signal<string | null>(null);
 
   readonly photos = computed(() => this.media().filter((m) => m.type === 'photo'));
   readonly videos = computed(() => this.media().filter((m) => m.type === 'video'));
@@ -253,6 +284,9 @@ export class AdDetailPageComponent {
   private load(adId: string): void {
     this.loading.set(true);
     this.error.set(null);
+    this.contact.set(null);
+    this.contactOpen.set(false);
+    this.contactError.set(null);
     forkJoin({
       ad: this.adsService.getAd(adId),
       media: this.mediaService.listForAd(adId),
@@ -267,6 +301,28 @@ export class AdDetailPageComponent {
       error: () => {
         this.loading.set(false);
         this.error.set($localize`:@@adDetail.loadError:The profile may not exist or the API is offline.`);
+      },
+    });
+  }
+
+  loadContact(): void {
+    const ad = this.ad();
+    if (!ad || this.contactLoading()) return;
+    this.contactLoading.set(true);
+    this.contactError.set(null);
+    this.adsService.getContact(ad.id).subscribe({
+      next: (contact) => {
+        this.contact.set(contact);
+        this.contactLoading.set(false);
+        this.contactOpen.set(true);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.contactLoading.set(false);
+        this.contactError.set(
+          err.status === 429
+            ? $localize`:@@adDetail.contactRateLimited:Too many requests. Please try again shortly.`
+            : $localize`:@@adDetail.contactError:Could not load contact info. Please try again.`
+        );
       },
     });
   }

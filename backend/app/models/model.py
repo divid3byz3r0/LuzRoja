@@ -23,6 +23,9 @@ class Model(UUIDMixin, TimestampMixin, db.Model):
     )
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     age_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    contact_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    phone_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     ads = relationship("Ad", back_populates="model", cascade="all, delete-orphan")
 

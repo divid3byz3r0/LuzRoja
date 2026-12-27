@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Ad, AdCategory, RankedAdsResponse } from './api.types';
+import { Ad, AdCategory, AdContact, RankedAdsResponse } from './api.types';
 
 export interface RankedAdsQuery {
   page?: number;
@@ -45,5 +45,9 @@ export class AdsService {
 
   updateAd(id: string, payload: Partial<Ad>): Observable<Ad> {
     return this.http.patch<Ad>(`${this.baseUrl}/${id}`, payload);
+  }
+
+  getContact(id: string): Observable<AdContact> {
+    return this.http.get<AdContact>(`${this.baseUrl}/${id}/contact`);
   }
 }

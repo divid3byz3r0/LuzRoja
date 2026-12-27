@@ -58,6 +58,19 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
                 <p class="error-text" i18n="@@form.displayNameError">Display name must be 2–120 characters.</p>
               }
 
+              <label for="profile-contact-email" i18n="@@form.contactEmail">Contact email</label>
+              <input id="profile-contact-email" type="email" formControlName="contact_email" placeholder="name@example.com" i18n-placeholder="@@form.contactEmailPlaceholder" autocomplete="email" />
+              @if (profileForm.controls.contact_email.invalid && profileForm.controls.contact_email.touched) {
+                <p class="error-text" i18n="@@form.contactEmailError">Enter a valid email address.</p>
+              }
+
+              <label for="profile-phone" i18n="@@form.phoneNumber">Phone number</label>
+              <input id="profile-phone" type="tel" formControlName="phone_number" placeholder="+52 55 1234 5678" i18n-placeholder="@@form.phonePlaceholder" autocomplete="tel" />
+              @if (profileForm.controls.phone_number.invalid && profileForm.controls.phone_number.touched) {
+                <p class="error-text" i18n="@@form.phoneError">Enter a valid phone in international format, e.g. +52 55 1234 5678.</p>
+              }
+              <p class="muted small" i18n="@@form.contactHint">This contact info is shown publicly on your published ads.</p>
+
               <label for="profile-category" i18n="@@form.category">Category</label>
               <select id="profile-category" formControlName="category">
                 <option value="female" i18n="@@category.female">Women</option>
@@ -278,6 +291,8 @@ export class DashboardPageComponent {
 
   readonly profileForm = this.fb.group({
     display_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+    contact_email: ['', [Validators.email]],
+    phone_number: ['', [Validators.pattern(/^\+[0-9\s\-()]{7,24}$/)]],
     category: this.fb.control<AdCategory>('female'),
   });
 
@@ -340,7 +355,12 @@ export class DashboardPageComponent {
     this.users.getMe().subscribe({
       next: (profile) => {
         this.profile.set(profile);
-        this.profileForm.patchValue({ display_name: profile.display_name, category: profile.category });
+        this.profileForm.patchValue({
+          display_name: profile.display_name,
+          contact_email: profile.contact_email ?? '',
+          phone_number: profile.phone_number ?? '',
+          category: profile.category,
+        });
       },
       error: () => undefined,
     });
@@ -357,7 +377,12 @@ export class DashboardPageComponent {
     }
     this.profileOk.set(null);
     const value = this.profileForm.getRawValue();
-    this.users.updateMe({ display_name: value.display_name, category: value.category }).subscribe({
+    this.users.updateMe({
+      display_name: value.display_name,
+      category: value.category,
+      contact_email: value.contact_email.trim() || null,
+      phone_number: value.phone_number.trim() || null,
+    }).subscribe({
       next: (profile) => {
         this.profile.set(profile);
         this.profileOk.set($localize`:@@dashboard.profileSaved:Profile saved.`);

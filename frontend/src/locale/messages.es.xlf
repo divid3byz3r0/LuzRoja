@@ -426,6 +426,34 @@
         <source>Display name must be 2–120 characters.</source>
         <target>El nombre visible debe tener entre 2 y 120 caracteres.</target>
       </trans-unit>
+      <trans-unit id="form.contactEmail" datatype="html">
+        <source>Contact email</source>
+        <target>Correo de contacto</target>
+      </trans-unit>
+      <trans-unit id="form.contactEmailPlaceholder" datatype="html">
+        <source>name@example.com</source>
+        <target>nombre@ejemplo.com</target>
+      </trans-unit>
+      <trans-unit id="form.contactEmailError" datatype="html">
+        <source>Enter a valid email address.</source>
+        <target>Introduce una dirección de correo válida.</target>
+      </trans-unit>
+      <trans-unit id="form.phoneNumber" datatype="html">
+        <source>Phone number</source>
+        <target>Número de teléfono</target>
+      </trans-unit>
+      <trans-unit id="form.phonePlaceholder" datatype="html">
+        <source>+52 55 1234 5678</source>
+        <target>+52 55 1234 5678</target>
+      </trans-unit>
+      <trans-unit id="form.phoneError" datatype="html">
+        <source>Enter a valid phone in international format, e.g. +52 55 1234 5678.</source>
+        <target>Introduce un teléfono en formato internacional, p. ej. +52 55 1234 5678.</target>
+      </trans-unit>
+      <trans-unit id="form.contactHint" datatype="html">
+        <source>This contact info is shown publicly on your published ads.</source>
+        <target>Esta información de contacto se muestra públicamente en tus anuncios publicados.</target>
+      </trans-unit>
       <trans-unit id="form.category" datatype="html">
         <source>Category</source>
         <target>Categoría</target>
@@ -642,6 +670,26 @@
         <source>This ad is not publicly published yet.</source>
         <target>Este anuncio aún no está publicado públicamente.</target>
       </trans-unit>
+      <trans-unit id="adDetail.contactLoading" datatype="html">
+        <source>Loading contact...</source>
+        <target>Cargando contacto...</target>
+      </trans-unit>
+      <trans-unit id="adDetail.contactModel" datatype="html">
+        <source>Contact model</source>
+        <target>Contactar al modelo</target>
+      </trans-unit>
+      <trans-unit id="adDetail.emailLabel" datatype="html">
+        <source>Email:</source>
+        <target>Correo:</target>
+      </trans-unit>
+      <trans-unit id="adDetail.phoneLabel" datatype="html">
+        <source>Phone:</source>
+        <target>Teléfono:</target>
+      </trans-unit>
+      <trans-unit id="adDetail.noContact" datatype="html">
+        <source>Contact not provided.</source>
+        <target>El modelo no proporcionó datos de contacto.</target>
+      </trans-unit>
       <trans-unit id="adDetail.gallery" datatype="html">
         <source>Gallery</source>
         <target>Galería</target>
@@ -725,6 +773,14 @@
       <trans-unit id="adDetail.loadError" datatype="html">
         <source>The profile may not exist or the API is offline.</source>
         <target>El perfil puede no existir o la API no está disponible.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.contactRateLimited" datatype="html">
+        <source>Too many requests. Please try again shortly.</source>
+        <target>Demasiadas solicitudes. Inténtalo de nuevo en breve.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.contactError" datatype="html">
+        <source>Could not load contact info. Please try again.</source>
+        <target>No se pudo cargar la información de contacto. Inténtalo de nuevo.</target>
       </trans-unit>
       <trans-unit id="adDetail.rateLimited" datatype="html">
         <source>Too many comments. Please try again shortly.</source>

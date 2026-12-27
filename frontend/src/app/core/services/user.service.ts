@@ -12,7 +12,13 @@ export class UserService {
     return this.http.get<CurrentUser>(`${environment.apiUrl}/auth/me`);
   }
 
-  updateMe(payload: { display_name?: string; category?: AdCategory; physical?: Record<string, unknown> }): Observable<CurrentUser> {
+  updateMe(payload: {
+    display_name?: string;
+    category?: AdCategory;
+    physical?: Record<string, unknown>;
+    contact_email?: string | null;
+    phone_number?: string | null;
+  }): Observable<CurrentUser> {
     return this.http.patch<CurrentUser>(`${environment.apiUrl}/auth/me`, payload);
   }
 }

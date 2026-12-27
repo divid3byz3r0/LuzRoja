@@ -44,6 +44,9 @@ class AdminModelSchema(Schema):
     verified = fields.Boolean()
     verified_at = fields.DateTime(allow_none=True)
     age_verified_at = fields.DateTime(allow_none=True)
+    contact_email = fields.String(allow_none=True)
+    phone_number = fields.String(allow_none=True)
+    phone_verified_at = fields.DateTime(allow_none=True)
     created_at = fields.DateTime()
 
 

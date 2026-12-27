@@ -6,9 +6,17 @@ from flask_smorest import Blueprint
 from sqlalchemy.orm import selectinload
 from werkzeug.exceptions import BadRequest, Forbidden, NotFound
 
-from app.ads.schemas import AdCreateSchema, AdQuerySchema, AdSchema, AdUpdateSchema, RankedAdsResponseSchema
+from app.ads.schemas import (
+    AdContactSchema,
+    AdCreateSchema,
+    AdQuerySchema,
+    AdSchema,
+    AdUpdateSchema,
+    RankedAdsResponseSchema,
+)
 from app.ads.service import (
     apply_publication_policy,
+    enforce_contact_rate_limit,
     get_ranked_ads,
     serialize_ad,
     validate_location,
@@ -144,3 +152,19 @@ class AdResource(MethodView):
         # Never allow premium fields to be changed here.
         db.session.commit()
         return serialize_ad(ad, lang=request_lang())
+
+
+@blp.route("/<uuid:ad_id>/contact")
+class AdContactResource(MethodView):
+    @blp.response(200, AdContactSchema)
+    def get(self, ad_id):
+        client_key = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
+        enforce_contact_rate_limit(client_key)
+        ad = db.session.get(Ad, ad_id, options=[selectinload(Ad.model)])
+        if not ad or ad.status != "published":
+            raise NotFound("Ad not found")
+        model = ad.model
+        return {
+            "contact_email": model.contact_email if model else None,
+            "phone_number": model.phone_number if model else None,
+        }
