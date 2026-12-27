@@ -9,10 +9,22 @@ used as the S3 secret key; it must never be exposed to the browser.
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 import uuid
 from dataclasses import dataclass
 
 from app.media.constants import MAX_IMAGE_BYTES, MAX_PHOTOS, MAX_VIDEO_SECONDS, MAX_VIDEOS
+
+
+def sanitize_filename(filename: str, max_length: int = 120) -> str:
+    """Return a URL-safe ASCII filename (no spaces or special characters)."""
+    base = (filename or "file").replace("\\", "/").split("/")[-1]
+    normalized = unicodedata.normalize("NFKD", base).encode("ascii", "ignore").decode("ascii")
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", normalized).strip("._")
+    if not cleaned:
+        cleaned = "file"
+    return cleaned[:max_length]
 
 
 @dataclass
@@ -64,7 +76,7 @@ def create_signed_upload(
     import boto3
     from botocore.config import Config as BotoConfig
 
-    safe_name = filename.replace("/", "_").replace("\\", "_")
+    safe_name = sanitize_filename(filename)
     key = f"models/{model_id}/{uuid.uuid4().hex}-{safe_name}"
     region = (storage_region or "de").strip().lower()
     endpoint_url = f"https://{region}-s3.storage.bunnycdn.com"
