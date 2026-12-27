@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, effect, inject, input, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdsService } from '../../core/services/ads.service';
 import { LocationsService } from '../../core/services/locations.service';
@@ -12,7 +12,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
 @Component({
   selector: 'app-listings-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
+  imports: [RouterLink],
   template: `
     <section class="hero">
       <div class="container hero-grid">
@@ -138,9 +138,9 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
                   <span>{{ labels.adStatus(ad.status) }}</span>
                   <span i18n="@@listings.views">{{ ad.view_count }} views</span>
                 </div>
-                <button type="button" class="btn btn-secondary view-btn" aria-label="View profile" i18n-aria-label="@@listings.viewProfileAria" i18n="@@listings.viewProfile">
+                <a class="btn btn-secondary view-btn" [routerLink]="['/ads', ad.id]" aria-label="View profile" i18n-aria-label="@@listings.viewProfileAria" i18n="@@listings.viewProfile">
                   View profile
-                </button>
+                </a>
               </div>
             </article>
           }

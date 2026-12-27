@@ -26,6 +26,11 @@ export const routes: Routes = [
     title: $localize`:@@route.trans:Luz Roja — Trans`,
   },
   {
+    path: 'ads/:id',
+    loadComponent: () => import('./public/ad-detail/ad-detail-page.component').then((m) => m.AdDetailPageComponent),
+    title: $localize`:@@route.adDetail:Luz Roja — Ad`,
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent),
     title: $localize`:@@route.dashboard:Luz Roja — Dashboard`,

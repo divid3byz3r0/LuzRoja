@@ -36,6 +36,7 @@ class AdQuerySchema(Schema):
 class AdSchema(Schema):
     id = fields.String()
     model_id = fields.String()
+    model_display_name = fields.String(allow_none=True)
     title = fields.String()
     description = fields.String()
     services = fields.Dict()

@@ -306,6 +306,10 @@
         <source>Luz Roja — Trans</source>
         <target>Luz Roja — Trans</target>
       </trans-unit>
+      <trans-unit id="route.adDetail" datatype="html">
+        <source>Luz Roja — Ad</source>
+        <target>Luz Roja — Anuncio</target>
+      </trans-unit>
       <trans-unit id="route.dashboard" datatype="html">
         <source>Luz Roja — Dashboard</source>
         <target>Luz Roja — Panel</target>
@@ -410,23 +414,47 @@
         <source>Signed in</source>
         <target>Sesión iniciada</target>
       </trans-unit>
-      <trans-unit id="dashboard.yourAds" datatype="html">
-        <source>Your ads</source>
-        <target>Tus anuncios</target>
+      <trans-unit id="dashboard.profile" datatype="html">
+        <source>Profile</source>
+        <target>Perfil</target>
       </trans-unit>
-      <trans-unit id="dashboard.loadingAds" datatype="html">
-        <source>Loading your ads...</source>
-        <target>Cargando tus anuncios...</target>
+      <trans-unit id="form.category" datatype="html">
+        <source>Category</source>
+        <target>Categoría</target>
       </trans-unit>
-      <trans-unit id="dashboard.noAds" datatype="html">
-        <source>No ads yet. Create your first listing below.</source>
-        <target>Aún no hay anuncios. Crea tu primer anuncio abajo.</target>
+      <trans-unit id="form.saveProfile" datatype="html">
+        <source>Save category</source>
+        <target>Guardar categoría</target>
       </trans-unit>
-      <trans-unit id="dashboard.expires" datatype="html">
-        <source>expires <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
+      <trans-unit id="verification.title" datatype="html">
+        <source>Verification</source>
+        <target>Verificación</target>
+      </trans-unit>
+      <trans-unit id="verification.noRequest" datatype="html">
+        <source> Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private. </source>
+        <target>La verificación requiere una foto con tu identificación legal y una selfie sosteniendo el código de referencia. Tus documentos permanecen privados.</target>
+      </trans-unit>
+      <trans-unit id="verification.reference" datatype="html">
+        <source>Reference code: <x id="INTERPOLATION" equiv-text="{{ verificationRequests()[0].reference_code }}" />
         </source>
-        <target>caduca <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
+        <target>Código de referencia: <x id="INTERPOLATION" equiv-text="{{ verificationRequests()[0].reference_code }}" />
         </target>
+      </trans-unit>
+      <trans-unit id="verification.verified" datatype="html">
+        <source>Your profile is verified.</source>
+        <target>Tu perfil está verificado.</target>
+      </trans-unit>
+      <trans-unit id="verification.attestation" datatype="html">
+        <source>I confirm I am 18+ and consent to identity/age verification and record keeping.</source>
+        <target>Confirmo que soy mayor de 18 años y doy mi consentimiento para la verificación de identidad/edad y el mantenimiento de registros.</target>
+      </trans-unit>
+      <trans-unit id="verification.submitting" datatype="html">
+        <source>Submitting...</source>
+        <target>Enviando...</target>
+      </trans-unit>
+      <trans-unit id="verification.requestButton" datatype="html">
+        <source>Request verification</source>
+        <target>Solicitar verificación</target>
       </trans-unit>
       <trans-unit id="dashboard.createAd" datatype="html">
         <source>Create ad</source>
@@ -488,47 +516,23 @@
         <source>Create ad</source>
         <target>Crear anuncio</target>
       </trans-unit>
-      <trans-unit id="dashboard.profile" datatype="html">
-        <source>Profile</source>
-        <target>Perfil</target>
+      <trans-unit id="dashboard.yourAds" datatype="html">
+        <source>Your ads</source>
+        <target>Tus anuncios</target>
       </trans-unit>
-      <trans-unit id="form.category" datatype="html">
-        <source>Category</source>
-        <target>Categoría</target>
+      <trans-unit id="dashboard.loadingAds" datatype="html">
+        <source>Loading your ads...</source>
+        <target>Cargando tus anuncios...</target>
       </trans-unit>
-      <trans-unit id="form.saveProfile" datatype="html">
-        <source>Save category</source>
-        <target>Guardar categoría</target>
+      <trans-unit id="dashboard.noAds" datatype="html">
+        <source>No ads yet. Create your first listing below.</source>
+        <target>Aún no hay anuncios. Crea tu primer anuncio abajo.</target>
       </trans-unit>
-      <trans-unit id="verification.title" datatype="html">
-        <source>Verification</source>
-        <target>Verificación</target>
-      </trans-unit>
-      <trans-unit id="verification.noRequest" datatype="html">
-        <source> Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private. </source>
-        <target>La verificación requiere una foto con tu identificación legal y una selfie sosteniendo el código de referencia. Tus documentos permanecen privados.</target>
-      </trans-unit>
-      <trans-unit id="verification.reference" datatype="html">
-        <source>Reference code: <x id="INTERPOLATION" equiv-text="{{ verificationRequests()[0].reference_code }}" />
+      <trans-unit id="dashboard.expires" datatype="html">
+        <source>expires <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
         </source>
-        <target>Código de referencia: <x id="INTERPOLATION" equiv-text="{{ verificationRequests()[0].reference_code }}" />
+        <target>caduca <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
         </target>
-      </trans-unit>
-      <trans-unit id="verification.verified" datatype="html">
-        <source>Your profile is verified.</source>
-        <target>Tu perfil está verificado.</target>
-      </trans-unit>
-      <trans-unit id="verification.attestation" datatype="html">
-        <source>I confirm I am 18+ and consent to identity/age verification and record keeping.</source>
-        <target>Confirmo que soy mayor de 18 años y doy mi consentimiento para la verificación de identidad/edad y el mantenimiento de registros.</target>
-      </trans-unit>
-      <trans-unit id="verification.submitting" datatype="html">
-        <source>Submitting...</source>
-        <target>Enviando...</target>
-      </trans-unit>
-      <trans-unit id="verification.requestButton" datatype="html">
-        <source>Request verification</source>
-        <target>Solicitar verificación</target>
       </trans-unit>
       <trans-unit id="dashboard.premiumStatus" datatype="html">
         <source>Premium status</source>
@@ -573,6 +577,134 @@
       <trans-unit id="dashboard.createAdError" datatype="html">
         <source>Could not create ad. Check your session and try again.</source>
         <target>No se pudo crear el anuncio. Comprueba tu sesión e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.back" datatype="html">
+        <source>← Back to listings</source>
+        <target>← Volver a los anuncios</target>
+      </trans-unit>
+      <trans-unit id="adDetail.loading" datatype="html">
+        <source>Loading profile...</source>
+        <target>Cargando perfil...</target>
+      </trans-unit>
+      <trans-unit id="adDetail.errorTitle" datatype="html">
+        <source>Could not load this profile.</source>
+        <target>No se pudo cargar este perfil.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.by" datatype="html">
+        <source>By <x id="INTERPOLATION" equiv-text="{{ item.model_display_name }}" />
+        </source>
+        <target>Por <x id="INTERPOLATION" equiv-text="{{ item.model_display_name }}" />
+        </target>
+      </trans-unit>
+      <trans-unit id="listings.verified" datatype="html">
+        <source>Verified</source>
+        <target>Verificado</target>
+      </trans-unit>
+      <trans-unit id="adDetail.views" datatype="html">
+        <source>
+          <x id="INTERPOLATION" equiv-text="{{ item.view_count }}" /> views</source>
+        <target>
+          <x id="INTERPOLATION" equiv-text="{{ item.view_count }}" /> views</target>
+      </trans-unit>
+      <trans-unit id="adDetail.notPublished" datatype="html">
+        <source>This ad is not publicly published yet.</source>
+        <target>Este anuncio aún no está publicado públicamente.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.gallery" datatype="html">
+        <source>Gallery</source>
+        <target>Galería</target>
+      </trans-unit>
+      <trans-unit id="adDetail.photos" datatype="html">
+        <source>Photos</source>
+        <target>Fotos</target>
+      </trans-unit>
+      <trans-unit id="adDetail.videos" datatype="html">
+        <source>Videos</source>
+        <target>Videos</target>
+      </trans-unit>
+      <trans-unit id="adDetail.noMedia" datatype="html">
+        <source>No media uploaded yet.</source>
+        <target>Aún no se ha subido contenido multimedia.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.comments" datatype="html">
+        <source>Comments (<x id="INTERPOLATION" equiv-text="{{ comments().length }}" />)</source>
+        <target>Comentarios (<x id="INTERPOLATION" equiv-text="{{ comments().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="adDetail.noComments" datatype="html">
+        <source>No approved comments yet.</source>
+        <target>Aún no hay comentarios aprobados.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.ownerReply" datatype="html">
+        <source>Model reply</source>
+        <target>Respuesta del modelo</target>
+      </trans-unit>
+      <trans-unit id="adDetail.replyTitle" datatype="html">
+        <source>Reply as model</source>
+        <target>Responder como modelo</target>
+      </trans-unit>
+      <trans-unit id="adDetail.replyLabel" datatype="html">
+        <source>Reply</source>
+        <target>Respuesta</target>
+      </trans-unit>
+      <trans-unit id="adDetail.replySending" datatype="html">
+        <source>Sending...</source>
+        <target>Enviando...</target>
+      </trans-unit>
+      <trans-unit id="adDetail.replySubmit" datatype="html">
+        <source>Post reply</source>
+        <target>Publicar respuesta</target>
+      </trans-unit>
+      <trans-unit id="adDetail.leaveComment" datatype="html">
+        <source>Leave a comment</source>
+        <target>Dejar un comentario</target>
+      </trans-unit>
+      <trans-unit id="adDetail.moderationNote" datatype="html">
+        <source> Guest comments are reviewed before appearing publicly. </source>
+        <target>Los comentarios de invitados se revisan antes de aparecer públicamente.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.commentSubmitted" datatype="html">
+        <source>Comment submitted for moderation.</source>
+        <target>Comentario enviado a moderación.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.authorName" datatype="html">
+        <source>Your name</source>
+        <target>Tu nombre</target>
+      </trans-unit>
+      <trans-unit id="adDetail.authorError" datatype="html">
+        <source>Name must be 2–80 characters.</source>
+        <target>El nombre debe tener entre 2 y 80 caracteres.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.commentBody" datatype="html">
+        <source>Comment</source>
+        <target>Comentario</target>
+      </trans-unit>
+      <trans-unit id="adDetail.bodyError" datatype="html">
+        <source>Comment is required.</source>
+        <target>El comentario es obligatorio.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.commentSending" datatype="html">
+        <source>Sending...</source>
+        <target>Enviando...</target>
+      </trans-unit>
+      <trans-unit id="adDetail.commentSubmit" datatype="html">
+        <source>Submit comment</source>
+        <target>Enviar comentario</target>
+      </trans-unit>
+      <trans-unit id="adDetail.loadError" datatype="html">
+        <source>The profile may not exist or the API is offline.</source>
+        <target>El perfil puede no existir o la API no está disponible.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.rateLimited" datatype="html">
+        <source>Too many comments. Please try again shortly.</source>
+        <target>Demasiados comentarios. Inténtalo de nuevo en breve.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.commentError" datatype="html">
+        <source>Could not submit comment. Please try again.</source>
+        <target>No se pudo enviar el comentario. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="adDetail.replyError" datatype="html">
+        <source>Could not post reply. Please try again.</source>
+        <target>No se pudo publicar la respuesta. Inténtalo de nuevo.</target>
       </trans-unit>
       <trans-unit id="home.heroEyebrow" datatype="html">
         <source>Premium visibility. Private control.</source>
@@ -649,10 +781,6 @@
       <trans-unit id="listings.emptyBody" datatype="html">
         <source>Published ads will appear here, ranked by tier, freshness, and engagement.</source>
         <target>Los anuncios publicados aparecerán aquí, clasificados por nivel, frescura y participación.</target>
-      </trans-unit>
-      <trans-unit id="listings.verified" datatype="html">
-        <source>Verified</source>
-        <target>Verificado</target>
       </trans-unit>
       <trans-unit id="listings.noDescription" datatype="html">
         <source>No description provided.</source>

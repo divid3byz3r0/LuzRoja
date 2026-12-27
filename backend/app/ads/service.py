@@ -38,6 +38,7 @@ def serialize_ad(ad: Ad, lang: str = "en") -> dict:
     return {
         "id": str(ad.id),
         "model_id": str(ad.model_id),
+        "model_display_name": getattr(model, "display_name", None) if model else None,
         "title": ad.title,
         "description": ad.description,
         "services": ad.services or {},

@@ -7,6 +7,7 @@ export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'reject
 export interface Ad {
   id: string;
   model_id: string;
+  model_display_name: string | null;
   title: string;
   description: string;
   services: Record<string, unknown>;
@@ -118,5 +119,15 @@ export interface AdminModel {
   verified: boolean;
   verified_at: string | null;
   age_verified_at: string | null;
+  created_at: string;
+}
+
+export interface MediaItem {
+  id: string;
+  ad_id: string;
+  type: 'photo' | 'video';
+  url: string;
+  thumbnail_url: string | null;
+  position: number;
   created_at: string;
 }

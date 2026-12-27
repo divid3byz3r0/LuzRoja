@@ -1,0 +1,322 @@
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { AdsService } from '../../core/services/ads.service';
+import { AuthService } from '../../core/services/auth.service';
+import { CommentsService } from '../../core/services/comments.service';
+import { LabelsService } from '../../core/services/labels.service';
+import { MediaService } from '../../core/services/media.service';
+import { UserService } from '../../core/services/user.service';
+import { Ad, AdCategory, Comment, CurrentUser, MediaItem } from '../../core/services/api.types';
+
+const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men', trans: 'trans' };
+
+@Component({
+  selector: 'app-ad-detail-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, DatePipe, RouterLink],
+  template: `
+    <section class="container page">
+      <a class="back-link" [routerLink]="categoryLink()" i18n="@@adDetail.back">← Back to listings</a>
+
+      @if (loading()) {
+        <div class="card state" i18n="@@adDetail.loading">Loading profile...</div>
+      } @else if (error()) {
+        <div class="card state error">
+          <strong i18n="@@adDetail.errorTitle">Could not load this profile.</strong>
+          <p class="muted">{{ error() }}</p>
+        </div>
+      } @else if (ad()) {
+        @let item = ad()!;
+        <article class="card hero-card">
+          <div class="hero-head">
+            <div>
+              <p class="eyebrow">{{ labels.category(item.category ?? 'female') }} · {{ labels.tier(item.tier) }}</p>
+              <h1>{{ item.title }}</h1>
+              @if (item.model_display_name) {
+                <p class="muted byline" i18n="@@adDetail.by">By {{ item.model_display_name }}</p>
+              }
+              @if (item.city_name) {
+                <p class="location">{{ item.city_name }}@if (item.country_name) {, {{ item.country_name }}}</p>
+              }
+            </div>
+            <div class="badges">
+              @if (item.verified) {
+                <span class="verified-badge" i18n="@@listings.verified">Verified</span>
+              }
+              <span class="badge">{{ labels.adStatus(item.status) }}</span>
+              <span class="badge" i18n="@@adDetail.views">{{ item.view_count }} views</span>
+            </div>
+          </div>
+          <p class="description">{{ item.description || '' }}</p>
+          @if (item.status !== 'published') {
+            <p class="muted notice" i18n="@@adDetail.notPublished">This ad is not publicly published yet.</p>
+          }
+        </article>
+
+        <section class="section">
+          <div class="section-head">
+            <h2 i18n="@@adDetail.gallery">Gallery</h2>
+            <p class="muted"><span i18n="@@adDetail.photos">Photos</span>: {{ photos().length }}/12 · <span i18n="@@adDetail.videos">Videos</span>: {{ videos().length }}/2</p>
+          </div>
+          @if (media().length === 0) {
+            <div class="card state muted" i18n="@@adDetail.noMedia">No media uploaded yet.</div>
+          } @else {
+            <div class="gallery">
+              @for (m of media(); track m.id) {
+                <figure class="media-card card">
+                  @if (m.type === 'photo') {
+                    <img [src]="m.url" [alt]="item.title" loading="lazy" />
+                  } @else {
+                    <video [src]="m.url" [poster]="m.thumbnail_url || undefined" controls preload="metadata"></video>
+                  }
+                </figure>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2 i18n="@@adDetail.comments">Comments ({{ comments().length }})</h2>
+          </div>
+
+          @if (comments().length === 0) {
+            <p class="muted" i18n="@@adDetail.noComments">No approved comments yet.</p>
+          } @else {
+            <ul class="comment-list">
+              @for (comment of comments(); track comment.id) {
+                <li class="card comment">
+                  <div class="comment-meta">
+                    <strong>@if (comment.author_name) {{{ comment.author_name }}} @else {<span i18n="@@admin.guest">Guest</span>}</strong>
+                    @if (comment.model_id) {
+                      <span class="badge owner-badge" i18n="@@adDetail.ownerReply">Model reply</span>
+                    }
+                    <span class="muted small">{{ comment.created_at | date: 'medium' }}</span>
+                  </div>
+                  <p>{{ comment.body }}</p>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (canReply()) {
+            <div class="card panel reply-panel">
+              <h3 i18n="@@adDetail.replyTitle">Reply as model</h3>
+              <form [formGroup]="replyForm" (ngSubmit)="submitReply()" novalidate>
+                <label for="reply-body" i18n="@@adDetail.replyLabel">Reply</label>
+                <textarea id="reply-body" rows="3" formControlName="body"></textarea>
+                @if (replyError()) {
+                  <p class="error-text">{{ replyError() }}</p>
+                }
+                <button type="submit" class="btn" [disabled]="replySending()">
+                  @if (replySending()) {<span i18n="@@adDetail.replySending">Sending...</span>} @else {<span i18n="@@adDetail.replySubmit">Post reply</span>}
+                </button>
+              </form>
+            </div>
+          }
+
+          <div class="card panel comment-panel">
+            <h3 i18n="@@adDetail.leaveComment">Leave a comment</h3>
+            <p class="muted small" i18n="@@adDetail.moderationNote">
+              Guest comments are reviewed before appearing publicly.
+            </p>
+            @if (commentSubmitted()) {
+              <p class="ok-text" i18n="@@adDetail.commentSubmitted">Comment submitted for moderation.</p>
+            }
+            <form [formGroup]="commentForm" (ngSubmit)="submitComment()" novalidate>
+              <label for="comment-author" i18n="@@adDetail.authorName">Your name</label>
+              <input id="comment-author" type="text" formControlName="author_name" autocomplete="name" />
+              @if (commentForm.controls.author_name.invalid && commentForm.controls.author_name.touched) {
+                <p class="error-text" i18n="@@adDetail.authorError">Name must be 2–80 characters.</p>
+              }
+
+              <label for="comment-body" i18n="@@adDetail.commentBody">Comment</label>
+              <textarea id="comment-body" rows="4" formControlName="body"></textarea>
+              @if (commentForm.controls.body.invalid && commentForm.controls.body.touched) {
+                <p class="error-text" i18n="@@adDetail.bodyError">Comment is required.</p>
+              }
+              @if (commentError()) {
+                <p class="error-text">{{ commentError() }}</p>
+              }
+              <button type="submit" class="btn" [disabled]="commentSending()">
+                @if (commentSending()) {<span i18n="@@adDetail.commentSending">Sending...</span>} @else {<span i18n="@@adDetail.commentSubmit">Submit comment</span>}
+              </button>
+            </form>
+          </div>
+        </section>
+      }
+    </section>
+  `,
+  styles: `
+    .page { padding: 2rem 0 3rem; }
+    .back-link { color: var(--text-muted); display: inline-block; margin-bottom: 1rem; }
+    .back-link:hover { color: var(--text); }
+    .state { padding: 1.25rem; }
+    .error { border-color: rgba(215,38,45,0.5); }
+    .hero-card { padding: 1.5rem; }
+    .hero-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start; }
+    h1 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.8rem, 4vw, 2.8rem); text-transform: uppercase; }
+    .byline { margin: 0; }
+    .location { margin: 0.35rem 0 0; }
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.5rem; border: 1px solid var(--border); border-radius: 3px; color: var(--text-muted); }
+    .verified-badge { padding: 0.25rem 0.5rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
+    .description { margin: 1rem 0 0; white-space: pre-line; }
+    .notice { margin: 0.75rem 0 0; }
+    .section { padding: 1.5rem 0 0; }
+    .section-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .section-head h2 { margin: 0; font-size: 1.3rem; }
+    .section-head p { margin: 0; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
+    .media-card { margin: 0; overflow: hidden; aspect-ratio: 4 / 5; background: #111; }
+    .media-card img, .media-card video { width: 100%; height: 100%; object-fit: cover; }
+    .comment-list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .comment { padding: 0.9rem 1rem; }
+    .comment-meta { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.35rem; }
+    .comment p { margin: 0; white-space: pre-line; }
+    .owner-badge { border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); color: #fff; }
+    .small { font-size: 0.78rem; }
+    .panel { padding: 1.25rem; margin-top: 1rem; width: 100%; }
+    .panel h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin: 0.75rem 0 0.3rem; }
+    input, textarea { width: 100%; padding: 0.65rem 0.75rem; background: #0d0d0d; border: 1px solid var(--border); border-radius: 4px; color: var(--text); font: inherit; }
+    input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    button[type='submit'] { margin-top: 0.85rem; width: 100%; }
+    button[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .error-text { color: #ff8a8a; font-size: 0.85rem; margin: 0.35rem 0 0; }
+    .ok-text { color: #8affb0; font-size: 0.85rem; margin: 0.35rem 0 0; }
+  `,
+})
+export class AdDetailPageComponent {
+  private readonly adsService = inject(AdsService);
+  private readonly mediaService = inject(MediaService);
+  private readonly commentsService = inject(CommentsService);
+  private readonly auth = inject(AuthService);
+  private readonly users = inject(UserService);
+  private readonly fb = inject(NonNullableFormBuilder);
+  readonly labels = inject(LabelsService);
+
+  readonly id = input<string>('');
+
+  readonly ad = signal<Ad | null>(null);
+  readonly media = signal<MediaItem[]>([]);
+  readonly comments = signal<Comment[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly profile = signal<CurrentUser | null>(null);
+  readonly commentSending = signal(false);
+  readonly commentError = signal<string | null>(null);
+  readonly commentSubmitted = signal(false);
+  readonly replySending = signal(false);
+  readonly replyError = signal<string | null>(null);
+
+  readonly photos = computed(() => this.media().filter((m) => m.type === 'photo'));
+  readonly videos = computed(() => this.media().filter((m) => m.type === 'video'));
+  readonly categoryLink = computed(() => `/${CATEGORY_PATHS[this.ad()?.category ?? 'female']}`);
+  readonly canReply = computed(() => {
+    const ad = this.ad();
+    const profile = this.profile();
+    return !!ad && !!profile && (profile.id === ad.model_id || profile.is_admin);
+  });
+
+  readonly commentForm = this.fb.group({
+    author_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
+    body: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(2000)]],
+  });
+
+  readonly replyForm = this.fb.group({
+    body: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(5000)]],
+  });
+
+  constructor() {
+    effect(() => {
+      const adId = this.id();
+      if (adId) this.load(adId);
+    });
+
+    effect(() => {
+      if (this.auth.user()) {
+        this.users.getMe().subscribe({
+          next: (profile) => this.profile.set(profile),
+          error: () => this.profile.set(null),
+        });
+      } else {
+        this.profile.set(null);
+      }
+    });
+  }
+
+  private load(adId: string): void {
+    this.loading.set(true);
+    this.error.set(null);
+    forkJoin({
+      ad: this.adsService.getAd(adId),
+      media: this.mediaService.listForAd(adId),
+      comments: this.commentsService.getForAd(adId),
+    }).subscribe({
+      next: ({ ad, media, comments }) => {
+        this.ad.set(ad);
+        this.media.set(media);
+        this.comments.set(comments);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.error.set($localize`:@@adDetail.loadError:The profile may not exist or the API is offline.`);
+      },
+    });
+  }
+
+  submitComment(): void {
+    const ad = this.ad();
+    if (!ad) return;
+    if (this.commentForm.invalid) {
+      this.commentForm.markAllAsTouched();
+      return;
+    }
+    this.commentSending.set(true);
+    this.commentError.set(null);
+    this.commentSubmitted.set(false);
+    this.commentsService.createGuest(ad.id, this.commentForm.getRawValue()).subscribe({
+      next: () => {
+        this.commentSending.set(false);
+        this.commentSubmitted.set(true);
+        this.commentForm.reset({ author_name: '', body: '' });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.commentSending.set(false);
+        this.commentError.set(
+          err.status === 429
+            ? $localize`:@@adDetail.rateLimited:Too many comments. Please try again shortly.`
+            : $localize`:@@adDetail.commentError:Could not submit comment. Please try again.`
+        );
+      },
+    });
+  }
+
+  submitReply(): void {
+    const ad = this.ad();
+    if (!ad) return;
+    if (this.replyForm.invalid) {
+      this.replyForm.markAllAsTouched();
+      return;
+    }
+    this.replySending.set(true);
+    this.replyError.set(null);
+    this.commentsService.reply(ad.id, this.replyForm.getRawValue().body).subscribe({
+      next: (comment) => {
+        this.replySending.set(false);
+        this.replyForm.reset({ body: '' });
+        this.comments.update((list) => [comment, ...list]);
+      },
+      error: () => {
+        this.replySending.set(false);
+        this.replyError.set($localize`:@@adDetail.replyError:Could not post reply. Please try again.`);
+      },
+    });
+  }
+}
