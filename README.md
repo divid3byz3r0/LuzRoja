@@ -108,6 +108,7 @@ FIREBASE_CREDENTIALS_FILE=/run/secrets/firebase-service-account.json
 BUNNY_STORAGE_ZONE=your-zone
 BUNNY_API_KEY=your-key
 BUNNY_PULL_ZONE_URL=https://your-pull-zone.b-cdn.net
+BUNNY_PRIVATE_STORAGE_ZONE=your-private-zone
 FRONTEND_URL=http://localhost:4200
 CORS_ORIGINS=http://localhost:4200
 ```
@@ -239,6 +240,37 @@ Minimum backend coverage: ranking contract/order, premium grant authorization, p
 - Store secrets as VPS env files or Docker secrets (never in git/images).
 - Persist PostgreSQL data with a Docker volume and configure off-VPS backups.
 - Enable firewall (80/443/SSH only), SSH key auth, updates, and log rotation.
+
+
+## Categories & Locations
+
+- **Category** is a model self-identification field: `female` (Women), `male` (Men), `trans` (Trans). It defaults to `female` in listings and is set on the model profile (admin can change it with an audit record).
+- Public listing routes: `/{locale}/women`, `/{locale}/men`, `/{locale}/trans`. The SSR wrapper remembers the last category in the `preferred_category` cookie and redirects `/` and `/{locale}/` accordingly (default: `/women/`).
+- **Location** (`country_code` + `city_id`) belongs to each ad so traveling models can change it quickly. Country and city are required to publish an ad.
+- Initial seeds cover Mexico and Central America (ISO 3166-1 alpha-2 codes `MX`, `GT`, `BZ`, `SV`, `HN`, `NI`, `CR`, `PA`) with up to 10 cities per country. Additional cities/countries can be inserted into `cities`/`countries` (or via a future seed migration); the API reads them dynamically.
+- `GET /api/locations/` returns active countries and cities; `GET /api/ads/` accepts `category`, `country`, `city` filters alongside the ranking contract `{ items, total, page, pageSize }`.
+
+## Verification (MVP: manual admin review)
+
+- Models request verification via `POST /api/verification/requests` (attestation 18+/record-keeping required) and receive a one-time `reference_code`.
+- Verification flow requires a legal ID photo and a selfie holding the reference code, uploaded to a **private** storage zone (never the public Bunny pull zone). `BUNNY_PRIVATE_STORAGE_ZONE` is configured separately.
+- Admins review requests: `GET /api/admin/verification-requests?status=pending`, then `PATCH /api/admin/verification-requests/{id}` with `{ "action": "approve" | "reject", "decision_note": "..." }`.
+- Approval sets `verification_status = verified`, `verified_at`, `age_verified_at` and records an `admin_audit_log` entry. Public ad responses include a `verified` badge flag (no private document data is exposed).
+- Publish policy: unverified models' ads are stored as `pending_review` until an admin publishes them (`PATCH /api/admin/ads/{id}`); verified models publish directly. All admin actions are audited.
+- Re-verification is planned: `verification_requests.kind` supports `reverification` and `expires_at` is available for scheduled expiry checks.
+
+## Internationalization (English / Spanish)
+
+- Angular built-in i18n (`@angular/localize`): `frontend/src/locale/messages.xlf` (English source) and `frontend/src/locale/messages.es.xlf` (Spanish).
+- Builds produce per-locale apps under `/en/` and `/es/`; `frontend/server-wrapper.mjs` mounts them and handles locale detection via the `locale` cookie and `Accept-Language`.
+- Language switcher updates the `locale` cookie and navigates to the equivalent URL in the other locale.
+- API accepts `Accept-Language` and localizes country/city display names when available.
+
+## SSR runtime environment (frontend container)
+
+- `INTERNAL_API_URL` — backend URL used by SSR (default `http://backend:8000`).
+- `ALLOWED_HOSTS` — comma-separated hostnames allowed by Angular's SSR CommonEngine (default `localhost,127.0.0.1`; set your production domain in the VPS `.env`).
+- Frontend build output is multi-locale; run `node server-wrapper.mjs` (Dockerfile already does) instead of the old single-locale server entry.
 
 ## Legal & Compliance
 

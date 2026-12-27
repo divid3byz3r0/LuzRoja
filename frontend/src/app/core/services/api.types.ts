@@ -1,6 +1,8 @@
 export type AdTier = 'free' | 'silver' | 'gold' | 'platinum';
-export type AdStatus = 'draft' | 'published' | 'paused' | 'archived';
+export type AdStatus = 'draft' | 'pending_review' | 'published' | 'paused' | 'archived';
 export type CommentStatus = 'pending' | 'approved' | 'rejected';
+export type AdCategory = 'female' | 'male' | 'trans';
+export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
 
 export interface Ad {
   id: string;
@@ -14,6 +16,13 @@ export interface Ad {
   view_count: number;
   created_at: string;
   updated_at: string;
+  country_code: string | null;
+  city_id: string | null;
+  city_name: string | null;
+  city_slug: string | null;
+  country_name: string | null;
+  category: AdCategory | null;
+  verified: boolean;
 }
 
 export interface RankedAdsResponse {
@@ -30,6 +39,12 @@ export interface CurrentUser {
   display_name: string;
   role: string;
   is_admin: boolean;
+  category: AdCategory;
+  verification_status: VerificationStatus;
+  verified: boolean;
+  verified_at: string | null;
+  age_verified_at: string | null;
+  physical: Record<string, unknown>;
 }
 
 export interface PremiumGrant {
@@ -52,5 +67,56 @@ export interface Comment {
   author_name: string | null;
   body: string;
   status: CommentStatus;
+  created_at: string;
+}
+
+export interface LocationCity {
+  id: string;
+  slug: string;
+  name_en: string;
+  name_es: string;
+}
+
+export interface LocationCountry {
+  code: string;
+  name_en: string;
+  name_es: string;
+  cities: LocationCity[];
+}
+
+export interface VerificationRequest {
+  id: string;
+  model_id: string;
+  kind: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reference_code: string;
+  id_document_ref: string | null;
+  selfie_ref: string | null;
+  attestation_accepted: boolean;
+  consent_version: string | null;
+  reviewed_at: string | null;
+  decision_note: string | null;
+  expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminVerificationRequest extends VerificationRequest {
+  model_display_name: string | null;
+  model_email: string | null;
+  reviewed_by_admin_id: string | null;
+}
+
+export interface AdminModel {
+  id: string;
+  email: string;
+  display_name: string;
+  role: string;
+  is_admin: boolean;
+  category: AdCategory;
+  verification_status: VerificationStatus;
+  verified: boolean;
+  verified_at: string | null;
+  age_verified_at: string | null;
   created_at: string;
 }

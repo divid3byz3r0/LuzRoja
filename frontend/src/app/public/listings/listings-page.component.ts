@@ -1,8 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, effect, inject, input, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdsService } from '../../core/services/ads.service';
-import { Ad } from '../../core/services/api.types';
+import { LocationsService } from '../../core/services/locations.service';
+import { Ad, AdCategory, LocationCity, LocationCountry } from '../../core/services/api.types';
+import { setCookie } from '../../core/services/cookie.util';
+
+const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men', trans: 'trans' };
 
 @Component({
   selector: 'app-listings-page',
@@ -12,23 +16,23 @@ import { Ad } from '../../core/services/api.types';
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Premium visibility. Private control.</p>
-          <h1>Find profiles with presence.</h1>
-          <p class="muted hero-lead">
+          <p class="eyebrow" i18n="@@home.heroEyebrow">Premium visibility. Private control.</p>
+          <h1 i18n="@@home.heroTitle">Find profiles with presence.</h1>
+          <p class="muted hero-lead" i18n="@@home.heroLead">
             Luz Roja is a classifieds platform where models publish free or premium ads.
             Premium listings rank higher and are activated manually by admin after private verification.
           </p>
           <div class="hero-actions">
-            <a class="btn" href="#listings">Browse listings</a>
-            <a class="btn btn-secondary" href="/dashboard">Publish an ad</a>
+            <a class="btn" href="#listings" i18n="@@home.browseListings">Browse listings</a>
+            <a class="btn btn-secondary" href="/dashboard" i18n="@@home.publishAd">Publish an ad</a>
           </div>
-          <p class="muted trust-note">Moderated UGC • Reporting available • Server-side premium control</p>
+          <p class="muted trust-note" i18n="@@home.trustNote">Moderated UGC • Reporting available • Server-side premium control</p>
         </div>
         <div class="hero-media card" aria-hidden="true">
           <div class="lamp-glow"></div>
           <div class="lamp-copy">
             <span class="lamp-label">Luz Roja</span>
-            <p>Black night. Red signal.</p>
+            <p i18n="@@home.lampTagline">Black night. Red signal.</p>
           </div>
         </div>
       </div>
@@ -37,23 +41,77 @@ import { Ad } from '../../core/services/api.types';
     <section class="container section" id="listings">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Listings</p>
-          <h2>Ranked profiles</h2>
+          <p class="eyebrow" i18n="@@listings.eyebrow">Listings</p>
+          <h2 i18n="@@listings.title">Ranked profiles</h2>
         </div>
-        <p class="muted">Premium tiers appear first. Expired premium is demoted automatically.</p>
+        <p class="muted" i18n="@@listings.subtitle">Premium tiers appear first. Expired premium is demoted automatically.</p>
+      </div>
+
+      <div class="category-bar" role="tablist" aria-label="Category">
+        <button
+          type="button"
+          role="tab"
+          class="category-tab"
+          [class.active]="category() === 'female'"
+          [attr.aria-selected]="category() === 'female'"
+          (click)="selectCategory('female')"
+          i18n="@@category.female"
+        >
+          Women
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="category-tab"
+          [class.active]="category() === 'male'"
+          [attr.aria-selected]="category() === 'male'"
+          (click)="selectCategory('male')"
+          i18n="@@category.male"
+        >
+          Men
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="category-tab"
+          [class.active]="category() === 'trans'"
+          [attr.aria-selected]="category() === 'trans'"
+          (click)="selectCategory('trans')"
+          i18n="@@category.trans"
+        >
+          Trans
+        </button>
+      </div>
+
+      <div class="filters card">
+        <label for="filter-country" i18n="@@filters.country">Country</label>
+        <select id="filter-country" [value]="country()" (change)="onCountryChange($any($event.target).value)">
+          <option value="" i18n="@@filters.allCountries">All countries</option>
+          @for (c of countries(); track c.code) {
+            <option [value]="c.code">{{ localized(c) }}</option>
+          }
+        </select>
+
+        <label for="filter-city" i18n="@@filters.city">City</label>
+        <select id="filter-city" [value]="city()" (change)="onCityChange($any($event.target).value)">
+          <option value="" i18n="@@filters.allCities">All cities</option>
+          @for (ct of cities(); track ct.slug) {
+            <option [value]="ct.slug">{{ localized(ct) }}</option>
+          }
+        </select>
       </div>
 
       @if (loading()) {
-        <div class="state card">Loading listings...</div>
+        <div class="state card" i18n="@@listings.loading">Loading listings...</div>
       } @else if (error()) {
         <div class="state card error">
-          <strong>Could not load listings.</strong>
+          <strong i18n="@@listings.errorTitle">Could not load listings.</strong>
           <p class="muted">{{ error() }}</p>
         </div>
       } @else if (ads().length === 0) {
         <div class="state card">
-          <strong>No listings yet.</strong>
-          <p class="muted">Published ads will appear here, ranked by tier, freshness, and engagement.</p>
+          <strong i18n="@@listings.emptyTitle">No listings yet.</strong>
+          <p class="muted" i18n="@@listings.emptyBody">Published ads will appear here, ranked by tier, freshness, and engagement.</p>
         </div>
       } @else {
         <div class="grid">
@@ -61,15 +119,21 @@ import { Ad } from '../../core/services/api.types';
             <article class="card listing-card">
               <div class="media-placeholder">
                 <span class="tier" [class.premium]="ad.tier !== 'free'">{{ ad.tier }}</span>
+                @if (ad.verified) {
+                  <span class="verified-badge" i18n="@@listings.verified">Verified</span>
+                }
               </div>
               <div class="listing-body">
                 <h3>{{ ad.title }}</h3>
                 <p class="muted desc">{{ ad.description || 'No description provided.' }}</p>
+                @if (ad.city_name) {
+                  <p class="location">{{ ad.city_name }}@if (ad.country_name) {, {{ ad.country_name }}}</p>
+                }
                 <div class="meta">
                   <span>{{ ad.status }}</span>
-                  <span>{{ ad.view_count }} views</span>
+                  <span i18n="@@listings.views">{{ ad.view_count }} views</span>
                 </div>
-                <button type="button" class="btn btn-secondary view-btn" [attr.aria-label]="'View profile for ' + ad.title">
+                <button type="button" class="btn btn-secondary view-btn" [attr.aria-label]="'View profile for ' + ad.title" i18n="@@listings.viewProfile">
                   View profile
                 </button>
               </div>
@@ -87,40 +151,35 @@ import { Ad } from '../../core/services/api.types';
     .hero-lead { max-width: 60ch; font-size: 1.05rem; }
     .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1.5rem 0 1rem; }
     .trust-note { font-size: 0.9rem; }
-    .hero-media {
-      min-height: 320px; position: relative; overflow: hidden;
-      background: linear-gradient(180deg, #101010, #0a0a0a);
-      display: flex; align-items: end; padding: 1.5rem;
-    }
-    .lamp-glow {
-      position: absolute; width: 220px; height: 220px; right: 18%; top: 12%;
-      background: radial-gradient(circle, rgba(255,90,90,0.7) 0%, rgba(215,38,45,0.35) 25%, rgba(215,38,45,0.0) 70%);
-      filter: blur(6px);
-    }
+    .hero-media { min-height: 320px; position: relative; overflow: hidden; background: linear-gradient(180deg, #101010, #0a0a0a); display: flex; align-items: end; padding: 1.5rem; }
+    .lamp-glow { position: absolute; width: 220px; height: 220px; right: 18%; top: 12%; background: radial-gradient(circle, rgba(255,90,90,0.7) 0%, rgba(215,38,45,0.35) 25%, rgba(215,38,45,0.0) 70%); filter: blur(6px); }
     .lamp-copy { position: relative; border-left: 2px solid var(--accent); padding-left: 1rem; }
     .lamp-label { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; }
     .lamp-copy p { margin: 0.25rem 0 0; font-size: 1.4rem; font-weight: 700; max-width: 10ch; }
     .section { padding: 2rem 0 3rem; }
     .section-head { display: flex; justify-content: space-between; gap: 1rem; align-items: end; margin-bottom: 1.25rem; flex-wrap: wrap; }
     .section-head p { margin: 0; }
+    .category-bar { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 1rem; }
+    .category-tab { background: #111; color: var(--text-muted); border: none; padding: 0.7rem 1.2rem; min-height: 44px; cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.82rem; }
+    .category-tab + .category-tab { border-left: 1px solid var(--border); }
+    .category-tab.active { background: var(--accent); color: #fff; }
+    .category-tab:hover:not(.active) { color: var(--text); }
+    .filters { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .filters label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .filters select { background: #0d0d0d; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 0.55rem 0.7rem; min-height: 40px; }
     .state { padding: 1.25rem; }
     .state p { margin: 0.5rem 0 0; }
     .error { border-color: rgba(215,38,45,0.5); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
     .listing-card { overflow: hidden; display: flex; flex-direction: column; }
-    .media-placeholder {
-      aspect-ratio: 4 / 5; background: linear-gradient(180deg, #1f1f1f, #121212);
-      border-bottom: 1px solid var(--border); position: relative;
-    }
-    .tier {
-      position: absolute; top: 0.75rem; left: 0.75rem;
-      padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
-      letter-spacing: 0.08em; background: #111; border: 1px solid var(--border); color: var(--text-muted);
-    }
+    .media-placeholder { aspect-ratio: 4 / 5; background: linear-gradient(180deg, #1f1f1f, #121212); border-bottom: 1px solid var(--border); position: relative; }
+    .tier { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: #111; border: 1px solid var(--border); color: var(--text-muted); }
     .tier.premium { color: #fff; border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); }
-    .listing-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .verified-badge { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
+    .listing-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
     .listing-body h3 { margin: 0; font-size: 1.1rem; }
     .desc { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.2em; }
+    .location { margin: 0; font-size: 0.88rem; color: var(--text); }
     .meta { display: flex; gap: 0.75rem; color: var(--text-dim); font-size: 0.85rem; text-transform: capitalize; }
     .view-btn { margin-top: auto; width: 100%; }
     @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero-media { min-height: 240px; } }
@@ -128,27 +187,99 @@ import { Ad } from '../../core/services/api.types';
 })
 export class ListingsPageComponent {
   private readonly adsService = inject(AdsService);
-  private readonly platformId = inject(PLATFORM_ID);
+  private readonly locationsService = inject(LocationsService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly locale = inject(LOCALE_ID);
+
+  /** Bound from route data via withComponentInputBinding(). */
+  readonly category = input<AdCategory>('female');
 
   readonly ads = signal<Ad[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly countries = signal<LocationCountry[]>([]);
+  readonly country = signal<string>('');
+  readonly city = signal<string>('');
+
+  readonly cities = computed<LocationCity[]>(() => {
+    const selected = this.countries().find((c) => c.code === this.country());
+    return selected ? selected.cities : [];
+  });
 
   constructor() {
-    // Load on server and client; backend URL must be reachable in the environment.
-    this.adsService.getRankedAds({ page: 1, pageSize: 12, status: 'published' }).subscribe({
-      next: (res) => {
-        this.ads.set(res.items ?? []);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.loading.set(false);
-        this.error.set(
-          isPlatformBrowser(this.platformId)
-            ? 'The API may be offline. Start the backend and try again.'
-            : 'Listings are unavailable during server render.'
-        );
-      },
+    const snapshot = this.route.snapshot.queryParamMap;
+    this.country.set(snapshot.get('country') ?? '');
+    this.city.set(snapshot.get('city') ?? '');
+
+    this.locationsService.getLocations().subscribe({
+      next: (countries) => this.countries.set(countries),
+      error: () => this.countries.set([]),
     });
+
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.country.set(params.get('country') ?? '');
+      this.city.set(params.get('city') ?? '');
+    });
+
+    effect(() => {
+      const cat = this.category();
+      const country = this.country();
+      const city = this.city();
+      this.loadAds(cat, country, city);
+    });
+  }
+
+  localized(item: LocationCountry | LocationCity): string {
+    return this.locale.startsWith('es') ? item.name_es : item.name_en;
+  }
+
+  selectCategory(category: AdCategory): void {
+    setCookie('preferred_category', category);
+    this.router.navigateByUrl(`/${CATEGORY_PATHS[category]}`);
+  }
+
+  onCountryChange(code: string): void {
+    this.country.set(code);
+    this.city.set('');
+    this.updateQueryParams(code, '');
+  }
+
+  onCityChange(slug: string): void {
+    this.city.set(slug);
+    this.updateQueryParams(this.country(), slug);
+  }
+
+  private updateQueryParams(country: string, city: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { country: country || null, city: city || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  private loadAds(category: AdCategory, country: string, city: string): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.adsService
+      .getRankedAds({
+        page: 1,
+        pageSize: 12,
+        status: 'published',
+        category,
+        country: country || undefined,
+        city: city || undefined,
+      })
+      .subscribe({
+        next: (res) => {
+          this.ads.set(res.items ?? []);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.loading.set(false);
+          this.error.set('The API may be offline. Please try again shortly.');
+        },
+      });
   }
 }

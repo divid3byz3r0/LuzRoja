@@ -2,7 +2,16 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Ad, Comment, CommentStatus, PremiumGrant } from './api.types';
+import {
+  Ad,
+  AdCategory,
+  AdStatus,
+  AdminModel,
+  AdminVerificationRequest,
+  Comment,
+  CommentStatus,
+  PremiumGrant,
+} from './api.types';
 
 export interface PremiumGrantPayload {
   tier: 'silver' | 'gold' | 'platinum';
@@ -15,8 +24,14 @@ export interface PremiumGrantPayload {
 export class AdminService {
   private readonly http = inject(HttpClient);
 
-  listAds(): Observable<Ad[]> {
-    return this.http.get<Ad[]>(`${environment.apiUrl}/admin/ads`);
+  listAds(status?: AdStatus): Observable<Ad[]> {
+    let params = new HttpParams();
+    if (status) params = params.set('status', status);
+    return this.http.get<Ad[]>(`${environment.apiUrl}/admin/ads`, { params });
+  }
+
+  moderateAd(adId: string, status: AdStatus, note?: string): Observable<Ad> {
+    return this.http.patch<Ad>(`${environment.apiUrl}/admin/ads/${adId}`, { status, note: note || null });
   }
 
   listGrants(): Observable<PremiumGrant[]> {
@@ -34,5 +49,25 @@ export class AdminService {
 
   moderateComment(commentId: string, status: Exclude<CommentStatus, 'pending'>): Observable<Comment> {
     return this.http.patch<Comment>(`${environment.apiUrl}/admin/comments/${commentId}`, { status });
+  }
+
+  listModels(): Observable<AdminModel[]> {
+    return this.http.get<AdminModel[]>(`${environment.apiUrl}/admin/models`);
+  }
+
+  updateModelCategory(modelId: string, category: AdCategory): Observable<AdminModel> {
+    return this.http.patch<AdminModel>(`${environment.apiUrl}/admin/models/${modelId}`, { category });
+  }
+
+  listVerificationRequests(status: 'pending' | 'approved' | 'rejected' | 'all' = 'pending'): Observable<AdminVerificationRequest[]> {
+    const params = new HttpParams().set('status', status);
+    return this.http.get<AdminVerificationRequest[]>(`${environment.apiUrl}/admin/verification-requests`, { params });
+  }
+
+  decideVerification(requestId: string, action: 'approve' | 'reject', decisionNote?: string): Observable<AdminVerificationRequest> {
+    return this.http.patch<AdminVerificationRequest>(`${environment.apiUrl}/admin/verification-requests/${requestId}`, {
+      action,
+      decision_note: decisionNote || null,
+    });
   }
 }

@@ -83,13 +83,18 @@ after off-platform proof verification through private communication.
 
 ## Data Model (core)
 
-- **models** — id, firebase_uid, email, display_name, role/is_admin, physical (jsonb), created_at, updated_at
+- **models** — id, firebase_uid, email, display_name, role/is_admin, physical (jsonb),
+  category (`female|male|trans`), verification_status, verified_at, age_verified_at, created_at, updated_at
 - **ads** — id, model_id, title, description, services (jsonb), tier
-  (`free|silver|gold|platinum`), premium_expires_at, status, created_at, updated_at
+  (`free|silver|gold|platinum`), premium_expires_at, status
+  (`draft|pending_review|published|paused|archived`), country_code, city_id, created_at, updated_at
 - **media** — id, ad_id, type (`photo|video`), url, thumbnail_url, position, created_at, updated_at
 - **comments** — id, ad_id, author_name (guest) or model_id, body, status, created_at, updated_at
 - **premium_grants** — id, ad_id, granted_by_admin_id, tier, duration_days, proof_reference,
   notes, starts_at, expires_at, created_at
+- **countries** / **cities** — ISO 3166-1 alpha-2 country codes + seeded cities (MX + Central America); ads require country + city to publish
+- **verification_requests** — model_id, kind (`initial|reverification`), status, reference_code, private document refs, attestation, reviewer, decision_note, expires_at
+- **admin_audit_log** — admin_id, action, entity_type, entity_id, details (jsonb)
 
 ## Testing Expectations
 
@@ -147,6 +152,17 @@ npm test
 docker compose -f infra/docker-compose.prod.yml up -d --build
 docker compose -f infra/docker-compose.prod.yml logs -f
 ```
+
+## Categories, Location, Verification & i18n
+
+- Category is a **model** attribute (self-identified: Female/Male/Trans); admin changes are audit-logged.
+- Location is an **ad** attribute (`country_code` + `city_id`), required when `status = published`.
+- Unverified models' published ads become `pending_review`; verified models publish directly.
+- Verification documents/selfies are private (never public pull zone); admin decisions are audited.
+- Frontend i18n uses Angular built-in i18n (`src/locale/messages.xlf`, `messages.es.xlf`) with `/en/` and `/es/` builds served by `frontend/server-wrapper.mjs`.
+- Frontend renders SSG/dynamic pages via SSR; do not re-enable blanket prerender for pages that depend on live API data.
+- `preferred_category` and `locale` cookies drive root redirects in the SSR wrapper.
+- API country/city names support `Accept-Language` (`en`/`es`).
 
 ## UX Direction (MVP)
 

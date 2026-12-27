@@ -1,9 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
-import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../core/services/auth.service';
 import { AdsService } from '../core/services/ads.service';
-import { Ad, AdStatus } from '../core/services/api.types';
+import { LocationsService } from '../core/services/locations.service';
+import { UserService } from '../core/services/user.service';
+import { VerificationService } from '../core/services/verification.service';
+import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, VerificationRequest } from '../core/services/api.types';
 
 @Component({
   selector: 'app-dashboard-page',
@@ -11,52 +14,63 @@ import { Ad, AdStatus } from '../core/services/api.types';
   imports: [ReactiveFormsModule, DatePipe],
   template: `
     <section class="container page">
-      <p class="eyebrow">Model dashboard</p>
-      <h1>Manage your ads</h1>
-      <p class="muted lead">Sign in with Firebase (Google/social) to publish ads. Premium upgrades are granted manually by admin after private verification.</p>
+      <p class="eyebrow" i18n="@@dashboard.eyebrow">Model dashboard</p>
+      <h1 i18n="@@dashboard.title">Manage your ads</h1>
+      <p class="muted lead" i18n="@@dashboard.lead">
+        Sign in with Firebase to publish ads. Premium upgrades are granted manually by admin after private verification.
+      </p>
 
       @if (!auth.ready()) {
-        <div class="card state">Checking session...</div>
+        <div class="card state" i18n="@@dashboard.checkingSession">Checking session...</div>
       } @else if (!auth.user()) {
         <div class="card state">
-          <h2>Sign in required</h2>
-          <p class="muted">Use your Google account to access the model dashboard.</p>
+          <h2 i18n="@@dashboard.signInRequired">Sign in required</h2>
+          <p class="muted" i18n="@@dashboard.signInHint">Use your Google account to access the model dashboard.</p>
           @if (auth.authError()) {
             <p class="error-text">{{ auth.authError() }}</p>
           }
-          <button type="button" class="btn" (click)="auth.signInWithGoogle()">Continue with Google</button>
+          <button type="button" class="btn" (click)="auth.signInWithGoogle()" i18n="@@auth.continueGoogle">Continue with Google</button>
         </div>
       } @else {
         <div class="account-bar card">
           <div>
             <strong>{{ auth.user()?.displayName || 'Signed in' }}</strong>
             <p class="muted">{{ auth.user()?.email }}</p>
+            @if (profile()) {
+              <p class="profile-meta">
+                <span class="badge" [class.verified]="profile()!.verified">{{ profile()!.verification_status }}</span>
+                <span class="badge">{{ profile()!.category }}</span>
+              </p>
+            }
           </div>
-          <button type="button" class="btn btn-secondary" (click)="auth.signOut()">Sign out</button>
+          <button type="button" class="btn btn-secondary" (click)="auth.signOut()" i18n="@@auth.signOut">Sign out</button>
         </div>
 
         <div class="grid">
           <div class="card panel">
-            <h2>Your ads</h2>
+            <h2 i18n="@@dashboard.yourAds">Your ads</h2>
             @if (loading()) {
-              <p class="muted">Loading your ads...</p>
+              <p class="muted" i18n="@@dashboard.loadingAds">Loading your ads...</p>
             } @else if (error()) {
               <p class="error-text">{{ error() }}</p>
             } @else if (ads().length === 0) {
-              <p class="muted">No ads yet. Create your first listing below.</p>
+              <p class="muted" i18n="@@dashboard.noAds">No ads yet. Create your first listing below.</p>
             } @else {
               <ul class="ad-list">
                 @for (ad of ads(); track ad.id) {
                   <li class="ad-row">
                     <div>
                       <strong>{{ ad.title }}</strong>
-                      <p class="muted">{{ ad.description || 'No description' }}</p>
+                      <p class="muted">{{ ad.description || '—' }}</p>
+                      @if (ad.city_name) {
+                        <p class="muted small">{{ ad.city_name }}, {{ ad.country_name }}</p>
+                      }
                     </div>
                     <div class="badges">
                       <span class="badge" [class.premium]="ad.tier !== 'free'">{{ ad.tier }}</span>
                       <span class="badge">{{ ad.status }}</span>
                       @if (ad.premium_expires_at) {
-                        <span class="muted small">expires {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
+                        <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
                       }
                     </div>
                   </li>
@@ -66,22 +80,44 @@ import { Ad, AdStatus } from '../core/services/api.types';
           </div>
 
           <div class="card panel">
-            <h2>Create ad</h2>
+            <h2 i18n="@@dashboard.createAd">Create ad</h2>
             <form [formGroup]="adForm" (ngSubmit)="submitAd()" novalidate>
-              <label for="ad-title">Title</label>
+              <label for="ad-title" i18n="@@form.title">Title</label>
               <input id="ad-title" type="text" formControlName="title" placeholder="e.g. Elegant companion" />
               @if (adForm.controls.title.invalid && adForm.controls.title.touched) {
-                <p class="error-text">Title must be at least 3 characters.</p>
+                <p class="error-text" i18n="@@form.titleError">Title must be at least 3 characters.</p>
               }
 
-              <label for="ad-description">Description</label>
-              <textarea id="ad-description" rows="3" formControlName="description" placeholder="Describe your services..."></textarea>
+              <label for="ad-description" i18n="@@form.description">Description</label>
+              <textarea id="ad-description" rows="3" formControlName="description"></textarea>
 
-              <label for="ad-status">Status</label>
+              <div class="row">
+                <div>
+                  <label for="ad-country" i18n="@@form.country">Country</label>
+                  <select id="ad-country" formControlName="country_code" (change)="onFormCountryChange($any($event.target).value)">
+                    <option value="" i18n="@@form.selectCountry">Select country</option>
+                    @for (c of countries(); track c.code) {
+                      <option [value]="c.code">{{ localized(c) }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label for="ad-city" i18n="@@form.city">City</label>
+                  <select id="ad-city" formControlName="city_id">
+                    <option value="" i18n="@@form.selectCity">Select city</option>
+                    @for (ct of formCities(); track ct.id) {
+                      <option [value]="ct.id">{{ localized(ct) }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <label for="ad-status" i18n="@@form.status">Status</label>
               <select id="ad-status" formControlName="status">
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
+                <option value="draft" i18n="@@form.statusDraft">Draft</option>
+                <option value="published" i18n="@@form.statusPublished">Published</option>
               </select>
+              <p class="muted small" i18n="@@form.reviewNote">Unverified accounts: published ads go to review before appearing publicly.</p>
 
               @if (submitError()) {
                 <p class="error-text">{{ submitError() }}</p>
@@ -94,9 +130,60 @@ import { Ad, AdStatus } from '../core/services/api.types';
           </div>
 
           <div class="card panel">
-            <h2>Premium status</h2>
-            <p class="muted">Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action.</p>
-            <p class="note">To request premium, contact admin through the private channel configured by the platform.</p>
+            <h2 i18n="@@dashboard.profile">Profile</h2>
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+              <label for="profile-category" i18n="@@form.category">Category</label>
+              <select id="profile-category" formControlName="category">
+                <option value="female" i18n="@@category.female">Women</option>
+                <option value="male" i18n="@@category.male">Men</option>
+                <option value="trans" i18n="@@category.trans">Trans</option>
+              </select>
+              @if (profileOk()) {
+                <p class="ok-text">{{ profileOk() }}</p>
+              }
+              <button type="submit" class="btn btn-secondary" i18n="@@form.saveProfile">Save category</button>
+            </form>
+
+            <h2 class="section-title" i18n="@@verification.title">Verification</h2>
+            @if (verificationRequests().length === 0) {
+              <p class="muted" i18n="@@verification.noRequest">
+                Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private.
+              </p>
+            } @else {
+              <div class="verification-box">
+                <p class="badge">{{ verificationRequests()[0].status }}</p>
+                @if (verificationRequests()[0].reference_code) {
+                  <p i18n="@@verification.reference">Reference code: {{ verificationRequests()[0].reference_code }}</p>
+                }
+                @if (verificationRequests()[0].decision_note) {
+                  <p class="muted">{{ verificationRequests()[0].decision_note }}</p>
+                }
+              </div>
+            }
+            @if (profile()?.verified) {
+              <p class="ok-text" i18n="@@verification.verified">Your profile is verified.</p>
+            } @else {
+              <label class="checkbox-row">
+                <input type="checkbox" [checked]="attestation()" (change)="attestation.set($any($event.target).checked)" />
+                <span i18n="@@verification.attestation">I confirm I am 18+ and consent to identity/age verification and record keeping.</span>
+              </label>
+              @if (verificationError()) {
+                <p class="error-text">{{ verificationError() }}</p>
+              }
+              <button type="button" class="btn" [disabled]="!attestation() || verificationPending()" (click)="requestVerification()">
+                {{ verificationPending() ? 'Submitting...' : 'Request verification' }}
+              </button>
+            }
+          </div>
+
+          <div class="card panel">
+            <h2 i18n="@@dashboard.premiumStatus">Premium status</h2>
+            <p class="muted" i18n="@@dashboard.premiumInfo">
+              Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action.
+            </p>
+            <p class="note" i18n="@@dashboard.premiumContact">
+              To request premium, contact admin through the private channel configured by the platform.
+            </p>
           </div>
         </div>
       }
@@ -110,9 +197,11 @@ import { Ad, AdStatus } from '../core/services/api.types';
     .state h2 { margin-top: 0; }
     .account-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; margin: 1.5rem 0 1rem; flex-wrap: wrap; }
     .account-bar p { margin: 0.15rem 0 0; }
+    .profile-meta { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1.5rem; align-items: start; }
     .panel { padding: 1.25rem; }
     .panel h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+    .section-title { margin-top: 1.5rem !important; }
     .panel p { margin: 0 0 1rem; }
     .note { color: #f2d7d8; border-left: 2px solid var(--accent); padding-left: 0.75rem; }
     .ad-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
@@ -121,19 +210,28 @@ import { Ad, AdStatus } from '../core/services/api.types';
     .badges { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
     .badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.2rem 0.45rem; border: 1px solid var(--border); border-radius: 3px; color: var(--text-muted); }
     .badge.premium { border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); color: #fff; }
+    .badge.verified { background: #fff; color: #0a0a0a; border-color: #fff; }
     .small { font-size: 0.78rem; }
     label { display: block; font-size: 0.85rem; color: var(--text-muted); margin: 0.75rem 0 0.3rem; }
     input, textarea, select { width: 100%; padding: 0.65rem 0.75rem; background: #0d0d0d; border: 1px solid var(--border); border-radius: 4px; color: var(--text); font: inherit; }
+    input[type='checkbox'] { width: auto; }
     input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-    button[type='submit'] { margin-top: 1rem; width: 100%; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    button[type='submit'], .panel > .btn { margin-top: 1rem; width: 100%; }
     button[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .checkbox-row { display: flex; gap: 0.5rem; align-items: start; font-size: 0.85rem; }
+    .verification-box { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; }
     .error-text { color: #ff8a8a; font-size: 0.85rem; margin: 0.35rem 0 0; }
     .ok-text { color: #8affb0; font-size: 0.85rem; margin: 0.35rem 0 0; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
   `,
 })
 export class DashboardPageComponent {
   readonly auth = inject(AuthService);
   private readonly adsService = inject(AdsService);
+  private readonly locationsService = inject(LocationsService);
+  private readonly users = inject(UserService);
+  private readonly verification = inject(VerificationService);
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly ads = signal<Ad[]>([]);
@@ -142,22 +240,59 @@ export class DashboardPageComponent {
   readonly saving = signal(false);
   readonly submitError = signal<string | null>(null);
   readonly submitOk = signal<string | null>(null);
+  readonly profile = signal<CurrentUser | null>(null);
+  readonly profileOk = signal<string | null>(null);
+  readonly verificationRequests = signal<VerificationRequest[]>([]);
+  readonly verificationPending = signal(false);
+  readonly verificationError = signal<string | null>(null);
+  readonly attestation = signal(false);
+  readonly countries = signal<LocationCountry[]>([]);
 
   readonly adForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
     description: [''],
+    country_code: [''],
+    city_id: [''],
     status: this.fb.control<AdStatus>('draft'),
   });
 
+  readonly profileForm = this.fb.group({
+    category: this.fb.control<AdCategory>('female'),
+  });
+
+  readonly formCities = computed<LocationCity[]>(() => {
+    const code = this.adForm.controls.country_code.value;
+    const country = this.countries().find((c) => c.code === code);
+    return country ? country.cities : [];
+  });
+
   constructor() {
+    this.locationsService.getLocations().subscribe({
+      next: (countries) => this.countries.set(countries),
+      error: () => this.countries.set([]),
+    });
+
     effect(() => {
       const user = this.auth.user();
       if (user) {
         this.loadAds();
+        this.loadProfile();
       } else {
         this.ads.set([]);
+        this.profile.set(null);
+        this.verificationRequests.set([]);
       }
     });
+  }
+
+  localized(item: LocationCountry | LocationCity): string {
+    // names already localized from backend? location endpoint returns both; choose by document lang
+    return (typeof document !== 'undefined' && document.documentElement.lang === 'es') ? item.name_es : item.name_en;
+  }
+
+  onFormCountryChange(code: string): void {
+    this.adForm.controls.country_code.setValue(code);
+    this.adForm.controls.city_id.setValue('');
   }
 
   private loadAds(): void {
@@ -175,31 +310,80 @@ export class DashboardPageComponent {
     });
   }
 
+  private loadProfile(): void {
+    this.users.getMe().subscribe({
+      next: (profile) => {
+        this.profile.set(profile);
+        this.profileForm.controls.category.setValue(profile.category);
+      },
+      error: () => undefined,
+    });
+    this.verification.listRequests().subscribe({
+      next: (requests) => this.verificationRequests.set(requests),
+      error: () => this.verificationRequests.set([]),
+    });
+  }
+
+  saveProfile(): void {
+    this.profileOk.set(null);
+    this.users.updateMe({ category: this.profileForm.getRawValue().category }).subscribe({
+      next: (profile) => {
+        this.profile.set(profile);
+        this.profileOk.set('Category saved.');
+      },
+      error: () => this.profileOk.set('Could not save category.'),
+    });
+  }
+
+  requestVerification(): void {
+    this.verificationPending.set(true);
+    this.verificationError.set(null);
+    this.verification.createRequest(this.attestation()).subscribe({
+      next: (request) => {
+        this.verificationPending.set(false);
+        this.verificationRequests.update((list) => [request, ...list]);
+        this.profile.update((p) => (p ? { ...p, verification_status: 'pending' } : p));
+      },
+      error: () => {
+        this.verificationPending.set(false);
+        this.verificationError.set('Could not create verification request.');
+      },
+    });
+  }
+
   submitAd(): void {
     if (this.adForm.invalid) {
       this.adForm.markAllAsTouched();
       return;
     }
+    const value = this.adForm.getRawValue();
+    if (value.status === 'published' && (!value.country_code || !value.city_id)) {
+      this.submitError.set('Country and city are required to publish an ad.');
+      return;
+    }
     this.saving.set(true);
     this.submitError.set(null);
     this.submitOk.set(null);
-    const value = this.adForm.getRawValue();
-    this.adsService.createAd({
-      title: value.title,
-      description: value.description,
-      status: value.status,
-      services: {},
-    }).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.submitOk.set('Ad created.');
-        this.adForm.reset({ title: '', description: '', status: 'draft' });
-        this.loadAds();
-      },
-      error: () => {
-        this.saving.set(false);
-        this.submitError.set('Could not create ad. Check your session and try again.');
-      },
-    });
+    this.adsService
+      .createAd({
+        title: value.title,
+        description: value.description,
+        status: value.status,
+        services: {},
+        country_code: value.country_code || null,
+        city_id: value.city_id || null,
+      })
+      .subscribe({
+        next: (ad) => {
+          this.saving.set(false);
+          this.submitOk.set(ad.status === 'pending_review' ? 'Ad submitted for review.' : 'Ad created.');
+          this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
+          this.loadAds();
+        },
+        error: () => {
+          this.saving.set(false);
+          this.submitError.set('Could not create ad. Check your session and try again.');
+        },
+      });
   }
 }

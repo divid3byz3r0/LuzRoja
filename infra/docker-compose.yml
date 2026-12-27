@@ -34,6 +34,10 @@ services:
   frontend:
     build:
       context: ../frontend
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_URL: http://backend:8000
+      ALLOWED_HOSTS: localhost,127.0.0.1,frontend
     ports:
       - "4000:4000"
     depends_on:

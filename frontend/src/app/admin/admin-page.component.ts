@@ -1,11 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { AdminService, PremiumGrantPayload } from '../core/services/admin.service';
 import { UserService } from '../core/services/user.service';
-import { Ad, Comment, CurrentUser, PremiumGrant } from '../core/services/api.types';
+import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentUser, PremiumGrant } from '../core/services/api.types';
 
 @Component({
   selector: 'app-admin-page',
@@ -13,27 +13,29 @@ import { Ad, Comment, CurrentUser, PremiumGrant } from '../core/services/api.typ
   imports: [ReactiveFormsModule, DatePipe],
   template: `
     <section class="container page">
-      <p class="eyebrow">Admin</p>
-      <h1>Moderation & premium grants</h1>
-      <p class="muted lead">Admin actions are server-side and audited. Premium is granted only after private off-platform proof verification.</p>
+      <p class="eyebrow" i18n="@@admin.eyebrow">Admin</p>
+      <h1 i18n="@@admin.title">Moderation & premium grants</h1>
+      <p class="muted lead" i18n="@@admin.lead">
+        Admin actions are server-side and audited. Premium is granted only after private off-platform proof verification.
+      </p>
 
       @if (!auth.ready()) {
-        <div class="card state">Checking session...</div>
+        <div class="card state" i18n="@@admin.checkingSession">Checking session...</div>
       } @else if (!auth.user()) {
         <div class="card state">
-          <h2>Admin sign in</h2>
-          <p class="muted">Sign in with an admin account to continue.</p>
+          <h2 i18n="@@admin.signIn">Admin sign in</h2>
+          <p class="muted" i18n="@@admin.signInHint">Sign in with an admin account to continue.</p>
           @if (auth.authError()) {
             <p class="error-text">{{ auth.authError() }}</p>
           }
-          <button type="button" class="btn" (click)="auth.signInWithGoogle()">Continue with Google</button>
+          <button type="button" class="btn" (click)="auth.signInWithGoogle()" i18n="@@auth.continueGoogle">Continue with Google</button>
         </div>
       } @else if (profileLoading()) {
-        <div class="card state">Verifying admin access...</div>
+        <div class="card state" i18n="@@admin.verifying">Verifying admin access...</div>
       } @else if (!profile()?.is_admin) {
         <div class="card state">
-          <h2>Access denied</h2>
-          <p class="muted">This account does not have admin access.</p>
+          <h2 i18n="@@admin.accessDenied">Access denied</h2>
+          <p class="muted" i18n="@@admin.accessDeniedHint">This account does not have admin access.</p>
         </div>
       } @else {
         <div class="account-bar card">
@@ -41,7 +43,7 @@ import { Ad, Comment, CurrentUser, PremiumGrant } from '../core/services/api.typ
             <strong>{{ profile()?.display_name }}</strong>
             <p class="muted">{{ profile()?.email }} · admin</p>
           </div>
-          <button type="button" class="btn btn-secondary" (click)="auth.signOut()">Sign out</button>
+          <button type="button" class="btn btn-secondary" (click)="auth.signOut()" i18n="@@auth.signOut">Sign out</button>
         </div>
 
         @if (error()) {
@@ -53,34 +55,34 @@ import { Ad, Comment, CurrentUser, PremiumGrant } from '../core/services/api.typ
 
         <div class="grid">
           <div class="card panel">
-            <h2>Grant premium</h2>
+            <h2 i18n="@@admin.grantPremium">Grant premium</h2>
             <form [formGroup]="grantForm" (ngSubmit)="submitGrant()" novalidate>
-              <label for="grant-ad">Ad</label>
+              <label for="grant-ad" i18n="@@admin.ad">Ad</label>
               <select id="grant-ad" formControlName="adId">
-                <option value="" disabled>Select an ad...</option>
+                <option value="" disabled i18n="@@admin.selectAd">Select an ad...</option>
                 @for (ad of ads(); track ad.id) {
                   <option [value]="ad.id">{{ ad.title }} ({{ ad.tier }}, {{ ad.status }})</option>
                 }
               </select>
 
-              <label for="grant-tier">Tier</label>
+              <label for="grant-tier" i18n="@@admin.tier">Tier</label>
               <select id="grant-tier" formControlName="tier">
                 <option value="silver">Silver</option>
                 <option value="gold">Gold</option>
                 <option value="platinum">Platinum</option>
               </select>
 
-              <label for="grant-days">Duration</label>
+              <label for="grant-days" i18n="@@admin.duration">Duration</label>
               <select id="grant-days" formControlName="duration_days">
-                <option [ngValue]="7">7 days</option>
-                <option [ngValue]="15">15 days</option>
-                <option [ngValue]="30">30 days</option>
+                <option [ngValue]="7" i18n="@@admin.days7">7 days</option>
+                <option [ngValue]="15" i18n="@@admin.days15">15 days</option>
+                <option [ngValue]="30" i18n="@@admin.days30">30 days</option>
               </select>
 
-              <label for="grant-proof">Proof reference</label>
-              <input id="grant-proof" type="text" formControlName="proof_reference" placeholder="e.g. transfer reference" />
+              <label for="grant-proof" i18n="@@admin.proofRef">Proof reference</label>
+              <input id="grant-proof" type="text" formControlName="proof_reference" />
 
-              <label for="grant-notes">Notes</label>
+              <label for="grant-notes" i18n="@@admin.notes">Notes</label>
               <textarea id="grant-notes" rows="2" formControlName="notes"></textarea>
 
               @if (grantError()) {
@@ -93,9 +95,9 @@ import { Ad, Comment, CurrentUser, PremiumGrant } from '../core/services/api.typ
           </div>
 
           <div class="card panel">
-            <h2>Moderation queue ({{ pending().length }})</h2>
+            <h2 i18n="@@admin.pendingComments">Moderation queue ({{ pending().length }})</h2>
             @if (pending().length === 0) {
-              <p class="muted">No pending comments.</p>
+              <p class="muted" i18n="@@admin.noPendingComments">No pending comments.</p>
             } @else {
               <ul class="list">
                 @for (comment of pending(); track comment.id) {
@@ -105,8 +107,58 @@ import { Ad, Comment, CurrentUser, PremiumGrant } from '../core/services/api.typ
                       <p class="muted">{{ comment.body }}</p>
                     </div>
                     <div class="actions">
-                      <button type="button" class="btn small-btn" (click)="moderate(comment.id, 'approved')">Approve</button>
-                      <button type="button" class="btn btn-secondary small-btn" (click)="moderate(comment.id, 'rejected')">Reject</button>
+                      <button type="button" class="btn small-btn" (click)="moderate(comment.id, 'approved')" i18n="@@admin.approve">Approve</button>
+                      <button type="button" class="btn btn-secondary small-btn" (click)="moderate(comment.id, 'rejected')" i18n="@@admin.reject">Reject</button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="card panel">
+            <h2 i18n="@@admin.pendingAds">Pending ads ({{ pendingAds().length }})</h2>
+            @if (pendingAds().length === 0) {
+              <p class="muted" i18n="@@admin.noPendingAds">No ads awaiting review.</p>
+            } @else {
+              <ul class="list">
+                @for (ad of pendingAds(); track ad.id) {
+                  <li class="row">
+                    <div>
+                      <strong>{{ ad.title }}</strong>
+                      <p class="muted">{{ ad.city_name }}, {{ ad.country_name }} · {{ ad.category }}</p>
+                    </div>
+                    <div class="actions">
+                      <button type="button" class="btn small-btn" (click)="moderateAd(ad.id, 'published')" i18n="@@admin.publish">Publish</button>
+                      <button type="button" class="btn btn-secondary small-btn" (click)="moderateAd(ad.id, 'draft')" i18n="@@admin.sendToDraft">Draft</button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="card panel">
+            <h2 i18n="@@admin.verificationQueue">Verification requests ({{ verificationRequests().length }})</h2>
+            @if (verificationRequests().length === 0) {
+              <p class="muted" i18n="@@admin.noVerifications">No pending verification requests.</p>
+            } @else {
+              <ul class="list">
+                @for (req of verificationRequests(); track req.id) {
+                  <li class="row">
+                    <div>
+                      <strong>{{ req.model_display_name }} ({{ req.model_email }})</strong>
+                      <p class="muted">Code: {{ req.reference_code }}</p>
+                      @if (req.id_document_ref) {
+                        <p class="muted small">ID: {{ req.id_document_ref }}</p>
+                      }
+                      @if (req.selfie_ref) {
+                        <p class="muted small">Selfie: {{ req.selfie_ref }}</p>
+                      }
+                    </div>
+                    <div class="actions">
+                      <button type="button" class="btn small-btn" (click)="decideVerification(req.id, 'approve')" i18n="@@admin.approve">Approve</button>
+                      <button type="button" class="btn btn-secondary small-btn" (click)="decideVerification(req.id, 'reject')" i18n="@@admin.reject">Reject</button>
                     </div>
                   </li>
                 }
@@ -115,20 +167,52 @@ import { Ad, Comment, CurrentUser, PremiumGrant } from '../core/services/api.typ
           </div>
 
           <div class="card panel wide">
-            <h2>Premium grant audit</h2>
+            <h2 i18n="@@admin.models">Models</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th i18n="@@admin.modelName">Name</th>
+                    <th i18n="@@admin.email">Email</th>
+                    <th i18n="@@admin.category">Category</th>
+                    <th i18n="@@admin.verification">Verification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (model of models(); track model.id) {
+                    <tr>
+                      <td>{{ model.display_name }}</td>
+                      <td>{{ model.email }}</td>
+                      <td>
+                        <select [value]="model.category" (change)="changeCategory(model.id, $any($event.target).value)" aria-label="Category">
+                          <option value="female">Women</option>
+                          <option value="male">Men</option>
+                          <option value="trans">Trans</option>
+                        </select>
+                      </td>
+                      <td>{{ model.verification_status }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card panel wide">
+            <h2 i18n="@@admin.grantAudit">Premium grant audit</h2>
             @if (grants().length === 0) {
-              <p class="muted">No premium grants yet.</p>
+              <p class="muted" i18n="@@admin.noGrants">No premium grants yet.</p>
             } @else {
               <div class="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Ad</th>
-                      <th>Tier</th>
-                      <th>Days</th>
-                      <th>Proof</th>
-                      <th>Expires</th>
-                      <th>Granted</th>
+                      <th i18n="@@admin.ad">Ad</th>
+                      <th i18n="@@admin.tier">Tier</th>
+                      <th i18n="@@admin.duration">Duration</th>
+                      <th i18n="@@admin.proofRef">Proof reference</th>
+                      <th i18n="@@admin.expires">Expires</th>
+                      <th i18n="@@admin.granted">Granted</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -177,6 +261,7 @@ import { Ad, Comment, CurrentUser, PremiumGrant } from '../core/services/api.typ
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
     th { color: var(--text-muted); font-weight: 600; }
+    td select { min-width: 120px; }
     .error-text { color: #ff8a8a; font-size: 0.85rem; margin: 0.35rem 0 0; }
     .ok-text { color: #8affb0; font-size: 0.85rem; margin: 0.35rem 0 0; }
   `,
@@ -192,10 +277,14 @@ export class AdminPageComponent {
   readonly ads = signal<Ad[]>([]);
   readonly grants = signal<PremiumGrant[]>([]);
   readonly pending = signal<Comment[]>([]);
+  readonly models = signal<AdminModel[]>([]);
+  readonly verificationRequests = signal<AdminVerificationRequest[]>([]);
   readonly error = signal<string | null>(null);
   readonly actionMsg = signal<string | null>(null);
   readonly grantSaving = signal(false);
   readonly grantError = signal<string | null>(null);
+
+  readonly pendingAds = computed(() => this.ads().filter((a) => a.status === 'pending_review'));
 
   readonly grantForm = this.fb.group({
     adId: ['', Validators.required],
@@ -215,6 +304,8 @@ export class AdminPageComponent {
         this.ads.set([]);
         this.grants.set([]);
         this.pending.set([]);
+        this.models.set([]);
+        this.verificationRequests.set([]);
       }
     });
   }
@@ -240,11 +331,15 @@ export class AdminPageComponent {
       ads: this.admin.listAds(),
       grants: this.admin.listGrants(),
       pending: this.admin.listComments('pending'),
+      models: this.admin.listModels(),
+      verification: this.admin.listVerificationRequests('pending'),
     }).subscribe({
-      next: ({ ads, grants, pending }) => {
+      next: ({ ads, grants, pending, models, verification }) => {
         this.ads.set(ads);
         this.grants.set(grants);
         this.pending.set(pending);
+        this.models.set(models);
+        this.verificationRequests.set(verification);
       },
       error: () => this.error.set('Could not load admin data.'),
     });
@@ -291,6 +386,39 @@ export class AdminPageComponent {
         this.pending.update((list) => list.filter((c) => c.id !== commentId));
       },
       error: () => this.error.set('Could not moderate comment.'),
+    });
+  }
+
+  moderateAd(adId: string, status: 'published' | 'draft'): void {
+    this.actionMsg.set(null);
+    this.admin.moderateAd(adId, status).subscribe({
+      next: () => {
+        this.actionMsg.set(`Ad moved to ${status}.`);
+        this.loadAdminData();
+      },
+      error: () => this.error.set('Could not moderate ad.'),
+    });
+  }
+
+  decideVerification(requestId: string, action: 'approve' | 'reject'): void {
+    this.actionMsg.set(null);
+    this.admin.decideVerification(requestId, action).subscribe({
+      next: () => {
+        this.actionMsg.set(`Verification ${action === 'approve' ? 'approved' : 'rejected'}.`);
+        this.loadAdminData();
+      },
+      error: () => this.error.set('Could not update verification request.'),
+    });
+  }
+
+  changeCategory(modelId: string, category: AdCategory): void {
+    this.actionMsg.set(null);
+    this.admin.updateModelCategory(modelId, category).subscribe({
+      next: () => {
+        this.actionMsg.set('Category updated.');
+        this.loadAdminData();
+      },
+      error: () => this.error.set('Could not update category.'),
     });
   }
 }

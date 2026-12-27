@@ -1,0 +1,417 @@
+<?xml version='1.0' encoding='utf-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="es" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="admin.eyebrow" datatype="html">
+        <source>Admin</source>
+        <target>Administración</target>
+      </trans-unit>
+      <trans-unit id="admin.title" datatype="html">
+        <source>Moderation &amp; premium grants</source>
+        <target>Moderación y concesiones premium</target>
+      </trans-unit>
+      <trans-unit id="admin.lead" datatype="html">
+        <source> Admin actions are server-side and audited. Premium is granted only after private off-platform proof verification. </source>
+        <target>Las acciones de administración se ejecutan en el servidor y quedan auditadas. Premium se concede solo tras verificar de forma privada el comprobante fuera de la plataforma.</target>
+      </trans-unit>
+      <trans-unit id="admin.checkingSession" datatype="html">
+        <source>Checking session...</source>
+        <target>Comprobando sesión...</target>
+      </trans-unit>
+      <trans-unit id="admin.signIn" datatype="html">
+        <source>Admin sign in</source>
+        <target>Acceso de administrador</target>
+      </trans-unit>
+      <trans-unit id="admin.signInHint" datatype="html">
+        <source>Sign in with an admin account to continue.</source>
+        <target>Inicia sesión con una cuenta de administrador para continuar.</target>
+      </trans-unit>
+      <trans-unit id="auth.continueGoogle" datatype="html">
+        <source>Continue with Google</source>
+        <target>Continuar con Google</target>
+      </trans-unit>
+      <trans-unit id="admin.verifying" datatype="html">
+        <source>Verifying admin access...</source>
+        <target>Verificando acceso de administrador...</target>
+      </trans-unit>
+      <trans-unit id="admin.accessDenied" datatype="html">
+        <source>Access denied</source>
+        <target>Acceso denegado</target>
+      </trans-unit>
+      <trans-unit id="admin.accessDeniedHint" datatype="html">
+        <source>This account does not have admin access.</source>
+        <target>Esta cuenta no tiene acceso de administrador.</target>
+      </trans-unit>
+      <trans-unit id="auth.signOut" datatype="html">
+        <source>Sign out</source>
+        <target>Cerrar sesión</target>
+      </trans-unit>
+      <trans-unit id="admin.grantPremium" datatype="html">
+        <source>Grant premium</source>
+        <target>Conceder premium</target>
+      </trans-unit>
+      <trans-unit id="admin.ad" datatype="html">
+        <source>Ad</source>
+        <target>Anuncio</target>
+      </trans-unit>
+      <trans-unit id="admin.selectAd" datatype="html">
+        <source>Select an ad...</source>
+        <target>Selecciona un anuncio...</target>
+      </trans-unit>
+      <trans-unit id="admin.tier" datatype="html">
+        <source>Tier</source>
+        <target>Nivel</target>
+      </trans-unit>
+      <trans-unit id="admin.duration" datatype="html">
+        <source>Duration</source>
+        <target>Duración</target>
+      </trans-unit>
+      <trans-unit id="admin.days7" datatype="html">
+        <source>7 days</source>
+        <target>7 días</target>
+      </trans-unit>
+      <trans-unit id="admin.days15" datatype="html">
+        <source>15 days</source>
+        <target>15 días</target>
+      </trans-unit>
+      <trans-unit id="admin.days30" datatype="html">
+        <source>30 days</source>
+        <target>30 días</target>
+      </trans-unit>
+      <trans-unit id="admin.proofRef" datatype="html">
+        <source>Proof reference</source>
+        <target>Referencia del comprobante</target>
+      </trans-unit>
+      <trans-unit id="admin.notes" datatype="html">
+        <source>Notes</source>
+        <target>Notas</target>
+      </trans-unit>
+      <trans-unit id="admin.pendingComments" datatype="html">
+        <source>Moderation queue (<x id="INTERPOLATION" equiv-text="{{ pending().length }}" />)</source>
+        <target>Cola de moderación (<x id="INTERPOLATION" equiv-text="{{ pending().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="admin.noPendingComments" datatype="html">
+        <source>No pending comments.</source>
+        <target>No hay comentarios pendientes.</target>
+      </trans-unit>
+      <trans-unit id="admin.approve" datatype="html">
+        <source>Approve</source>
+        <target>Aprobar</target>
+      </trans-unit>
+      <trans-unit id="admin.reject" datatype="html">
+        <source>Reject</source>
+        <target>Rechazar</target>
+      </trans-unit>
+      <trans-unit id="admin.pendingAds" datatype="html">
+        <source>Pending ads (<x id="INTERPOLATION" equiv-text="{{ pendingAds().length }}" />)</source>
+        <target>Anuncios pendientes (<x id="INTERPOLATION" equiv-text="{{ pendingAds().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="admin.noPendingAds" datatype="html">
+        <source>No ads awaiting review.</source>
+        <target>No hay anuncios en revisión.</target>
+      </trans-unit>
+      <trans-unit id="admin.publish" datatype="html">
+        <source>Publish</source>
+        <target>Publicar</target>
+      </trans-unit>
+      <trans-unit id="admin.sendToDraft" datatype="html">
+        <source>Draft</source>
+        <target>Borrador</target>
+      </trans-unit>
+      <trans-unit id="admin.verificationQueue" datatype="html">
+        <source>Verification requests (<x id="INTERPOLATION" equiv-text="{{ verificationRequests().length }}" />)</source>
+        <target>Solicitudes de verificación (<x id="INTERPOLATION" equiv-text="{{ verificationRequests().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="admin.noVerifications" datatype="html">
+        <source>No pending verification requests.</source>
+        <target>No hay solicitudes de verificación pendientes.</target>
+      </trans-unit>
+      <trans-unit id="admin.models" datatype="html">
+        <source>Models</source>
+        <target>Modelos</target>
+      </trans-unit>
+      <trans-unit id="admin.modelName" datatype="html">
+        <source>Name</source>
+        <target>Nombre</target>
+      </trans-unit>
+      <trans-unit id="admin.email" datatype="html">
+        <source>Email</source>
+        <target>Correo</target>
+      </trans-unit>
+      <trans-unit id="admin.category" datatype="html">
+        <source>Category</source>
+        <target>Categoría</target>
+      </trans-unit>
+      <trans-unit id="admin.verification" datatype="html">
+        <source>Verification</source>
+        <target>Verificación</target>
+      </trans-unit>
+      <trans-unit id="admin.grantAudit" datatype="html">
+        <source>Premium grant audit</source>
+        <target>Auditoría de concesiones premium</target>
+      </trans-unit>
+      <trans-unit id="admin.noGrants" datatype="html">
+        <source>No premium grants yet.</source>
+        <target>Aún no hay concesiones premium.</target>
+      </trans-unit>
+      <trans-unit id="admin.expires" datatype="html">
+        <source>Expires</source>
+        <target>Caduca</target>
+      </trans-unit>
+      <trans-unit id="admin.granted" datatype="html">
+        <source>Granted</source>
+        <target>Concedido</target>
+      </trans-unit>
+      <trans-unit id="nav.listings" datatype="html">
+        <source>Listings</source>
+        <target>Anuncios</target>
+      </trans-unit>
+      <trans-unit id="nav.dashboard" datatype="html">
+        <source>Dashboard</source>
+        <target>Panel</target>
+      </trans-unit>
+      <trans-unit id="nav.admin" datatype="html">
+        <source>Admin</source>
+        <target>Admin</target>
+      </trans-unit>
+      <trans-unit id="footer.legal" datatype="html">
+        <source>Adult-oriented UGC platform. Moderation and reporting required.</source>
+        <target>Plataforma de contenido generado por usuarios para adultos. Se requiere moderación y denuncias.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.eyebrow" datatype="html">
+        <source>Model dashboard</source>
+        <target>Panel del modelo</target>
+      </trans-unit>
+      <trans-unit id="dashboard.title" datatype="html">
+        <source>Manage your ads</source>
+        <target>Gestiona tus anuncios</target>
+      </trans-unit>
+      <trans-unit id="dashboard.lead" datatype="html">
+        <source> Sign in with Firebase to publish ads. Premium upgrades are granted manually by admin after private verification. </source>
+        <target>Inicia sesión con Firebase para publicar anuncios. Las mejoras premium se conceden manualmente por un administrador tras verificación privada.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.checkingSession" datatype="html">
+        <source>Checking session...</source>
+        <target>Comprobando sesión...</target>
+      </trans-unit>
+      <trans-unit id="dashboard.signInRequired" datatype="html">
+        <source>Sign in required</source>
+        <target>Inicio de sesión requerido</target>
+      </trans-unit>
+      <trans-unit id="dashboard.signInHint" datatype="html">
+        <source>Use your Google account to access the model dashboard.</source>
+        <target>Usa tu cuenta de Google para acceder al panel del modelo.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.yourAds" datatype="html">
+        <source>Your ads</source>
+        <target>Tus anuncios</target>
+      </trans-unit>
+      <trans-unit id="dashboard.loadingAds" datatype="html">
+        <source>Loading your ads...</source>
+        <target>Cargando tus anuncios...</target>
+      </trans-unit>
+      <trans-unit id="dashboard.noAds" datatype="html">
+        <source>No ads yet. Create your first listing below.</source>
+        <target>Aún no hay anuncios. Crea tu primer anuncio abajo.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.expires" datatype="html">
+        <source>expires <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
+        </source>
+        <target>caduca <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
+        </target>
+      </trans-unit>
+      <trans-unit id="dashboard.createAd" datatype="html">
+        <source>Create ad</source>
+        <target>Crear anuncio</target>
+      </trans-unit>
+      <trans-unit id="form.title" datatype="html">
+        <source>Title</source>
+        <target>Título</target>
+      </trans-unit>
+      <trans-unit id="form.titleError" datatype="html">
+        <source>Title must be at least 3 characters.</source>
+        <target>El título debe tener al menos 3 caracteres.</target>
+      </trans-unit>
+      <trans-unit id="form.description" datatype="html">
+        <source>Description</source>
+        <target>Descripción</target>
+      </trans-unit>
+      <trans-unit id="form.country" datatype="html">
+        <source>Country</source>
+        <target>País</target>
+      </trans-unit>
+      <trans-unit id="form.selectCountry" datatype="html">
+        <source>Select country</source>
+        <target>Selecciona país</target>
+      </trans-unit>
+      <trans-unit id="form.city" datatype="html">
+        <source>City</source>
+        <target>Ciudad</target>
+      </trans-unit>
+      <trans-unit id="form.selectCity" datatype="html">
+        <source>Select city</source>
+        <target>Selecciona ciudad</target>
+      </trans-unit>
+      <trans-unit id="form.status" datatype="html">
+        <source>Status</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="form.statusDraft" datatype="html">
+        <source>Draft</source>
+        <target>Borrador</target>
+      </trans-unit>
+      <trans-unit id="form.statusPublished" datatype="html">
+        <source>Published</source>
+        <target>Publicado</target>
+      </trans-unit>
+      <trans-unit id="form.reviewNote" datatype="html">
+        <source>Unverified accounts: published ads go to review before appearing publicly.</source>
+        <target>Cuentas no verificadas: los anuncios publicados pasan a revisión antes de aparecer públicamente.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.profile" datatype="html">
+        <source>Profile</source>
+        <target>Perfil</target>
+      </trans-unit>
+      <trans-unit id="form.category" datatype="html">
+        <source>Category</source>
+        <target>Categoría</target>
+      </trans-unit>
+      <trans-unit id="category.female" datatype="html">
+        <source>Women</source>
+        <target>Mujeres</target>
+      </trans-unit>
+      <trans-unit id="category.male" datatype="html">
+        <source>Men</source>
+        <target>Hombres</target>
+      </trans-unit>
+      <trans-unit id="category.trans" datatype="html">
+        <source>Trans</source>
+        <target>Trans</target>
+      </trans-unit>
+      <trans-unit id="form.saveProfile" datatype="html">
+        <source>Save category</source>
+        <target>Guardar categoría</target>
+      </trans-unit>
+      <trans-unit id="verification.title" datatype="html">
+        <source>Verification</source>
+        <target>Verificación</target>
+      </trans-unit>
+      <trans-unit id="verification.noRequest" datatype="html">
+        <source> Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private. </source>
+        <target>La verificación requiere una foto con tu identificación legal y una selfie sosteniendo el código de referencia. Tus documentos permanecen privados.</target>
+      </trans-unit>
+      <trans-unit id="verification.reference" datatype="html">
+        <source>Reference code: <x id="INTERPOLATION" equiv-text="{{ verificationRequests()[0].reference_code }}" />
+        </source>
+        <target>Código de referencia: <x id="INTERPOLATION" equiv-text="{{ verificationRequests()[0].reference_code }}" />
+        </target>
+      </trans-unit>
+      <trans-unit id="verification.verified" datatype="html">
+        <source>Your profile is verified.</source>
+        <target>Tu perfil está verificado.</target>
+      </trans-unit>
+      <trans-unit id="verification.attestation" datatype="html">
+        <source>I confirm I am 18+ and consent to identity/age verification and record keeping.</source>
+        <target>Confirmo que soy mayor de 18 años y doy mi consentimiento para la verificación de identidad/edad y el mantenimiento de registros.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.premiumStatus" datatype="html">
+        <source>Premium status</source>
+        <target>Estado premium</target>
+      </trans-unit>
+      <trans-unit id="dashboard.premiumInfo" datatype="html">
+        <source> Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action. </source>
+        <target>Niveles premium: silver, gold, platinum (7/15/30 días). La activación se realiza solo en el servidor mediante una acción de administrador auditada.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.premiumContact" datatype="html">
+        <source> To request premium, contact admin through the private channel configured by the platform. </source>
+        <target>Para solicitar premium, contacta al administrador por el canal privado configurado en la plataforma.</target>
+      </trans-unit>
+      <trans-unit id="home.heroEyebrow" datatype="html">
+        <source>Premium visibility. Private control.</source>
+        <target>Visibilidad premium. Control privado.</target>
+      </trans-unit>
+      <trans-unit id="home.heroTitle" datatype="html">
+        <source>Find profiles with presence.</source>
+        <target>Encuentra perfiles con presencia.</target>
+      </trans-unit>
+      <trans-unit id="home.heroLead" datatype="html">
+        <source> Luz Roja is a classifieds platform where models publish free or premium ads. Premium listings rank higher and are activated manually by admin after private verification. </source>
+        <target>Luz Roja es una plataforma de anuncios donde los modelos publican anuncios gratuitos o premium. Los anuncios premium se clasifican más alto y se activan manualmente por un administrador tras verificación privada.</target>
+      </trans-unit>
+      <trans-unit id="home.browseListings" datatype="html">
+        <source>Browse listings</source>
+        <target>Ver anuncios</target>
+      </trans-unit>
+      <trans-unit id="home.publishAd" datatype="html">
+        <source>Publish an ad</source>
+        <target>Publicar un anuncio</target>
+      </trans-unit>
+      <trans-unit id="home.trustNote" datatype="html">
+        <source>Moderated UGC • Reporting available • Server-side premium control</source>
+        <target>Contenido de usuarios moderado • Denuncias disponibles • Control premium en el servidor</target>
+      </trans-unit>
+      <trans-unit id="home.lampTagline" datatype="html">
+        <source>Black night. Red signal.</source>
+        <target>Noche negra. Señal roja.</target>
+      </trans-unit>
+      <trans-unit id="listings.eyebrow" datatype="html">
+        <source>Listings</source>
+        <target>Anuncios</target>
+      </trans-unit>
+      <trans-unit id="listings.title" datatype="html">
+        <source>Ranked profiles</source>
+        <target>Perfiles clasificados</target>
+      </trans-unit>
+      <trans-unit id="listings.subtitle" datatype="html">
+        <source>Premium tiers appear first. Expired premium is demoted automatically.</source>
+        <target>Los niveles premium aparecen primero. Los premium caducados se degradan automáticamente.</target>
+      </trans-unit>
+      <trans-unit id="filters.country" datatype="html">
+        <source>Country</source>
+        <target>País</target>
+      </trans-unit>
+      <trans-unit id="filters.allCountries" datatype="html">
+        <source>All countries</source>
+        <target>Todos los países</target>
+      </trans-unit>
+      <trans-unit id="filters.city" datatype="html">
+        <source>City</source>
+        <target>Ciudad</target>
+      </trans-unit>
+      <trans-unit id="filters.allCities" datatype="html">
+        <source>All cities</source>
+        <target>Todas las ciudades</target>
+      </trans-unit>
+      <trans-unit id="listings.loading" datatype="html">
+        <source>Loading listings...</source>
+        <target>Cargando anuncios...</target>
+      </trans-unit>
+      <trans-unit id="listings.errorTitle" datatype="html">
+        <source>Could not load listings.</source>
+        <target>No se pudieron cargar los anuncios.</target>
+      </trans-unit>
+      <trans-unit id="listings.emptyTitle" datatype="html">
+        <source>No listings yet.</source>
+        <target>Aún no hay anuncios.</target>
+      </trans-unit>
+      <trans-unit id="listings.emptyBody" datatype="html">
+        <source>Published ads will appear here, ranked by tier, freshness, and engagement.</source>
+        <target>Los anuncios publicados aparecerán aquí, clasificados por nivel, frescura y participación.</target>
+      </trans-unit>
+      <trans-unit id="listings.verified" datatype="html">
+        <source>Verified</source>
+        <target>Verificado</target>
+      </trans-unit>
+      <trans-unit id="listings.views" datatype="html">
+        <source>
+          <x id="INTERPOLATION" equiv-text="{{ ad.view_count }}" /> views</source>
+        <target>
+          <x id="INTERPOLATION" equiv-text="{{ ad.view_count }}" /> views</target>
+      </trans-unit>
+      <trans-unit id="listings.viewProfile" datatype="html">
+        <source> View profile </source>
+        <target>Ver perfil</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
