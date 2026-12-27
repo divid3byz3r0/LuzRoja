@@ -5,6 +5,7 @@ from functools import wraps
 from typing import Any, Callable
 
 from flask import current_app, g, request
+from sqlalchemy.exc import IntegrityError
 from werkzeug.exceptions import Forbidden, Unauthorized
 
 from app.extensions import db
@@ -54,23 +55,61 @@ def verify_firebase_token(id_token: str) -> AuthIdentity:
     )
 
 
+def _email_is_verified(identity: AuthIdentity) -> bool:
+    return identity.claims.get("email_verified") is True
+
+
+def _link_existing_email_model(model: Model, identity: AuthIdentity) -> Model:
+    if not _email_is_verified(identity):
+        raise Unauthorized("Email is not verified; cannot link existing account")
+    model.firebase_uid = identity.uid
+    if identity.name and not model.display_name:
+        model.display_name = identity.name
+    db.session.commit()
+    return model
+
+
 def get_or_create_model(identity: AuthIdentity) -> Model:
+    # 1) Normal path: lookup by Firebase UID.
     model = db.session.scalar(db.select(Model).where(Model.firebase_uid == identity.uid))
     if model:
         # Keep profile in sync with identity basics.
         if identity.email and model.email != identity.email:
-            model.email = identity.email
+            existing_by_email = db.session.scalar(
+                db.select(Model).where(Model.email == identity.email, Model.id != model.id)
+            )
+            if not existing_by_email:
+                model.email = identity.email
         if identity.name and not model.display_name:
             model.display_name = identity.name
         db.session.commit()
         return model
 
+    # 2) Existing local model with the same email but a different Firebase UID
+    #    (e.g. Firebase project recreated or provider account re-linked).
+    if identity.email:
+        model_by_email = db.session.scalar(db.select(Model).where(Model.email == identity.email))
+        if model_by_email:
+            return _link_existing_email_model(model_by_email, identity)
+
+    # 3) New model creation (with race-condition handling on unique constraints).
     email = identity.email or f"{identity.uid}@firebase.local"
     display_name = identity.name or (identity.email.split("@")[0] if identity.email else "Model")
     model = Model(firebase_uid=identity.uid, email=email, display_name=display_name, role="model", is_admin=False)
     db.session.add(model)
-    db.session.commit()
-    return model
+    try:
+        db.session.commit()
+        return model
+    except IntegrityError:
+        db.session.rollback()
+        model = db.session.scalar(db.select(Model).where(Model.firebase_uid == identity.uid))
+        if model:
+            return model
+        if identity.email:
+            model_by_email = db.session.scalar(db.select(Model).where(Model.email == identity.email))
+            if model_by_email:
+                return _link_existing_email_model(model_by_email, identity)
+        raise
 
 
 def firebase_auth_required(fn: Callable):

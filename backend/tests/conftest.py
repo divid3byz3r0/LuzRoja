@@ -80,7 +80,8 @@ def client(app, monkeypatch):
         uid = parts[0]
         email = parts[1] if len(parts) > 1 else f"{uid}@example.com"
         name = parts[2] if len(parts) > 2 else uid.title()
-        return AuthIdentity(uid=uid, email=email, name=name, claims={})
+        verified = not (len(parts) > 3 and parts[3] == "unverified")
+        return AuthIdentity(uid=uid, email=email, name=name, claims={"email_verified": verified})
 
     monkeypatch.setattr(firebase_module, "verify_firebase_token", fake_verify)
     return app.test_client()
