@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { AdminService, PremiumGrantPayload } from '../core/services/admin.service';
 import { UserService } from '../core/services/user.service';
+import { LabelsService } from '../core/services/labels.service';
 import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentUser, PremiumGrant } from '../core/services/api.types';
 
 @Component({
@@ -61,7 +62,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
               <select id="grant-ad" formControlName="adId">
                 <option value="" disabled i18n="@@admin.selectAd">Select an ad...</option>
                 @for (ad of ads(); track ad.id) {
-                  <option [value]="ad.id">{{ ad.title }} ({{ ad.tier }}, {{ ad.status }})</option>
+                  <option [value]="ad.id">{{ ad.title }} ({{ labels.tier(ad.tier) }}, {{ labels.adStatus(ad.status) }})</option>
                 }
               </select>
 
@@ -126,7 +127,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                   <li class="row">
                     <div>
                       <strong>{{ ad.title }}</strong>
-                      <p class="muted">{{ ad.city_name }}, {{ ad.country_name }} · {{ ad.category }}</p>
+                      <p class="muted">{{ ad.city_name }}, {{ ad.country_name }} · {{ ad.category ? labels.category(ad.category) : '' }}</p>
                     </div>
                     <div class="actions">
                       <button type="button" class="btn small-btn" (click)="moderateAd(ad.id, 'published')" i18n="@@admin.publish">Publish</button>
@@ -148,12 +149,12 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                   <li class="row">
                     <div>
                       <strong>{{ req.model_display_name }} ({{ req.model_email }})</strong>
-                      <p class="muted">Code: {{ req.reference_code }}</p>
+                      <p class="muted"><span i18n="@@admin.codeLabel">Code:</span> {{ req.reference_code }}</p>
                       @if (req.id_document_ref) {
-                        <p class="muted small">ID: {{ req.id_document_ref }}</p>
+                        <p class="muted small"><span i18n="@@admin.idLabel">ID:</span> {{ req.id_document_ref }}</p>
                       }
                       @if (req.selfie_ref) {
-                        <p class="muted small">Selfie: {{ req.selfie_ref }}</p>
+                        <p class="muted small"><span i18n="@@admin.selfieLabel">Selfie:</span> {{ req.selfie_ref }}</p>
                       }
                     </div>
                     <div class="actions">
@@ -190,7 +191,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                           <option value="trans" i18n="@@category.trans">Trans</option>
                         </select>
                       </td>
-                      <td>{{ model.verification_status }}</td>
+                      <td>{{ labels.verificationStatus(model.verification_status) }}</td>
                     </tr>
                   }
                 </tbody>
@@ -219,7 +220,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                     @for (grant of grants(); track grant.id) {
                       <tr>
                         <td>{{ adTitle(grant.ad_id) }}</td>
-                        <td>{{ grant.tier }}</td>
+                        <td>{{ labels.tier(grant.tier) }}</td>
                         <td>{{ grant.duration_days }}</td>
                         <td>{{ grant.proof_reference || '—' }}</td>
                         <td>{{ grant.expires_at | date: 'medium' }}</td>
@@ -271,6 +272,7 @@ export class AdminPageComponent {
   private readonly admin = inject(AdminService);
   private readonly users = inject(UserService);
   private readonly fb = inject(NonNullableFormBuilder);
+  readonly labels = inject(LabelsService);
 
   readonly profile = signal<CurrentUser | null>(null);
   readonly profileLoading = signal(false);

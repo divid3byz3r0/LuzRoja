@@ -6,6 +6,7 @@ import { AdsService } from '../core/services/ads.service';
 import { LocationsService } from '../core/services/locations.service';
 import { UserService } from '../core/services/user.service';
 import { VerificationService } from '../core/services/verification.service';
+import { LabelsService } from '../core/services/labels.service';
 import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, VerificationRequest } from '../core/services/api.types';
 
 @Component({
@@ -38,8 +39,8 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
             <p class="muted">{{ auth.user()?.email }}</p>
             @if (profile()) {
               <p class="profile-meta">
-                <span class="badge" [class.verified]="profile()!.verified">{{ profile()!.verification_status }}</span>
-                <span class="badge">{{ profile()!.category }}</span>
+                <span class="badge" [class.verified]="profile()!.verified">{{ labels.verificationStatus(profile()!.verification_status) }}</span>
+                <span class="badge">{{ labels.category(profile()!.category) }}</span>
               </p>
             }
           </div>
@@ -67,8 +68,8 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
                       }
                     </div>
                     <div class="badges">
-                      <span class="badge" [class.premium]="ad.tier !== 'free'">{{ ad.tier }}</span>
-                      <span class="badge">{{ ad.status }}</span>
+                      <span class="badge" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
+                      <span class="badge">{{ labels.adStatus(ad.status) }}</span>
                       @if (ad.premium_expires_at) {
                         <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
                       }
@@ -151,7 +152,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
               </p>
             } @else {
               <div class="verification-box">
-                <p class="badge">{{ verificationRequests()[0].status }}</p>
+                <p class="badge">{{ labels.requestStatus(verificationRequests()[0].status) }}</p>
                 @if (verificationRequests()[0].reference_code) {
                   <p i18n="@@verification.reference">Reference code: {{ verificationRequests()[0].reference_code }}</p>
                 }
@@ -233,6 +234,7 @@ export class DashboardPageComponent {
   private readonly users = inject(UserService);
   private readonly verification = inject(VerificationService);
   private readonly fb = inject(NonNullableFormBuilder);
+  readonly labels = inject(LabelsService);
 
   readonly ads = signal<Ad[]>([]);
   readonly loading = signal(false);

@@ -146,6 +146,18 @@
         <source>No pending verification requests.</source>
         <target>No hay solicitudes de verificación pendientes.</target>
       </trans-unit>
+      <trans-unit id="admin.codeLabel" datatype="html">
+        <source>Code:</source>
+        <target>Código:</target>
+      </trans-unit>
+      <trans-unit id="admin.idLabel" datatype="html">
+        <source>ID:</source>
+        <target>ID:</target>
+      </trans-unit>
+      <trans-unit id="admin.selfieLabel" datatype="html">
+        <source>Selfie:</source>
+        <target>Selfie:</target>
+      </trans-unit>
       <trans-unit id="admin.models" datatype="html">
         <source>Models</source>
         <target>Modelos</target>
@@ -305,6 +317,70 @@
       <trans-unit id="auth.signInFailed" datatype="html">
         <source>Sign-in failed</source>
         <target>Error al iniciar sesión</target>
+      </trans-unit>
+      <trans-unit id="tier.free" datatype="html">
+        <source>Free</source>
+        <target>Gratis</target>
+      </trans-unit>
+      <trans-unit id="categoryLabel.female" datatype="html">
+        <source>Women</source>
+        <target>Mujeres</target>
+      </trans-unit>
+      <trans-unit id="categoryLabel.male" datatype="html">
+        <source>Men</source>
+        <target>Hombres</target>
+      </trans-unit>
+      <trans-unit id="categoryLabel.trans" datatype="html">
+        <source>Trans</source>
+        <target>Trans</target>
+      </trans-unit>
+      <trans-unit id="adStatus.draft" datatype="html">
+        <source>Draft</source>
+        <target>Borrador</target>
+      </trans-unit>
+      <trans-unit id="adStatus.pendingReview" datatype="html">
+        <source>Pending review</source>
+        <target>En revisión</target>
+      </trans-unit>
+      <trans-unit id="adStatus.published" datatype="html">
+        <source>Published</source>
+        <target>Publicado</target>
+      </trans-unit>
+      <trans-unit id="adStatus.paused" datatype="html">
+        <source>Paused</source>
+        <target>Pausado</target>
+      </trans-unit>
+      <trans-unit id="adStatus.archived" datatype="html">
+        <source>Archived</source>
+        <target>Archivado</target>
+      </trans-unit>
+      <trans-unit id="verificationStatus.unverified" datatype="html">
+        <source>Unverified</source>
+        <target>No verificado</target>
+      </trans-unit>
+      <trans-unit id="verificationStatus.pending" datatype="html">
+        <source>Pending</source>
+        <target>Pendiente</target>
+      </trans-unit>
+      <trans-unit id="verificationStatus.verified" datatype="html">
+        <source>Verified</source>
+        <target>Verificado</target>
+      </trans-unit>
+      <trans-unit id="verificationStatus.rejected" datatype="html">
+        <source>Rejected</source>
+        <target>Rechazado</target>
+      </trans-unit>
+      <trans-unit id="requestStatus.pending" datatype="html">
+        <source>Pending</source>
+        <target>Pendiente</target>
+      </trans-unit>
+      <trans-unit id="requestStatus.approved" datatype="html">
+        <source>Approved</source>
+        <target>Aprobada</target>
+      </trans-unit>
+      <trans-unit id="requestStatus.rejected" datatype="html">
+        <source>Rejected</source>
+        <target>Rechazada</target>
       </trans-unit>
       <trans-unit id="dashboard.eyebrow" datatype="html">
         <source>Model dashboard</source>

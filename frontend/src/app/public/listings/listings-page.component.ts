@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdsService } from '../../core/services/ads.service';
 import { LocationsService } from '../../core/services/locations.service';
+import { LabelsService } from '../../core/services/labels.service';
 import { Ad, AdCategory, LocationCity, LocationCountry } from '../../core/services/api.types';
 import { setCookie } from '../../core/services/cookie.util';
 
@@ -118,7 +119,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           @for (ad of ads(); track ad.id) {
             <article class="card listing-card">
               <div class="media-placeholder">
-                <span class="tier" [class.premium]="ad.tier !== 'free'">{{ ad.tier }}</span>
+                <span class="tier" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
                 @if (ad.verified) {
                   <span class="verified-badge" i18n="@@listings.verified">Verified</span>
                 }
@@ -134,7 +135,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
                   <p class="location">{{ ad.city_name }}@if (ad.country_name) {, {{ ad.country_name }}}</p>
                 }
                 <div class="meta">
-                  <span>{{ ad.status }}</span>
+                  <span>{{ labels.adStatus(ad.status) }}</span>
                   <span i18n="@@listings.views">{{ ad.view_count }} views</span>
                 </div>
                 <button type="button" class="btn btn-secondary view-btn" aria-label="View profile" i18n-aria-label="@@listings.viewProfileAria" i18n="@@listings.viewProfile">
@@ -195,6 +196,7 @@ export class ListingsPageComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly locale = inject(LOCALE_ID);
+  readonly labels = inject(LabelsService);
 
   /** Bound from route data via withComponentInputBinding(). */
   readonly category = input<AdCategory>('female');
