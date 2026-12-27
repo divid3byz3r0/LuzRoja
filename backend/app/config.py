@@ -1,5 +1,10 @@
 import os
 
+from dotenv import load_dotenv
+
+# Load backend/.env for all entrypoints (Flask CLI, Gunicorn, Alembic, tests).
+load_dotenv()
+
 
 def _split_csv(value: str | None) -> list[str]:
     if not value:

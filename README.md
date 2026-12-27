@@ -100,7 +100,7 @@ cd ../frontend && npm install
 Create `backend/.env` (from `backend/.env.example`):
 
 ```env
-DATABASE_URL=postgresql://user:pass@postgres:5432/model_ads
+DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/model_ads
 FLASK_ENV=development
 SECRET_KEY=change-me
 FIREBASE_PROJECT_ID=your-firebase-project-id
@@ -147,8 +147,18 @@ The production stack is self-contained on the VPS (reverse proxy + frontend SSR 
 
 ### 4. Database migrations
 
+Generate the initial migration once (included in the repo as
+`backend/migrations/versions/*_initial_schema.py`), then apply:
+
 ```bash
 cd backend
+alembic upgrade head
+```
+
+If the schema models change later:
+
+```bash
+alembic revision --autogenerate -m "describe change"
 alembic upgrade head
 ```
 
