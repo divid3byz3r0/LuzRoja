@@ -171,8 +171,8 @@
         <target>Correo</target>
       </trans-unit>
       <trans-unit id="admin.category" datatype="html">
-        <source>Category</source>
-        <target>Categoría</target>
+        <source>Gender</source>
+        <target>Género</target>
       </trans-unit>
       <trans-unit id="admin.verification" datatype="html">
         <source>Verification</source>
@@ -414,6 +414,18 @@
         <source>Signed in</source>
         <target>Sesión iniciada</target>
       </trans-unit>
+      <trans-unit id="dashboard.premiumStatus" datatype="html">
+        <source>Premium status</source>
+        <target>Estado premium</target>
+      </trans-unit>
+      <trans-unit id="dashboard.premiumInfo" datatype="html">
+        <source> Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action. </source>
+        <target>Niveles premium: silver, gold, platinum (7/15/30 días). La activación se realiza solo en el servidor mediante una acción de administrador auditada.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.premiumContact" datatype="html">
+        <source> To request premium, contact admin through the private channel configured by the platform. </source>
+        <target>Para solicitar premium, contacta al administrador por el canal privado configurado en la plataforma.</target>
+      </trans-unit>
       <trans-unit id="dashboard.profile" datatype="html">
         <source>Profile</source>
         <target>Perfil</target>
@@ -450,13 +462,13 @@
         <source>Enter a valid phone in international format, e.g. +52 55 1234 5678.</source>
         <target>Introduce un teléfono en formato internacional, p. ej. +52 55 1234 5678.</target>
       </trans-unit>
+      <trans-unit id="form.category" datatype="html">
+        <source>Gender</source>
+        <target>Género</target>
+      </trans-unit>
       <trans-unit id="form.contactHint" datatype="html">
         <source>This contact info is shown publicly on your published ads.</source>
         <target>Esta información de contacto se muestra públicamente en tus anuncios publicados.</target>
-      </trans-unit>
-      <trans-unit id="form.category" datatype="html">
-        <source>Category</source>
-        <target>Categoría</target>
       </trans-unit>
       <trans-unit id="form.saveProfile" datatype="html">
         <source>Save profile</source>
@@ -491,6 +503,42 @@
       <trans-unit id="verification.requestButton" datatype="html">
         <source>Request verification</source>
         <target>Solicitar verificación</target>
+      </trans-unit>
+      <trans-unit id="media.title" datatype="html">
+        <source>Gallery</source>
+        <target>Galería</target>
+      </trans-unit>
+      <trans-unit id="media.hint" datatype="html">
+        <source> Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds). Your gallery is shared across all your ads. </source>
+        <target>Sube hasta 12 fotos (máx. 10 MB cada una) y 2 videos (máx. 30 segundos). Tu galería se comparte en todos tus anuncios.</target>
+      </trans-unit>
+      <trans-unit id="media.photos" datatype="html">
+        <source>Photos</source>
+        <target>Fotos</target>
+      </trans-unit>
+      <trans-unit id="media.videos" datatype="html">
+        <source>Videos</source>
+        <target>Videos</target>
+      </trans-unit>
+      <trans-unit id="media.addPhotos" datatype="html">
+        <source>Add photos</source>
+        <target>Añadir fotos</target>
+      </trans-unit>
+      <trans-unit id="media.addVideos" datatype="html">
+        <source>Add videos</source>
+        <target>Añadir videos</target>
+      </trans-unit>
+      <trans-unit id="media.uploading" datatype="html">
+        <source>Uploading...</source>
+        <target>Subiendo...</target>
+      </trans-unit>
+      <trans-unit id="media.none" datatype="html">
+        <source>No media uploaded yet.</source>
+        <target>Aún no se ha subido contenido multimedia.</target>
+      </trans-unit>
+      <trans-unit id="media.deleteAria" datatype="html">
+        <source>Delete media</source>
+        <target>Eliminar multimedia</target>
       </trans-unit>
       <trans-unit id="dashboard.editAd" datatype="html">
         <source>Edit ad</source>
@@ -585,54 +633,6 @@
       <trans-unit id="dashboard.edit" datatype="html">
         <source>Edit</source>
         <target>Editar</target>
-      </trans-unit>
-      <trans-unit id="media.title" datatype="html">
-        <source>Gallery</source>
-        <target>Galería</target>
-      </trans-unit>
-      <trans-unit id="media.hint" datatype="html">
-        <source> Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds). Your gallery is shared across all your ads. </source>
-        <target>Sube hasta 12 fotos (máx. 10 MB cada una) y 2 videos (máx. 30 segundos). Tu galería se comparte en todos tus anuncios.</target>
-      </trans-unit>
-      <trans-unit id="media.photos" datatype="html">
-        <source>Photos</source>
-        <target>Fotos</target>
-      </trans-unit>
-      <trans-unit id="media.videos" datatype="html">
-        <source>Videos</source>
-        <target>Videos</target>
-      </trans-unit>
-      <trans-unit id="media.addPhotos" datatype="html">
-        <source>Add photos</source>
-        <target>Añadir fotos</target>
-      </trans-unit>
-      <trans-unit id="media.addVideos" datatype="html">
-        <source>Add videos</source>
-        <target>Añadir videos</target>
-      </trans-unit>
-      <trans-unit id="media.uploading" datatype="html">
-        <source>Uploading...</source>
-        <target>Subiendo...</target>
-      </trans-unit>
-      <trans-unit id="media.none" datatype="html">
-        <source>No media uploaded yet.</source>
-        <target>Aún no se ha subido contenido multimedia.</target>
-      </trans-unit>
-      <trans-unit id="media.deleteAria" datatype="html">
-        <source>Delete media</source>
-        <target>Eliminar multimedia</target>
-      </trans-unit>
-      <trans-unit id="dashboard.premiumStatus" datatype="html">
-        <source>Premium status</source>
-        <target>Estado premium</target>
-      </trans-unit>
-      <trans-unit id="dashboard.premiumInfo" datatype="html">
-        <source> Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action. </source>
-        <target>Niveles premium: silver, gold, platinum (7/15/30 días). La activación se realiza solo en el servidor mediante una acción de administrador auditada.</target>
-      </trans-unit>
-      <trans-unit id="dashboard.premiumContact" datatype="html">
-        <source> To request premium, contact admin through the private channel configured by the platform. </source>
-        <target>Para solicitar premium, contacta al administrador por el canal privado configurado en la plataforma.</target>
       </trans-unit>
       <trans-unit id="dashboard.loadAdsError" datatype="html">
         <source>Could not load your ads.</source>

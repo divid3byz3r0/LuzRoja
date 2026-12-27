@@ -52,37 +52,57 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
 
         <div class="stack">
           <div class="card panel">
+            <h2 i18n="@@dashboard.premiumStatus">Premium status</h2>
+            <p class="muted" i18n="@@dashboard.premiumInfo">
+              Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action.
+            </p>
+            <p class="note" i18n="@@dashboard.premiumContact">
+              To request premium, contact admin through the private channel configured by the platform.
+            </p>
+          </div>
+          <div class="card panel">
             <h2 i18n="@@dashboard.profile">Profile</h2>
             <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
-              <label for="profile-display-name" i18n="@@form.displayName">Display name</label>
-              <input id="profile-display-name" type="text" formControlName="display_name" autocomplete="nickname" />
-              @if (profileForm.controls.display_name.invalid && profileForm.controls.display_name.touched) {
-                <p class="error-text" i18n="@@form.displayNameError">Display name must be 2–120 characters.</p>
-              }
+              <div class="row">
+                <div>
+                  <label for="profile-display-name" i18n="@@form.displayName">Display name</label>
+                  <input id="profile-display-name" type="text" formControlName="display_name" autocomplete="nickname" />
+                  @if (profileForm.controls.display_name.invalid && profileForm.controls.display_name.touched) {
+                    <p class="error-text" i18n="@@form.displayNameError">Display name must be 2–120 characters.</p>
+                  }
+                </div>
+                <div>
+                  <label for="profile-contact-email" i18n="@@form.contactEmail">Contact email</label>
+                  <input id="profile-contact-email" type="email" formControlName="contact_email" placeholder="name@example.com" i18n-placeholder="@@form.contactEmailPlaceholder" autocomplete="email" />
+                  @if (profileForm.controls.contact_email.invalid && profileForm.controls.contact_email.touched) {
+                    <p class="error-text" i18n="@@form.contactEmailError">Enter a valid email address.</p>
+                  }
+                </div>
+              </div>
 
-              <label for="profile-contact-email" i18n="@@form.contactEmail">Contact email</label>
-              <input id="profile-contact-email" type="email" formControlName="contact_email" placeholder="name@example.com" i18n-placeholder="@@form.contactEmailPlaceholder" autocomplete="email" />
-              @if (profileForm.controls.contact_email.invalid && profileForm.controls.contact_email.touched) {
-                <p class="error-text" i18n="@@form.contactEmailError">Enter a valid email address.</p>
-              }
-
-              <label for="profile-phone" i18n="@@form.phoneNumber">Phone number</label>
-              <input id="profile-phone" type="tel" formControlName="phone_number" placeholder="+52 55 1234 5678" i18n-placeholder="@@form.phonePlaceholder" autocomplete="tel" />
-              @if (profileForm.controls.phone_number.invalid && profileForm.controls.phone_number.touched) {
-                <p class="error-text" i18n="@@form.phoneError">Enter a valid phone in international format, e.g. +52 55 1234 5678.</p>
-              }
+              <div class="row">
+                <div>
+                  <label for="profile-phone" i18n="@@form.phoneNumber">Phone number</label>
+                  <input id="profile-phone" type="tel" formControlName="phone_number" placeholder="+52 55 1234 5678" i18n-placeholder="@@form.phonePlaceholder" autocomplete="tel" />
+                  @if (profileForm.controls.phone_number.invalid && profileForm.controls.phone_number.touched) {
+                    <p class="error-text" i18n="@@form.phoneError">Enter a valid phone in international format, e.g. +52 55 1234 5678.</p>
+                  }
+                </div>
+                <div>
+                  <label for="profile-category" i18n="@@form.category">Gender</label>
+                  <select id="profile-category" formControlName="category">
+                    <option value="female" i18n="@@category.female">Women</option>
+                    <option value="male" i18n="@@category.male">Men</option>
+                    <option value="trans" i18n="@@category.trans">Trans</option>
+                  </select>
+                </div>
+              </div>
               <p class="muted small" i18n="@@form.contactHint">This contact info is shown publicly on your published ads.</p>
 
-              <label for="profile-category" i18n="@@form.category">Category</label>
-              <select id="profile-category" formControlName="category">
-                <option value="female" i18n="@@category.female">Women</option>
-                <option value="male" i18n="@@category.male">Men</option>
-                <option value="trans" i18n="@@category.trans">Trans</option>
-              </select>
               @if (profileOk()) {
                 <p class="ok-text">{{ profileOk() }}</p>
               }
-              <button type="submit" class="btn btn-secondary" i18n="@@form.saveProfile">Save profile</button>
+              <button type="submit" class="btn btn-secondary" [class.btn-dirty]="profileForm.dirty" i18n="@@form.saveProfile">Save profile</button>
             </form>
 
             <h2 class="section-title" i18n="@@verification.title">Verification</h2>
@@ -116,7 +136,47 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
               </button>
             }
           </div>
-
+          <div class="card panel">
+            <h2 i18n="@@media.title">Gallery</h2>
+            <p class="muted small" i18n="@@media.hint">
+              Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds). Your gallery is shared across all your ads.
+            </p>
+            <p class="muted small">
+              <span i18n="@@media.photos">Photos</span>: {{ photos().length }}/12 ·
+              <span i18n="@@media.videos">Videos</span>: {{ videos().length }}/2
+            </p>
+            <div class="media-upload-row">
+              <input id="photo-upload" type="file" accept="image/*" multiple (change)="onPhotosSelected($event)" [disabled]="mediaUploading() || photos().length >= 12" class="sr-only-input" />
+              <label for="photo-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || photos().length >= 12" i18n="@@media.addPhotos">Add photos</label>
+              <input id="video-upload" type="file" accept="video/*" multiple (change)="onVideosSelected($event)" [disabled]="mediaUploading() || videos().length >= 2" class="sr-only-input" />
+              <label for="video-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || videos().length >= 2" i18n="@@media.addVideos">Add videos</label>
+            </div>
+            @if (mediaUploading()) {
+              <p class="muted small" i18n="@@media.uploading">Uploading...</p>
+            }
+            @if (mediaError()) {
+              <p class="error-text">{{ mediaError() }}</p>
+            }
+            @if (mediaOk()) {
+              <p class="ok-text">{{ mediaOk() }}</p>
+            }
+            @if (media().length === 0) {
+              <p class="muted" i18n="@@media.none">No media uploaded yet.</p>
+            } @else {
+              <div class="media-grid">
+                @for (item of media(); track item.id) {
+                  <figure class="media-item card">
+                    @if (item.type === 'photo') {
+                      <img [src]="item.url" alt="" loading="lazy" />
+                    } @else {
+                      <video [src]="item.url" [poster]="item.thumbnail_url || undefined" controls preload="metadata"></video>
+                    }
+                    <button type="button" class="media-delete" (click)="deleteMedia(item)" aria-label="Delete media" i18n-aria-label="@@media.deleteAria">✕</button>
+                  </figure>
+                }
+              </div>
+            }
+          </div>
           <div class="card panel" id="ad-form-panel">
             <h2>@if (editingAdId()) {<span i18n="@@dashboard.editAd">Edit ad</span>} @else {<span i18n="@@dashboard.createAd">Create ad</span>}</h2>
             <form [formGroup]="adForm" (ngSubmit)="submitAd()" novalidate>
@@ -171,7 +231,6 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
               </div>
             </form>
           </div>
-
           <div class="card panel">
             <h2 i18n="@@dashboard.yourAds">Your ads</h2>
             @if (loading()) {
@@ -203,58 +262,6 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                 }
               </ul>
             }
-          </div>
-
-          <div class="card panel">
-            <h2 i18n="@@media.title">Gallery</h2>
-            <p class="muted small" i18n="@@media.hint">
-              Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds). Your gallery is shared across all your ads.
-            </p>
-            <p class="muted small">
-              <span i18n="@@media.photos">Photos</span>: {{ photos().length }}/12 ·
-              <span i18n="@@media.videos">Videos</span>: {{ videos().length }}/2
-            </p>
-            <div class="media-upload-row">
-              <input id="photo-upload" type="file" accept="image/*" multiple (change)="onPhotosSelected($event)" [disabled]="mediaUploading() || photos().length >= 12" class="sr-only-input" />
-              <label for="photo-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || photos().length >= 12" i18n="@@media.addPhotos">Add photos</label>
-              <input id="video-upload" type="file" accept="video/*" multiple (change)="onVideosSelected($event)" [disabled]="mediaUploading() || videos().length >= 2" class="sr-only-input" />
-              <label for="video-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || videos().length >= 2" i18n="@@media.addVideos">Add videos</label>
-            </div>
-            @if (mediaUploading()) {
-              <p class="muted small" i18n="@@media.uploading">Uploading...</p>
-            }
-            @if (mediaError()) {
-              <p class="error-text">{{ mediaError() }}</p>
-            }
-            @if (mediaOk()) {
-              <p class="ok-text">{{ mediaOk() }}</p>
-            }
-            @if (media().length === 0) {
-              <p class="muted" i18n="@@media.none">No media uploaded yet.</p>
-            } @else {
-              <div class="media-grid">
-                @for (item of media(); track item.id) {
-                  <figure class="media-item card">
-                    @if (item.type === 'photo') {
-                      <img [src]="item.url" alt="" loading="lazy" />
-                    } @else {
-                      <video [src]="item.url" [poster]="item.thumbnail_url || undefined" controls preload="metadata"></video>
-                    }
-                    <button type="button" class="media-delete" (click)="deleteMedia(item)" aria-label="Delete media" i18n-aria-label="@@media.deleteAria">✕</button>
-                  </figure>
-                }
-              </div>
-            }
-          </div>
-
-          <div class="card panel">
-            <h2 i18n="@@dashboard.premiumStatus">Premium status</h2>
-            <p class="muted" i18n="@@dashboard.premiumInfo">
-              Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action.
-            </p>
-            <p class="note" i18n="@@dashboard.premiumContact">
-              To request premium, contact admin through the private channel configured by the platform.
-            </p>
           </div>
         </div>
       }
@@ -295,6 +302,8 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     .media-upload-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.75rem 0 0.5rem; }
     .sr-only-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     .btn.disabled { opacity: 0.5; pointer-events: none; }
+    .btn.btn-dirty { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.btn-dirty:hover { filter: brightness(1.08); }
     .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
     .media-item { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1 / 1; background: #111; }
     .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; }
@@ -305,7 +314,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     .verification-box { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; }
     .error-text { color: #ff8a8a; font-size: 0.85rem; margin: 0.35rem 0 0; }
     .ok-text { color: #8affb0; font-size: 0.85rem; margin: 0.35rem 0 0; }
-    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
   `,
 })
 export class DashboardPageComponent {
@@ -447,6 +456,7 @@ export class DashboardPageComponent {
     }).subscribe({
       next: (profile) => {
         this.profile.set(profile);
+        this.profileForm.markAsPristine();
         this.profileOk.set($localize`:@@dashboard.profileSaved:Profile saved.`);
       },
       error: () => this.profileOk.set($localize`:@@dashboard.profileSaveError:Could not save profile.`),

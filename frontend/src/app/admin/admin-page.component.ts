@@ -175,7 +175,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                   <tr>
                     <th i18n="@@admin.modelName">Name</th>
                     <th i18n="@@admin.email">Email</th>
-                    <th i18n="@@admin.category">Category</th>
+                    <th i18n="@@admin.category">Gender</th>
                     <th i18n="@@admin.verification">Verification</th>
                   </tr>
                 </thead>
@@ -185,7 +185,7 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                       <td>{{ model.display_name }}</td>
                       <td>{{ model.email }}</td>
                       <td>
-                        <select [value]="model.category" (change)="changeCategory(model.id, $any($event.target).value)" aria-label="Category" i18n-aria-label="@@admin.category">
+                        <select [value]="model.category" (change)="changeCategory(model.id, $any($event.target).value)" aria-label="Gender" i18n-aria-label="@@admin.category">
                           <option value="female" i18n="@@category.female">Women</option>
                           <option value="male" i18n="@@category.male">Men</option>
                           <option value="trans" i18n="@@category.trans">Trans</option>
