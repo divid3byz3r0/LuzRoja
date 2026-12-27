@@ -48,36 +48,51 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
           <button type="button" class="btn btn-secondary" (click)="auth.signOut()" i18n="@@auth.signOut">Sign out</button>
         </div>
 
-        <div class="grid">
+        <div class="stack">
           <div class="card panel">
-            <h2 i18n="@@dashboard.yourAds">Your ads</h2>
-            @if (loading()) {
-              <p class="muted" i18n="@@dashboard.loadingAds">Loading your ads...</p>
-            } @else if (error()) {
-              <p class="error-text">{{ error() }}</p>
-            } @else if (ads().length === 0) {
-              <p class="muted" i18n="@@dashboard.noAds">No ads yet. Create your first listing below.</p>
+            <h2 i18n="@@dashboard.profile">Profile</h2>
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+              <label for="profile-category" i18n="@@form.category">Category</label>
+              <select id="profile-category" formControlName="category">
+                <option value="female" i18n="@@category.female">Women</option>
+                <option value="male" i18n="@@category.male">Men</option>
+                <option value="trans" i18n="@@category.trans">Trans</option>
+              </select>
+              @if (profileOk()) {
+                <p class="ok-text">{{ profileOk() }}</p>
+              }
+              <button type="submit" class="btn btn-secondary" i18n="@@form.saveProfile">Save category</button>
+            </form>
+
+            <h2 class="section-title" i18n="@@verification.title">Verification</h2>
+            @if (verificationRequests().length === 0) {
+              <p class="muted" i18n="@@verification.noRequest">
+                Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private.
+              </p>
             } @else {
-              <ul class="ad-list">
-                @for (ad of ads(); track ad.id) {
-                  <li class="ad-row">
-                    <div>
-                      <strong>{{ ad.title }}</strong>
-                      <p class="muted">{{ ad.description || '—' }}</p>
-                      @if (ad.city_name) {
-                        <p class="muted small">{{ ad.city_name }}, {{ ad.country_name }}</p>
-                      }
-                    </div>
-                    <div class="badges">
-                      <span class="badge" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
-                      <span class="badge">{{ labels.adStatus(ad.status) }}</span>
-                      @if (ad.premium_expires_at) {
-                        <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
-                      }
-                    </div>
-                  </li>
+              <div class="verification-box">
+                <p class="badge">{{ labels.requestStatus(verificationRequests()[0].status) }}</p>
+                @if (verificationRequests()[0].reference_code) {
+                  <p i18n="@@verification.reference">Reference code: {{ verificationRequests()[0].reference_code }}</p>
                 }
-              </ul>
+                @if (verificationRequests()[0].decision_note) {
+                  <p class="muted">{{ verificationRequests()[0].decision_note }}</p>
+                }
+              </div>
+            }
+            @if (profile()?.verified) {
+              <p class="ok-text" i18n="@@verification.verified">Your profile is verified.</p>
+            } @else {
+              <label class="checkbox-row">
+                <input type="checkbox" [checked]="attestation()" (change)="attestation.set($any($event.target).checked)" />
+                <span i18n="@@verification.attestation">I confirm I am 18+ and consent to identity/age verification and record keeping.</span>
+              </label>
+              @if (verificationError()) {
+                <p class="error-text">{{ verificationError() }}</p>
+              }
+              <button type="button" class="btn" [disabled]="!attestation() || verificationPending()" (click)="requestVerification()">
+                @if (verificationPending()) {<span i18n="@@verification.submitting">Submitting...</span>} @else {<span i18n="@@verification.requestButton">Request verification</span>}
+              </button>
             }
           </div>
 
@@ -132,49 +147,34 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
           </div>
 
           <div class="card panel">
-            <h2 i18n="@@dashboard.profile">Profile</h2>
-            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
-              <label for="profile-category" i18n="@@form.category">Category</label>
-              <select id="profile-category" formControlName="category">
-                <option value="female" i18n="@@category.female">Women</option>
-                <option value="male" i18n="@@category.male">Men</option>
-                <option value="trans" i18n="@@category.trans">Trans</option>
-              </select>
-              @if (profileOk()) {
-                <p class="ok-text">{{ profileOk() }}</p>
-              }
-              <button type="submit" class="btn btn-secondary" i18n="@@form.saveProfile">Save category</button>
-            </form>
-
-            <h2 class="section-title" i18n="@@verification.title">Verification</h2>
-            @if (verificationRequests().length === 0) {
-              <p class="muted" i18n="@@verification.noRequest">
-                Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private.
-              </p>
+            <h2 i18n="@@dashboard.yourAds">Your ads</h2>
+            @if (loading()) {
+              <p class="muted" i18n="@@dashboard.loadingAds">Loading your ads...</p>
+            } @else if (error()) {
+              <p class="error-text">{{ error() }}</p>
+            } @else if (ads().length === 0) {
+              <p class="muted" i18n="@@dashboard.noAds">No ads yet. Create your first listing below.</p>
             } @else {
-              <div class="verification-box">
-                <p class="badge">{{ labels.requestStatus(verificationRequests()[0].status) }}</p>
-                @if (verificationRequests()[0].reference_code) {
-                  <p i18n="@@verification.reference">Reference code: {{ verificationRequests()[0].reference_code }}</p>
+              <ul class="ad-list">
+                @for (ad of ads(); track ad.id) {
+                  <li class="ad-row">
+                    <div>
+                      <strong>{{ ad.title }}</strong>
+                      <p class="muted">{{ ad.description || '—' }}</p>
+                      @if (ad.city_name) {
+                        <p class="muted small">{{ ad.city_name }}, {{ ad.country_name }}</p>
+                      }
+                    </div>
+                    <div class="badges">
+                      <span class="badge" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
+                      <span class="badge">{{ labels.adStatus(ad.status) }}</span>
+                      @if (ad.premium_expires_at) {
+                        <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
+                      }
+                    </div>
+                  </li>
                 }
-                @if (verificationRequests()[0].decision_note) {
-                  <p class="muted">{{ verificationRequests()[0].decision_note }}</p>
-                }
-              </div>
-            }
-            @if (profile()?.verified) {
-              <p class="ok-text" i18n="@@verification.verified">Your profile is verified.</p>
-            } @else {
-              <label class="checkbox-row">
-                <input type="checkbox" [checked]="attestation()" (change)="attestation.set($any($event.target).checked)" />
-                <span i18n="@@verification.attestation">I confirm I am 18+ and consent to identity/age verification and record keeping.</span>
-              </label>
-              @if (verificationError()) {
-                <p class="error-text">{{ verificationError() }}</p>
-              }
-              <button type="button" class="btn" [disabled]="!attestation() || verificationPending()" (click)="requestVerification()">
-                @if (verificationPending()) {<span i18n="@@verification.submitting">Submitting...</span>} @else {<span i18n="@@verification.requestButton">Request verification</span>}
-              </button>
+              </ul>
             }
           </div>
 
@@ -200,8 +200,8 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
     .account-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; margin: 1.5rem 0 1rem; flex-wrap: wrap; }
     .account-bar p { margin: 0.15rem 0 0; }
     .profile-meta { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1.5rem; align-items: start; }
-    .panel { padding: 1.25rem; }
+    .stack { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+    .panel { padding: 1.25rem; width: 100%; }
     .panel h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
     .section-title { margin-top: 1.5rem !important; }
     .panel p { margin: 0 0 1rem; }
