@@ -36,7 +36,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
       } @else {
         <div class="account-bar card">
           <div>
-            <strong>@if (auth.user()?.displayName) {{{ auth.user()?.displayName }}} @else {<span i18n="@@dashboard.signedIn">Signed in</span>}</strong>
+            <strong>@if (profile()?.display_name) {{{ profile()!.display_name }}} @else if (auth.user()?.displayName) {{{ auth.user()!.displayName }}} @else {<span i18n="@@dashboard.signedIn">Signed in</span>}</strong>
             <p class="muted">{{ auth.user()?.email }}</p>
             @if (profile()) {
               <p class="profile-meta">
@@ -52,6 +52,12 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
           <div class="card panel">
             <h2 i18n="@@dashboard.profile">Profile</h2>
             <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+              <label for="profile-display-name" i18n="@@form.displayName">Display name</label>
+              <input id="profile-display-name" type="text" formControlName="display_name" autocomplete="nickname" />
+              @if (profileForm.controls.display_name.invalid && profileForm.controls.display_name.touched) {
+                <p class="error-text" i18n="@@form.displayNameError">Display name must be 2–120 characters.</p>
+              }
+
               <label for="profile-category" i18n="@@form.category">Category</label>
               <select id="profile-category" formControlName="category">
                 <option value="female" i18n="@@category.female">Women</option>
@@ -61,7 +67,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, V
               @if (profileOk()) {
                 <p class="ok-text">{{ profileOk() }}</p>
               }
-              <button type="submit" class="btn btn-secondary" i18n="@@form.saveProfile">Save category</button>
+              <button type="submit" class="btn btn-secondary" i18n="@@form.saveProfile">Save profile</button>
             </form>
 
             <h2 class="section-title" i18n="@@verification.title">Verification</h2>
@@ -271,6 +277,7 @@ export class DashboardPageComponent {
   });
 
   readonly profileForm = this.fb.group({
+    display_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     category: this.fb.control<AdCategory>('female'),
   });
 
@@ -333,7 +340,7 @@ export class DashboardPageComponent {
     this.users.getMe().subscribe({
       next: (profile) => {
         this.profile.set(profile);
-        this.profileForm.controls.category.setValue(profile.category);
+        this.profileForm.patchValue({ display_name: profile.display_name, category: profile.category });
       },
       error: () => undefined,
     });
@@ -344,13 +351,18 @@ export class DashboardPageComponent {
   }
 
   saveProfile(): void {
+    if (this.profileForm.invalid) {
+      this.profileForm.markAllAsTouched();
+      return;
+    }
     this.profileOk.set(null);
-    this.users.updateMe({ category: this.profileForm.getRawValue().category }).subscribe({
+    const value = this.profileForm.getRawValue();
+    this.users.updateMe({ display_name: value.display_name, category: value.category }).subscribe({
       next: (profile) => {
         this.profile.set(profile);
-        this.profileOk.set($localize`:@@dashboard.categorySaved:Category saved.`);
+        this.profileOk.set($localize`:@@dashboard.profileSaved:Profile saved.`);
       },
-      error: () => this.profileOk.set($localize`:@@dashboard.categorySaveError:Could not save category.`),
+      error: () => this.profileOk.set($localize`:@@dashboard.profileSaveError:Could not save profile.`),
     });
   }
 

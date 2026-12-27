@@ -418,13 +418,21 @@
         <source>Profile</source>
         <target>Perfil</target>
       </trans-unit>
+      <trans-unit id="form.displayName" datatype="html">
+        <source>Display name</source>
+        <target>Nombre visible</target>
+      </trans-unit>
+      <trans-unit id="form.displayNameError" datatype="html">
+        <source>Display name must be 2–120 characters.</source>
+        <target>El nombre visible debe tener entre 2 y 120 caracteres.</target>
+      </trans-unit>
       <trans-unit id="form.category" datatype="html">
         <source>Category</source>
         <target>Categoría</target>
       </trans-unit>
       <trans-unit id="form.saveProfile" datatype="html">
-        <source>Save category</source>
-        <target>Guardar categoría</target>
+        <source>Save profile</source>
+        <target>Guardar perfil</target>
       </trans-unit>
       <trans-unit id="verification.title" datatype="html">
         <source>Verification</source>
@@ -566,13 +574,13 @@
         <source>Could not load your ads.</source>
         <target>No se pudieron cargar tus anuncios.</target>
       </trans-unit>
-      <trans-unit id="dashboard.categorySaved" datatype="html">
-        <source>Category saved.</source>
-        <target>Categoría guardada.</target>
+      <trans-unit id="dashboard.profileSaved" datatype="html">
+        <source>Profile saved.</source>
+        <target>Perfil guardado.</target>
       </trans-unit>
-      <trans-unit id="dashboard.categorySaveError" datatype="html">
-        <source>Could not save category.</source>
-        <target>No se pudo guardar la categoría.</target>
+      <trans-unit id="dashboard.profileSaveError" datatype="html">
+        <source>Could not save profile.</source>
+        <target>No se pudo guardar el perfil.</target>
       </trans-unit>
       <trans-unit id="verification.createError" datatype="html">
         <source>Could not create verification request.</source>
