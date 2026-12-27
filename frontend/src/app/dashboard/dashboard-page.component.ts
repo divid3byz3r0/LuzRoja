@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../core/services/auth.service';
 import { AdsService } from '../core/services/ads.service';
 import { LocationsService } from '../core/services/locations.service';
@@ -249,6 +250,7 @@ export class DashboardPageComponent {
   readonly verificationError = signal<string | null>(null);
   readonly attestation = signal(false);
   readonly countries = signal<LocationCountry[]>([]);
+  readonly selectedCountryCode = signal<string>('');
 
   readonly adForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
@@ -263,12 +265,16 @@ export class DashboardPageComponent {
   });
 
   readonly formCities = computed<LocationCity[]>(() => {
-    const code = this.adForm.controls.country_code.value;
+    const code = this.selectedCountryCode();
     const country = this.countries().find((c) => c.code === code);
     return country ? country.cities : [];
   });
 
   constructor() {
+    this.adForm.controls.country_code.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((code) => this.selectedCountryCode.set(code));
+
     this.locationsService.getLocations().subscribe({
       next: (countries) => this.countries.set(countries),
       error: () => this.countries.set([]),
@@ -293,6 +299,7 @@ export class DashboardPageComponent {
   }
 
   onFormCountryChange(code: string): void {
+    this.selectedCountryCode.set(code);
     this.adForm.controls.country_code.setValue(code);
     this.adForm.controls.city_id.setValue('');
   }
@@ -380,6 +387,7 @@ export class DashboardPageComponent {
           this.saving.set(false);
           this.submitOk.set(ad.status === 'pending_review' ? $localize`:@@dashboard.adReviewSubmitted:Ad submitted for review.` : $localize`:@@dashboard.adCreated:Ad created.`);
           this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
+          this.selectedCountryCode.set('');
           this.loadAds();
         },
         error: () => {
