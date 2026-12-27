@@ -24,6 +24,7 @@ class MediaCreateSchema(Schema):
     url = fields.String(required=True, validate=validate.URL(schemes=["http", "https"]))
     thumbnail_url = fields.String(load_default=None, allow_none=True, validate=validate.URL(schemes=["http", "https"]))
     position = fields.Integer(load_default=0, validate=validate.Range(min=0))
+    perceptual_hash = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=64))
 
 
 class MediaSchema(Schema):

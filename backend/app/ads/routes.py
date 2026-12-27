@@ -1,15 +1,39 @@
-from flask import g
+from uuid import UUID
+
+from flask import g, request
 from flask.views import MethodView
 from flask_smorest import Blueprint
-from werkzeug.exceptions import Forbidden, NotFound
+from sqlalchemy.orm import selectinload
+from werkzeug.exceptions import BadRequest, Forbidden, NotFound
 
 from app.ads.schemas import AdCreateSchema, AdQuerySchema, AdSchema, AdUpdateSchema, RankedAdsResponseSchema
-from app.ads.service import get_ranked_ads
+from app.ads.service import (
+    apply_publication_policy,
+    get_ranked_ads,
+    serialize_ad,
+    validate_location,
+)
 from app.auth.firebase import firebase_auth_required
 from app.extensions import db
 from app.models.ad import Ad
 
 blp = Blueprint("Ads", __name__, description="Ads endpoints")
+
+
+def request_lang() -> str:
+    best = request.accept_languages.best_match(["en", "es"])
+    return "es" if best == "es" else "en"
+
+
+def _load_ad(ad_id: UUID) -> Ad:
+    ad = db.session.get(
+        Ad,
+        ad_id,
+        options=[selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country)],
+    )
+    if not ad:
+        raise NotFound("Ad not found")
+    return ad
 
 
 def _ad_owner_required(ad: Ad):
@@ -24,23 +48,45 @@ class AdsResource(MethodView):
     @blp.response(200, RankedAdsResponseSchema)
     def get(self, args):
         # Public listing endpoint - ranking contract must remain stable.
-        return get_ranked_ads(page=args["page"], page_size=args["pageSize"], status=args.get("status", "published"), tier=args.get("tier"))
+        return get_ranked_ads(
+            page=args["page"],
+            page_size=args["pageSize"],
+            status=args.get("status", "published"),
+            tier=args.get("tier"),
+            category=args.get("category"),
+            country=args.get("country"),
+            city=args.get("city"),
+            lang=request_lang(),
+        )
 
     @firebase_auth_required
     @blp.arguments(AdCreateSchema)
     @blp.response(201, AdSchema)
     def post(self, payload):
+        model = g.current_model
+        try:
+            country, city = validate_location(payload.get("country_code"), payload.get("city_id"))
+        except ValueError as exc:
+            raise BadRequest(str(exc)) from exc
+
         ad = Ad(
-            model_id=g.current_model.id,
+            model_id=model.id,
             title=payload["title"],
             description=payload.get("description", ""),
             services=payload.get("services", {}),
-            status=payload.get("status", "draft"),
+            status="draft",
             tier="free",
+            country_code=country.code if country else None,
+            city_id=city.id if city else None,
         )
+        requested_status = payload.get("status", "draft")
+        try:
+            ad.status = apply_publication_policy(ad, model, requested_status)
+        except ValueError as exc:
+            raise BadRequest(str(exc)) from exc
         db.session.add(ad)
         db.session.commit()
-        return ad
+        return serialize_ad(_load_ad(ad.id), lang=request_lang())
 
 
 @blp.route("/mine")
@@ -48,31 +94,53 @@ class MyAdsResource(MethodView):
     @firebase_auth_required
     @blp.response(200, AdSchema(many=True))
     def get(self):
-        return db.session.scalars(
-            db.select(Ad).where(Ad.model_id == g.current_model.id).order_by(Ad.created_at.desc())
+        ads = db.session.scalars(
+            db.select(Ad)
+            .options(selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country))
+            .where(Ad.model_id == g.current_model.id)
+            .order_by(Ad.created_at.desc())
         ).all()
+        lang = request_lang()
+        return [serialize_ad(ad, lang=lang) for ad in ads]
 
 
 @blp.route("/<uuid:ad_id>")
 class AdResource(MethodView):
     @blp.response(200, AdSchema)
     def get(self, ad_id):
-        ad = db.session.get(Ad, ad_id)
-        if not ad:
-            raise NotFound("Ad not found")
-        return ad
+        ad = _load_ad(ad_id)
+        return serialize_ad(ad, lang=request_lang())
 
     @firebase_auth_required
     @blp.arguments(AdUpdateSchema)
     @blp.response(200, AdSchema)
     def patch(self, payload, ad_id):
-        ad = db.session.get(Ad, ad_id)
-        if not ad:
-            raise NotFound("Ad not found")
+        ad = _load_ad(ad_id)
         _ad_owner_required(ad)
-        for field in ["title", "description", "services", "status"]:
+
+        for field in ["title", "description", "services"]:
             if field in payload:
                 setattr(ad, field, payload[field])
+
+        if "country_code" in payload or "city_id" in payload:
+            try:
+                country, city = validate_location(
+                    payload.get("country_code", ad.country_code),
+                    payload.get("city_id", ad.city_id),
+                )
+            except ValueError as exc:
+                raise BadRequest(str(exc)) from exc
+            ad.country = country
+            ad.city = city
+            ad.country_code = country.code if country else None
+            ad.city_id = city.id if city else None
+
+        if "status" in payload:
+            try:
+                ad.status = apply_publication_policy(ad, ad.model, payload["status"])
+            except ValueError as exc:
+                raise BadRequest(str(exc)) from exc
+
         # Never allow premium fields to be changed here.
         db.session.commit()
-        return ad
+        return serialize_ad(ad, lang=request_lang())

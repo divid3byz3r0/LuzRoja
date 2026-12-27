@@ -87,6 +87,7 @@ class MediaResource(MethodView):
             url=payload["url"],
             thumbnail_url=payload.get("thumbnail_url"),
             position=payload.get("position", 0),
+            perceptual_hash=payload.get("perceptual_hash"),
         )
         db.session.add(media)
         db.session.commit()

@@ -1,6 +1,7 @@
 from marshmallow import Schema, fields, validate
 
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
+from app.models.constants import AD_STATUSES, CATEGORIES, VERIFICATION_STATUSES
 
 
 class PremiumGrantCreateSchema(Schema):
@@ -37,4 +38,70 @@ class AdminModelSchema(Schema):
     display_name = fields.String()
     role = fields.String()
     is_admin = fields.Boolean()
+    category = fields.String()
+    physical = fields.Dict()
+    verification_status = fields.String()
+    verified = fields.Boolean()
+    verified_at = fields.DateTime(allow_none=True)
+    age_verified_at = fields.DateTime(allow_none=True)
+    created_at = fields.DateTime()
+
+
+class AdminModelUpdateSchema(Schema):
+    category = fields.String(validate=validate.OneOf(CATEGORIES))
+
+
+class AdminAdQuerySchema(Schema):
+    status = fields.String(validate=validate.OneOf(list(AD_STATUSES)))
+
+
+class AdminAdModerationSchema(Schema):
+    status = fields.String(required=True, validate=validate.OneOf(list(AD_STATUSES)))
+    note = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=500))
+
+
+class AdminVerificationQuerySchema(Schema):
+    status = fields.String(
+        load_default="pending", validate=validate.OneOf(["pending", "approved", "rejected", "all"])
+    )
+
+
+class AdminVerificationDecisionSchema(Schema):
+    action = fields.String(required=True, validate=validate.OneOf(["approve", "reject"]))
+    decision_note = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=1000))
+
+
+class AdminVerificationRequestSchema(Schema):
+    id = fields.String()
+    model_id = fields.String()
+    model_display_name = fields.Method("get_model_display_name")
+    model_email = fields.Method("get_model_email")
+    kind = fields.String()
+    status = fields.String()
+    reference_code = fields.String()
+    id_document_ref = fields.String(allow_none=True)
+    selfie_ref = fields.String(allow_none=True)
+    attestation_accepted = fields.Boolean()
+    consent_version = fields.String(allow_none=True)
+    reviewed_by_admin_id = fields.String(allow_none=True)
+    reviewed_at = fields.DateTime(allow_none=True)
+    decision_note = fields.String(allow_none=True)
+    expires_at = fields.DateTime(allow_none=True)
+    created_at = fields.DateTime()
+    updated_at = fields.DateTime()
+
+    def get_model_display_name(self, obj) -> str | None:
+        return obj.model.display_name if obj.model else None
+
+    def get_model_email(self, obj) -> str | None:
+        return obj.model.email if obj.model else None
+
+
+class AdminAuditLogSchema(Schema):
+    id = fields.String()
+    admin_id = fields.String()
+    action = fields.String()
+    entity_type = fields.String()
+    entity_id = fields.String()
+    details = fields.Dict()
     created_at = fields.DateTime()

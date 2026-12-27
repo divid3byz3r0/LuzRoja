@@ -3,10 +3,18 @@ from datetime import datetime, timedelta, timezone
 from flask import g
 from flask.views import MethodView
 from flask_smorest import Blueprint
-from werkzeug.exceptions import NotFound
+from sqlalchemy.orm import selectinload
+from werkzeug.exceptions import BadRequest, NotFound
 
 from app.admin.schemas import (
+    AdminAdModerationSchema,
+    AdminAdQuerySchema,
+    AdminAuditLogSchema,
     AdminModelSchema,
+    AdminModelUpdateSchema,
+    AdminVerificationDecisionSchema,
+    AdminVerificationQuerySchema,
+    AdminVerificationRequestSchema,
     CommentModerationQuerySchema,
     CommentModerationSchema,
     PremiumGrantCreateSchema,
@@ -14,23 +22,73 @@ from app.admin.schemas import (
 )
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
 from app.ads.schemas import AdSchema
+from app.ads.service import serialize_ad
 from app.auth.firebase import admin_required
 from app.comments.schemas import CommentSchema
 from app.extensions import db
+from app.i18n import request_lang
 from app.models.ad import Ad
+from app.models.admin_audit_log import AdminAuditLog
 from app.models.comment import Comment
 from app.models.model import Model
 from app.models.premium_grant import PremiumGrant
+from app.models.verification_request import VerificationRequest
 
 blp = Blueprint("Admin", __name__, description="Admin endpoints")
+
+
+def _audit(admin_id, action: str, entity_type: str, entity_id: str, details: dict | None = None) -> None:
+    db.session.add(
+        AdminAuditLog(
+            admin_id=admin_id,
+            action=action,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            details=details or {},
+        )
+    )
 
 
 @blp.route("/ads")
 class AdminAdsResource(MethodView):
     @admin_required
+    @blp.arguments(AdminAdQuerySchema, location="query")
     @blp.response(200, AdSchema(many=True))
-    def get(self):
-        return db.session.scalars(db.select(Ad).order_by(Ad.created_at.desc())).all()
+    def get(self, args):
+        stmt = (
+            db.select(Ad)
+            .options(selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country))
+            .order_by(Ad.created_at.desc())
+        )
+        if args.get("status"):
+            stmt = stmt.where(Ad.status == args["status"])
+        ads = db.session.scalars(stmt).all()
+        lang = request_lang()
+        return [serialize_ad(ad, lang=lang) for ad in ads]
+
+
+@blp.route("/ads/<uuid:ad_id>")
+class AdminAdResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminAdModerationSchema)
+    @blp.response(200, AdSchema)
+    def patch(self, payload, ad_id):
+        ad = db.session.get(
+            Ad, ad_id, options=[selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country)]
+        )
+        if not ad:
+            raise NotFound("Ad not found")
+        old_status = ad.status
+        ad.status = payload["status"]
+        _audit(
+            g.current_model.id,
+            "ad.status_changed",
+            "ad",
+            str(ad.id),
+            {"old_status": old_status, "new_status": ad.status, "note": payload.get("note")},
+        )
+        db.session.commit()
+        return serialize_ad(ad, lang=request_lang())
 
 
 @blp.route("/ads/<uuid:ad_id>/premium-grants")
@@ -41,7 +99,7 @@ class AdminPremiumGrantResource(MethodView):
     def post(self, payload, ad_id):
         """Manual, audited premium activation (MVP). No frontend/self-serve activation."""
         if payload["tier"] not in ALLOWED_PREMIUM_TIERS or payload["duration_days"] not in ALLOWED_DURATION_DAYS:
-            raise NotFound("Invalid tier or duration")
+            raise BadRequest("Invalid tier or duration")
         ad = db.session.get(Ad, ad_id)
         if not ad:
             raise NotFound("Ad not found")
@@ -112,3 +170,94 @@ class AdminModelsResource(MethodView):
     @blp.response(200, AdminModelSchema(many=True))
     def get(self):
         return db.session.scalars(db.select(Model).order_by(Model.created_at.desc())).all()
+
+
+@blp.route("/models/<uuid:model_id>")
+class AdminModelResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminModelUpdateSchema)
+    @blp.response(200, AdminModelSchema)
+    def patch(self, payload, model_id):
+        model = db.session.get(Model, model_id)
+        if not model:
+            raise NotFound("Model not found")
+        if "category" in payload and payload["category"] != model.category:
+            old_category = model.category
+            model.category = payload["category"]
+            _audit(
+                g.current_model.id,
+                "model.category_changed",
+                "model",
+                str(model.id),
+                {"old_category": old_category, "new_category": model.category},
+            )
+        db.session.commit()
+        return model
+
+
+@blp.route("/verification-requests")
+class AdminVerificationRequestsResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminVerificationQuerySchema, location="query")
+    @blp.response(200, AdminVerificationRequestSchema(many=True))
+    def get(self, args):
+        stmt = db.select(VerificationRequest).order_by(VerificationRequest.created_at.desc())
+        if args["status"] != "all":
+            stmt = stmt.where(VerificationRequest.status == args["status"])
+        return db.session.scalars(stmt).all()
+
+
+@blp.route("/verification-requests/<uuid:request_id>")
+class AdminVerificationRequestResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminVerificationDecisionSchema)
+    @blp.response(200, AdminVerificationRequestSchema)
+    def patch(self, payload, request_id):
+        request = db.session.get(VerificationRequest, request_id)
+        if not request:
+            raise NotFound("Verification request not found")
+        if request.status != "pending":
+            raise BadRequest("Verification request was already reviewed")
+
+        now = datetime.now(timezone.utc)
+        request.reviewed_by_admin_id = g.current_model.id
+        request.reviewed_at = now
+        request.decision_note = payload.get("decision_note")
+        model = db.session.get(Model, request.model_id)
+
+        if payload["action"] == "approve":
+            request.status = "approved"
+            if model:
+                model.verification_status = "verified"
+                model.verified_at = now
+                model.age_verified_at = now
+            _audit(
+                g.current_model.id,
+                "verification.approved",
+                "verification_request",
+                str(request.id),
+                {"model_id": str(request.model_id)},
+            )
+        else:
+            request.status = "rejected"
+            if model:
+                model.verification_status = "rejected"
+            _audit(
+                g.current_model.id,
+                "verification.rejected",
+                "verification_request",
+                str(request.id),
+                {"model_id": str(request.model_id), "note": payload.get("decision_note")},
+            )
+        db.session.commit()
+        return request
+
+
+@blp.route("/audit-log")
+class AdminAuditLogResource(MethodView):
+    @admin_required
+    @blp.response(200, AdminAuditLogSchema(many=True))
+    def get(self):
+        return db.session.scalars(
+            db.select(AdminAuditLog).order_by(AdminAuditLog.created_at.desc()).limit(200)
+        ).all()

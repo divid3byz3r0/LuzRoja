@@ -1,18 +1,26 @@
 from marshmallow import Schema, fields, validate
 
+from app.models.constants import AD_STATUSES, CATEGORIES
+
+USER_STATUSES = ["draft", "published", "paused", "archived"]
+
 
 class AdCreateSchema(Schema):
     title = fields.String(required=True, validate=validate.Length(min=3, max=160))
     description = fields.String(load_default="")
     services = fields.Dict(load_default=dict)
-    status = fields.String(load_default="draft", validate=validate.OneOf(["draft", "published", "paused", "archived"]))
+    status = fields.String(load_default="draft", validate=validate.OneOf(USER_STATUSES))
+    country_code = fields.String(load_default=None, allow_none=True, validate=validate.Regexp(r"^[A-Za-z]{2}$"))
+    city_id = fields.UUID(load_default=None, allow_none=True)
 
 
 class AdUpdateSchema(Schema):
     title = fields.String(validate=validate.Length(min=3, max=160))
     description = fields.String()
     services = fields.Dict()
-    status = fields.String(validate=validate.OneOf(["draft", "published", "paused", "archived"]))
+    status = fields.String(validate=validate.OneOf(USER_STATUSES))
+    country_code = fields.String(allow_none=True, validate=validate.Regexp(r"^[A-Za-z]{2}$"))
+    city_id = fields.UUID(allow_none=True)
 
 
 class AdQuerySchema(Schema):
@@ -20,6 +28,9 @@ class AdQuerySchema(Schema):
     pageSize = fields.Integer(load_default=20, validate=validate.Range(min=1, max=100))
     status = fields.String(load_default="published")
     tier = fields.String(validate=validate.OneOf(["free", "silver", "gold", "platinum"]))
+    category = fields.String(validate=validate.OneOf(CATEGORIES))
+    country = fields.String(validate=validate.Regexp(r"^[A-Za-z]{2}$"))
+    city = fields.String(validate=validate.Length(min=1, max=80))
 
 
 class AdSchema(Schema):
@@ -34,6 +45,13 @@ class AdSchema(Schema):
     view_count = fields.Integer()
     created_at = fields.DateTime()
     updated_at = fields.DateTime()
+    country_code = fields.String(allow_none=True)
+    city_id = fields.String(allow_none=True)
+    city_name = fields.String(allow_none=True)
+    city_slug = fields.String(allow_none=True)
+    country_name = fields.String(allow_none=True)
+    category = fields.String(allow_none=True)
+    verified = fields.Boolean()
 
 
 class RankedAdsResponseSchema(Schema):

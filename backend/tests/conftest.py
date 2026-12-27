@@ -32,10 +32,12 @@ def flask_app():
 
     from app import create_app
     from app.extensions import db
+    from app.locations.seed import seed_locations
 
     app = create_app(TestConfig)
     with app.app_context():
         db.create_all()
+        seed_locations(db.session)
 
     yield app
 
@@ -49,14 +51,24 @@ def flask_app():
 
 @pytest.fixture()
 def app(flask_app):
+    from app.comments.service import reset_rate_limiter
     from app.extensions import db
 
-    with flask_app.app_context():
+    reset_rate_limiter()
+    ctx = flask_app.app_context()
+    ctx.push()
+    try:
         db.session.execute(
-            text("TRUNCATE TABLE premium_grants, comments, media, ads, models CASCADE")
+            text(
+                "TRUNCATE TABLE admin_audit_log, premium_grants, verification_requests, "
+                "comments, media, ads, models CASCADE"
+            )
         )
         db.session.commit()
-    yield flask_app
+        yield flask_app
+    finally:
+        db.session.remove()
+        ctx.pop()
 
 
 @pytest.fixture()

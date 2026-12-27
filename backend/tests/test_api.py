@@ -9,7 +9,7 @@ from tests.conftest import auth_headers
 
 
 def _create_ad(client, headers, **overrides) -> dict:
-    payload = {"title": "Elite companion", "description": "Good company", "status": "published"}
+    payload = {"title": "Elite companion", "description": "Good company", "status": "draft"}
     payload.update(overrides)
     resp = client.post("/api/ads/", json=payload, headers=headers)
     assert resp.status_code == 201, resp.get_json()
@@ -270,7 +270,7 @@ def test_admin_lists_ads_and_grants(client, app):
     assert len(grants) == 1
 
     models = client.get("/api/admin/models", headers=admin).get_json()
-    assert any(m["firebase_uid"] if "firebase_uid" in m else True for m in models)
+    assert any(m["email"] == "owner-11@example.com" for m in models)
 
 
 def test_owner_reply_is_approved_immediately(client):

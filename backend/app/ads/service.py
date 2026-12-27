@@ -3,10 +3,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy import case, desc, func, select, update
+from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models.ad import Ad
+from app.models.city import City
 from app.models.comment import Comment
+from app.models.country import Country
+from app.models.model import Model
 
 TIER_WEIGHT = {
     "free": 0,
@@ -15,6 +19,8 @@ TIER_WEIGHT = {
     "platinum": 30,
 }
 
+USER_EDITABLE_STATUSES = ("draft", "published", "paused", "archived")
+
 
 def _normalize_pagination(page: int, page_size: int) -> tuple[int, int]:
     page = max(1, int(page or 1))
@@ -22,7 +28,46 @@ def _normalize_pagination(page: int, page_size: int) -> tuple[int, int]:
     return page, page_size
 
 
-def get_ranked_ads(*, page: int = 1, page_size: int = 20, status: str = "published", tier: str | None = None) -> dict:
+def serialize_ad(ad: Ad, lang: str = "en") -> dict:
+    """Public ad representation (shared by ranking and CRUD responses)."""
+    name_key = "name_es" if lang == "es" else "name_en"
+    model = getattr(ad, "model", None)
+    city = getattr(ad, "city", None)
+    country = getattr(ad, "country", None)
+    city_id = getattr(ad, "city_id", None)
+    return {
+        "id": str(ad.id),
+        "model_id": str(ad.model_id),
+        "title": ad.title,
+        "description": ad.description,
+        "services": ad.services or {},
+        "tier": ad.tier,
+        "premium_expires_at": ad.premium_expires_at,
+        "status": ad.status,
+        "view_count": ad.view_count,
+        "created_at": ad.created_at,
+        "updated_at": ad.updated_at,
+        "country_code": getattr(ad, "country_code", None),
+        "city_id": str(city_id) if city_id else None,
+        "city_name": getattr(city, name_key, None) if city else None,
+        "city_slug": getattr(city, "slug", None) if city else None,
+        "country_name": getattr(country, name_key, None) if country else None,
+        "category": getattr(model, "category", None) if model else None,
+        "verified": bool(model and getattr(model, "verification_status", None) == "verified"),
+    }
+
+
+def get_ranked_ads(
+    *,
+    page: int = 1,
+    page_size: int = 20,
+    status: str = "published",
+    tier: str | None = None,
+    category: str | None = None,
+    country: str | None = None,
+    city: str | None = None,
+    lang: str = "en",
+) -> dict:
     """Return ranked ads with locked contract: {items, total, page, pageSize}."""
     page, page_size = _normalize_pagination(page, page_size)
     now = datetime.now(timezone.utc)
@@ -42,11 +87,24 @@ def get_ranked_ads(*, page: int = 1, page_size: int = 20, status: str = "publish
         else_=0.0,
     )
 
-    base = select(Ad).outerjoin(comment_count, comment_count.c.ad_id == Ad.id)
+    base = (
+        select(Ad)
+        .join(Model, Model.id == Ad.model_id)
+        .outerjoin(City, City.id == Ad.city_id)
+        .outerjoin(Country, Country.code == Ad.country_code)
+        .outerjoin(comment_count, comment_count.c.ad_id == Ad.id)
+        .options(selectinload(Ad.model), selectinload(Ad.city), selectinload(Ad.country))
+    )
     if status:
         base = base.where(Ad.status == status)
     if tier:
         base = base.where(Ad.tier == tier)
+    if category:
+        base = base.where(Model.category == category)
+    if country:
+        base = base.where(Ad.country_code == country.strip().upper())
+    if city:
+        base = base.where(City.slug == city.strip().lower())
 
     total = db.session.scalar(select(func.count()).select_from(base.subquery())) or 0
 
@@ -66,25 +124,44 @@ def get_ranked_ads(*, page: int = 1, page_size: int = 20, status: str = "publish
     )
 
     rows = db.session.execute(stmt).all()
-    items = []
-    for ad, _comment_count in rows:
-        items.append(
-            {
-                "id": str(ad.id),
-                "model_id": str(ad.model_id),
-                "title": ad.title,
-                "description": ad.description,
-                "services": ad.services or {},
-                "tier": ad.tier,
-                "premium_expires_at": ad.premium_expires_at,
-                "status": ad.status,
-                "view_count": ad.view_count,
-                "created_at": ad.created_at,
-                "updated_at": ad.updated_at,
-            }
-        )
+    items = [serialize_ad(ad, lang=lang) for ad, _comment_count in rows]
 
     return {"items": items, "total": int(total), "page": page, "pageSize": page_size}
+
+
+def validate_location(country_code: str | None, city_id) -> tuple[Country | None, City | None]:
+    """Validate optional country/city pair. Raises ValueError when inconsistent."""
+    country_code = (country_code or "").strip().upper() or None
+    if not country_code and not city_id:
+        return None, None
+    if not country_code or not city_id:
+        raise ValueError("Both country_code and city_id are required together")
+
+    country = db.session.get(Country, country_code)
+    if not country or not country.is_active:
+        raise ValueError("Invalid or inactive country")
+    city = db.session.get(City, city_id)
+    if not city or not city.is_active:
+        raise ValueError("Invalid or inactive city")
+    if city.country_code != country.code:
+        raise ValueError("City does not belong to the selected country")
+    return country, city
+
+
+def apply_publication_policy(ad: Ad, model: Model, requested_status: str) -> str:
+    """Apply verification/location gating; returns the effective status."""
+    if requested_status not in USER_EDITABLE_STATUSES:
+        raise ValueError("Invalid status")
+    if requested_status != "published":
+        return requested_status
+
+    if not ad.country_code or not ad.city_id:
+        raise ValueError("Country and city are required to publish an ad")
+    if not model.category:
+        raise ValueError("Model category is required to publish an ad")
+    if model.verification_status != "verified":
+        return "pending_review"
+    return "published"
 
 
 def demote_expired_premium_ads(now: datetime | None = None) -> int:

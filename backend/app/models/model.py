@@ -1,4 +1,6 @@
-from sqlalchemy import Boolean, String
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -15,5 +17,15 @@ class Model(UUIDMixin, TimestampMixin, db.Model):
     role: Mapped[str] = mapped_column(String(20), nullable=False, default="model")
     is_admin: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     physical: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    category: Mapped[str] = mapped_column(String(10), nullable=False, default="female", server_default="female", index=True)
+    verification_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="unverified", server_default="unverified", index=True
+    )
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    age_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     ads = relationship("Ad", back_populates="model", cascade="all, delete-orphan")
+
+    @property
+    def verified(self) -> bool:
+        return self.verification_status == "verified"
