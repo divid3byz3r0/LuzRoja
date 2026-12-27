@@ -188,8 +188,8 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .error { border-color: rgba(215,38,45,0.5); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
     .listing-card { overflow: hidden; display: flex; flex-direction: column; }
-    .listing-media { aspect-ratio: 16 / 10; position: relative; overflow: hidden; background: #111; border-bottom: 1px solid var(--border); }
-    .listing-media img { width: 100%; height: 100%; object-fit: cover; }
+    .listing-media { height: 180px; position: relative; overflow: hidden; background: #0d0d0d; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+    .listing-media img { width: 100%; height: 100%; object-fit: contain; }
     .tier { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: rgba(10,10,10,0.82); border: 1px solid var(--border); color: var(--text-muted); }
     .tier.premium { color: #fff; border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.55); }
     .tier-inline { padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: #111; border: 1px solid var(--border); color: var(--text-muted); border-radius: 3px; }
