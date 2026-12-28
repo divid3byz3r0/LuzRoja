@@ -193,6 +193,9 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
             <p class="muted small" i18n="@@media.hint">
               Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds). Your gallery is shared across all your ads.
             </p>
+            <p class="media-policy" i18n="@@media.policy">
+              Upload only your own photos and videos. You must be 18+. Third-party content and extreme or non-consensual material — including BDSM, rape, sexual violence, and any content involving minors (CSAM) — are strictly prohibited and will be removed and reported.
+            </p>
             <p class="muted small">
               <span i18n="@@media.photos">Photos</span>: {{ photos().length }}/12 ·
               <span i18n="@@media.videos">Videos</span>: {{ videos().length }}/2
@@ -372,6 +375,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     .form-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
     .form-actions .btn { flex: 1; margin-top: 0; }
     .small-btn { padding: 0.45rem 0.75rem; min-height: 36px; font-size: 0.82rem; }
+    .media-policy { margin: 0.25rem 0 0.75rem; padding: 0.65rem 0.8rem; border-left: 2px solid var(--accent); background: rgba(215,38,45,0.08); color: #f2d7d8; font-size: 0.82rem; line-height: 1.45; }
     .media-upload-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.75rem 0 0.5rem; }
     .sr-only-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     .btn.disabled { opacity: 0.5; pointer-events: none; }

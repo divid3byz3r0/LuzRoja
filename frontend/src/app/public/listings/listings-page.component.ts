@@ -18,10 +18,10 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow" i18n="@@home.heroEyebrow">Premium visibility. Private control.</p>
-          <h1 i18n="@@home.heroTitle">Find profiles with presence.</h1>
+          <h1 i18n="@@home.heroTitle">Follow the red light.</h1>
           <p class="muted hero-lead" i18n="@@home.heroLead">
-            Luz Roja is a classifieds platform where models publish free or premium ads.
-            Premium listings rank higher and are activated manually by admin after private verification.
+            Luz Roja is a curated classifieds platform where models publish free or premium profiles.
+            Premium listings receive higher visibility and are activated by our team after private verification.
           </p>
           <div class="hero-actions">
             <a class="btn" href="#listings" i18n="@@home.browseListings">Browse listings</a>
@@ -163,7 +163,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
   styles: `
     .hero { padding: 3.5rem 0 2rem; border-bottom: 1px solid var(--border); background: radial-gradient(ellipse at 70% 20%, rgba(215,38,45,0.18), transparent 45%); }
     .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: stretch; }
-    h1 { font-size: clamp(2rem, 6vw, 4.2rem); line-height: 0.95; margin: 0.5rem 0 1rem; max-width: 10ch; text-transform: uppercase; }
+    h1 { font-size: clamp(2rem, 6vw, 4.2rem); line-height: 0.95; margin: 0.5rem 0 1rem; max-width: 12ch; text-transform: uppercase; }
     h2 { margin: 0.4rem 0 0; font-size: clamp(1.5rem, 3vw, 2.2rem); }
     .hero-lead { max-width: 60ch; font-size: 1.05rem; }
     .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1.5rem 0 1rem; }

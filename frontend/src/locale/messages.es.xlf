@@ -876,6 +876,10 @@
         <source> Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds). Your gallery is shared across all your ads. </source>
         <target>Sube hasta 12 fotos (máx. 10 MB cada una) y 2 videos (máx. 30 segundos). Tu galería se comparte en todos tus anuncios.</target>
       </trans-unit>
+      <trans-unit id="media.policy" datatype="html">
+        <source> Upload only your own photos and videos. You must be 18+. Third-party content and extreme or non-consensual material — including BDSM, rape, sexual violence, and any content involving minors (CSAM) — are strictly prohibited and will be removed and reported. </source>
+        <target>Sube solo tus propias fotos y videos. Debes ser mayor de 18 años. El contenido de terceros y el material extremo o no consentido —incluidos BDSM, violación, violencia sexual y cualquier contenido que involucre a menores (CSAM)— están estrictamente prohibidos y será eliminado y reportado.</target>
+      </trans-unit>
       <trans-unit id="media.photos" datatype="html">
         <source>Photos</source>
         <target>Fotos</target>
@@ -1551,12 +1555,12 @@
         <target>Visibilidad premium. Control privado.</target>
       </trans-unit>
       <trans-unit id="home.heroTitle" datatype="html">
-        <source>Find profiles with presence.</source>
-        <target>Encuentra perfiles con presencia.</target>
+        <source>Follow the red light.</source>
+        <target>Sigue la luz roja.</target>
       </trans-unit>
       <trans-unit id="home.heroLead" datatype="html">
-        <source> Luz Roja is a classifieds platform where models publish free or premium ads. Premium listings rank higher and are activated manually by admin after private verification. </source>
-        <target>Luz Roja es una plataforma de anuncios donde los modelos publican anuncios gratuitos o premium. Los anuncios premium se clasifican más alto y se activan manualmente por un administrador tras verificación privada.</target>
+        <source> Luz Roja is a curated classifieds platform where models publish free or premium profiles. Premium listings receive higher visibility and are activated by our team after private verification. </source>
+        <target>Luz Roja es una plataforma de anuncios curada donde los modelos publican perfiles gratuitos o premium. Los anuncios premium reciben mayor visibilidad y son activados por nuestro equipo tras una verificación privada.</target>
       </trans-unit>
       <trans-unit id="home.browseListings" datatype="html">
         <source>Browse listings</source>
