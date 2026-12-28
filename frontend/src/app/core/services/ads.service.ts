@@ -12,6 +12,9 @@ export interface RankedAdsQuery {
   category?: AdCategory;
   country?: string;
   city?: string;
+  service?: string;
+  height_min?: number;
+  height_max?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -28,6 +31,9 @@ export class AdsService {
     if (params?.category) httpParams = httpParams.set('category', params.category);
     if (params?.country) httpParams = httpParams.set('country', params.country);
     if (params?.city) httpParams = httpParams.set('city', params.city);
+    if (params?.service) httpParams = httpParams.set('service', params.service);
+    if (params?.height_min !== undefined) httpParams = httpParams.set('height_min', params.height_min);
+    if (params?.height_max !== undefined) httpParams = httpParams.set('height_max', params.height_max);
     return this.http.get<RankedAdsResponse>(`${this.baseUrl}/`, { params: httpParams });
   }
 
@@ -49,5 +55,13 @@ export class AdsService {
 
   getContact(id: string): Observable<AdContact> {
     return this.http.get<AdContact>(`${this.baseUrl}/${id}/contact`);
+  }
+
+  trackView(id: string): Observable<{ view_count: number }> {
+    return this.http.post<{ view_count: number }>(`${this.baseUrl}/${id}/view`, {});
+  }
+
+  deleteAd(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

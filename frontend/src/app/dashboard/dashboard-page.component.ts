@@ -101,6 +101,20 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                   </select>
                 </div>
               </div>
+              <div class="row row-3">
+                <div>
+                  <label for="profile-height" i18n="@@form.height">Height (cm)</label>
+                  <input id="profile-height" type="number" min="100" max="250" formControlName="height_cm" />
+                </div>
+                <div>
+                  <label for="profile-hair" i18n="@@form.hairColor">Hair color</label>
+                  <input id="profile-hair" type="text" formControlName="hair_color" maxlength="40" />
+                </div>
+                <div>
+                  <label for="profile-eyes" i18n="@@form.eyeColor">Eye color</label>
+                  <input id="profile-eyes" type="text" formControlName="eye_color" maxlength="40" />
+                </div>
+              </div>
               <p class="muted small" i18n="@@form.contactHint">This contact info is shown publicly on your published ads.</p>
 
               @if (profileOk()) {
@@ -200,6 +214,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                     } @else {
                       <video [src]="item.url" [poster]="item.thumbnail_url || undefined" controls preload="metadata"></video>
                     }
+                    <span class="media-status" [class.approved]="item.status === 'approved'" [class.rejected]="item.status === 'rejected'">{{ labels.mediaStatus(item.status) }}</span>
                     <button type="button" class="media-delete" (click)="deleteMedia(item)" aria-label="Delete media" i18n-aria-label="@@media.deleteAria">✕</button>
                   </figure>
                 }
@@ -220,6 +235,9 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
               @if (adForm.controls.description.invalid && adForm.controls.description.touched) {
                 <p class="error-text" i18n="@@form.descriptionError">Description must be 5000 characters or fewer.</p>
               }
+
+              <label for="ad-services" i18n="@@form.services">Services (comma-separated)</label>
+              <input id="ad-services" type="text" formControlName="services_text" placeholder="e.g. massage, dinner, travel" i18n-placeholder="@@form.servicesPlaceholder" />
 
               <div class="row">
                 <div>
@@ -295,6 +313,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                         <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.expires_at | date: 'mediumDate' }}</span>
                       }
                       <button type="button" class="btn btn-secondary small-btn" (click)="editAd(ad)" i18n="@@dashboard.edit">Edit</button>
+                      <button type="button" class="btn btn-secondary small-btn danger-btn" (click)="deleteAd(ad)" i18n="@@dashboard.delete">Delete</button>
                     </div>
                   </li>
                 }
@@ -342,6 +361,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     input[type='checkbox'] { width: auto; }
     input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .row-3 { grid-template-columns: repeat(3, 1fr); }
     button[type='submit'], .panel > .btn { margin-top: 1rem; width: 100%; }
     .form-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
     .form-actions .btn { flex: 1; margin-top: 0; }
@@ -356,6 +376,10 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; }
     .media-delete { position: absolute; top: 0.35rem; right: 0.35rem; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border); background: rgba(10,10,10,0.85); color: #fff; cursor: pointer; font-size: 0.8rem; line-height: 1; }
     .media-delete:hover { border-color: var(--accent); background: var(--accent); }
+    .media-status { position: absolute; left: 0.35rem; bottom: 0.35rem; padding: 0.2rem 0.4rem; border-radius: 3px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(10,10,10,0.85); border: 1px solid var(--border); color: var(--text-muted); }
+    .media-status.approved { color: #8affb0; border-color: rgba(138,255,176,0.5); }
+    .media-status.rejected { color: #ff8a8a; border-color: rgba(255,138,138,0.5); }
+    .danger-btn:hover { border-color: var(--accent); color: #fff; background: rgba(215,38,45,0.25); }
     .upload-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,10,0.78); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; cursor: progress; }
     .upload-spinner-box { display: flex; flex-direction: column; align-items: center; gap: 0.85rem; padding: 1.5rem 2rem; min-width: 240px; text-align: center; }
     .upload-spinner-box p { margin: 0; font-weight: 700; }
@@ -368,7 +392,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     .verification-upload-item { display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start; }
     .error-text { color: #ff8a8a; font-size: 0.85rem; margin: 0.35rem 0 0; }
     .ok-text { color: #8affb0; font-size: 0.85rem; margin: 0.35rem 0 0; }
-    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .row, .row-3 { grid-template-columns: 1fr; } }
   `,
 })
 export class DashboardPageComponent {
@@ -406,6 +430,7 @@ export class DashboardPageComponent {
   readonly adForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
     description: ['', [Validators.maxLength(5000)]],
+    services_text: [''],
     country_code: [''],
     city_id: [''],
     status: this.fb.control<AdStatus>('draft'),
@@ -415,6 +440,9 @@ export class DashboardPageComponent {
     display_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     contact_email: ['', [Validators.email]],
     phone_number: ['', [Validators.pattern(/^\+[0-9\s\-()]{7,24}$/)]],
+    height_cm: ['', [Validators.pattern(/^$|^\d{2,3}$/)]],
+    hair_color: ['', [Validators.maxLength(40)]],
+    eye_color: ['', [Validators.maxLength(40)]],
     category: this.fb.control<AdCategory>('female'),
   });
 
@@ -493,12 +521,17 @@ export class DashboardPageComponent {
     this.users.getMe().subscribe({
       next: (profile) => {
         this.profile.set(profile);
+        const physical = (profile.physical ?? {}) as Record<string, unknown>;
         this.profileForm.patchValue({
           display_name: profile.display_name,
           contact_email: profile.contact_email ?? '',
           phone_number: profile.phone_number ?? '',
+          height_cm: physical['height_cm'] != null ? String(physical['height_cm']) : '',
+          hair_color: typeof physical['hair_color'] === 'string' ? physical['hair_color'] : '',
+          eye_color: typeof physical['eye_color'] === 'string' ? physical['eye_color'] : '',
           category: profile.category,
         });
+        this.profileForm.markAsPristine();
       },
       error: () => undefined,
     });
@@ -520,6 +553,12 @@ export class DashboardPageComponent {
       category: value.category,
       contact_email: value.contact_email.trim() || null,
       phone_number: value.phone_number.trim() || null,
+      physical: {
+        ...((this.profile()?.physical ?? {}) as Record<string, unknown>),
+        height_cm: value.height_cm.trim() ? Number(value.height_cm) : null,
+        hair_color: value.hair_color.trim() || null,
+        eye_color: value.eye_color.trim() || null,
+      },
     }).subscribe({
       next: (profile) => {
         this.profile.set(profile);
@@ -592,15 +631,42 @@ export class DashboardPageComponent {
     });
   }
 
+  private parseServiceTags(raw: string): string[] {
+    return Array.from(
+      new Set(
+        raw
+          .split(',')
+          .map((tag) => tag.trim().toLowerCase())
+          .filter((tag) => tag.length > 0)
+          .slice(0, 20)
+      )
+    );
+  }
+
+  deleteAd(ad: Ad): void {
+    if (typeof window !== 'undefined' && !window.confirm($localize`:@@dashboard.deleteConfirm:Delete this ad? This cannot be undone.`)) {
+      return;
+    }
+    this.adsService.deleteAd(ad.id).subscribe({
+      next: () => {
+        if (this.editingAdId() === ad.id) this.resetForm();
+        this.loadAds();
+      },
+      error: () => this.error.set($localize`:@@dashboard.deleteError:Could not delete ad.`),
+    });
+  }
+
   editAd(ad: Ad): void {
     this.editingAdId.set(ad.id);
     this.submitError.set(null);
     this.submitOk.set(null);
     const status: AdStatus = ad.status === 'pending_review' ? 'draft' : ad.status;
     this.selectedCountryCode.set(ad.country_code ?? '');
+    const tags = (ad.services as { tags?: string[] } | null)?.tags ?? [];
     this.adForm.setValue({
       title: ad.title,
       description: ad.description ?? '',
+      services_text: tags.join(', '),
       country_code: ad.country_code ?? '',
       city_id: ad.city_id ?? '',
       status,
@@ -614,13 +680,13 @@ export class DashboardPageComponent {
     this.editingAdId.set(null);
     this.submitError.set(null);
     this.submitOk.set(null);
-    this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
+    this.adForm.reset({ title: '', description: '', services_text: '', country_code: '', city_id: '', status: 'draft' });
     this.selectedCountryCode.set('');
   }
 
   private resetForm(): void {
     this.editingAdId.set(null);
-    this.adForm.reset({ title: '', description: '', country_code: '', city_id: '', status: 'draft' });
+    this.adForm.reset({ title: '', description: '', services_text: '', country_code: '', city_id: '', status: 'draft' });
     this.selectedCountryCode.set('');
   }
 
@@ -727,7 +793,7 @@ export class DashboardPageComponent {
 
     this.mediaUploading.set(false);
     if (uploaded > 0) {
-      this.mediaOk.set($localize`:@@media.uploaded:Media uploaded.`);
+      this.mediaOk.set($localize`:@@media.uploadedPending:Media uploaded for review. It will appear publicly after approval.`);
       this.loadMedia();
     }
     if (errorMessage) {
@@ -764,6 +830,7 @@ export class DashboardPageComponent {
     const commonPayload = {
       title: value.title,
       description: value.description,
+      services: { tags: this.parseServiceTags(value.services_text) },
       status: value.status,
       country_code: value.country_code || null,
       city_id: value.city_id || null,
@@ -771,7 +838,7 @@ export class DashboardPageComponent {
     const editingId = this.editingAdId();
     const request$ = editingId
       ? this.adsService.updateAd(editingId, commonPayload)
-      : this.adsService.createAd({ ...commonPayload, services: {} });
+      : this.adsService.createAd(commonPayload);
 
     request$.subscribe({
       next: (ad) => {

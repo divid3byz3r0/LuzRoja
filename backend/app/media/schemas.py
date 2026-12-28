@@ -32,9 +32,23 @@ class MediaSchema(Schema):
     url = fields.String()
     thumbnail_url = fields.String(allow_none=True)
     position = fields.Integer()
+    status = fields.String()
     created_at = fields.DateTime()
 
 
 class MediaQuerySchema(Schema):
     model_id = fields.UUID(load_default=None, allow_none=True)
     ad_id = fields.UUID(load_default=None, allow_none=True)
+
+
+class AdminMediaQuerySchema(Schema):
+    status = fields.String(load_default="pending", validate=validate.OneOf(["pending", "approved", "rejected", "all"]))
+
+
+class AdminMediaModerationSchema(Schema):
+    action = fields.String(required=True, validate=validate.OneOf(["approve", "reject"]))
+
+
+class AdminMediaSchema(MediaSchema):
+    model_display_name = fields.String(allow_none=True)
+    model_email = fields.String(allow_none=True)

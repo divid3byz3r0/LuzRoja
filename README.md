@@ -115,6 +115,7 @@ VERIFICATION_REJECTED_RETENTION_DAYS=30
 VERIFICATION_APPROVED_RETENTION_DAYS=0
 BUNNY_STORAGE_PASSWORD=your-storage-zone-password
 BUNNY_STORAGE_REGION=de
+RATELIMIT_STORAGE_URI=memory://
 FRONTEND_URL=http://localhost:4200
 CORS_ORIGINS=http://localhost:4200
 ```
@@ -305,6 +306,16 @@ Firebase web config is public client config (not a server secret), but it is sti
 - Local dev: values live in `frontend/.env.local` (gitignored); `prestart`/`prebuild` run `frontend/scripts/generate-env.mjs` to generate `src/environments/environment.ts` and `environment.prod.ts` (both gitignored).
 - Production build: Angular `production` configuration replaces `environment.ts` with `environment.prod.ts` (`apiUrl: '/api'`).
 - Docker: `frontend/Dockerfile` accepts build args `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` (plus optional `DEV_API_URL`/`PROD_API_URL`) and runs the generator with `REQUIRE_FIREBASE_CONFIG=1`, failing if any value is missing. `infra/docker-compose*.yml` forwards these from `infra/.env` (or shell environment).
+
+## Reporting, Media Moderation & Legal Pages
+
+- **Reports:** guests can report ads/comments (`POST /api/reports/`, rate-limited); admins review in the admin **Reports** queue (`GET/PATCH /api/admin/reports`).
+- **Media moderation:** new gallery uploads start `pending`; only `approved` media appears in public galleries/listings. Admins approve/reject in **Media moderation** (`GET /api/admin/media`, `PATCH /api/admin/media/{id}`), audited as `media.approved`/`media.rejected`.
+- **Services & physical attributes:** models can set height/hair/eye attributes and ads can carry comma-separated service tags; public listings filter by `service`, `height_min`, `height_max`.
+- **Legal pages:** `/en|es/legal/terms`, `/legal/privacy`, `/legal/dmca` with footer links (templates to review with counsel). See `docs/COMPLIANCE.md` for the retention/moderation/2257 template.
+- **Admin audit UI:** latest audit entries shown in the admin panel; verification queue filter + manual document purge available.
+- **Admin CLI:** `cd backend && flask --app app promote-admin user@example.com` (and `demote-admin`).
+- **Contact/guest rate limits:** powered by Flask-Limiter (`RATELIMIT_STORAGE_URI`, default `memory://`; use Redis for production).
 
 ## Legal & Compliance
 

@@ -2,6 +2,7 @@ from marshmallow import Schema, fields, validate
 
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
 from app.ads.schemas import AdSchema
+from app.reports.schemas import ReportSchema
 from app.models.constants import AD_STATUSES, CATEGORIES, VERIFICATION_STATUSES
 
 
@@ -134,3 +135,16 @@ class AdminAuditLogSchema(Schema):
 class AdminDocumentUrlSchema(Schema):
     url = fields.String()
     expires_in = fields.Integer()
+
+
+class AdminReportQuerySchema(Schema):
+    status = fields.String(load_default="open", validate=validate.OneOf(["open", "resolved", "dismissed", "all"]))
+
+
+class AdminReportUpdateSchema(Schema):
+    status = fields.String(required=True, validate=validate.OneOf(["resolved", "dismissed"]))
+    resolution_note = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=2000))
+
+
+class AdminReportSchema(ReportSchema):
+    pass

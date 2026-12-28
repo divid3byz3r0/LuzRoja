@@ -3,7 +3,7 @@ from flask_cors import CORS
 from flask_smorest import Api
 
 from app.config import Config
-from app.extensions import db, migrate
+from app.extensions import db, limiter, migrate
 
 
 def create_app(config_class: type[Config] = Config) -> Flask:
@@ -14,6 +14,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
 
     db.init_app(app)
     migrate.init_app(app, db)
+    limiter.init_app(app)
 
     # Import models so Alembic can discover metadata.
     from app import models as _models  # noqa: F401
@@ -25,6 +26,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     from app.comments.routes import blp as comments_blp
     from app.locations.routes import blp as locations_blp
     from app.media.routes import blp as media_blp
+    from app.reports.routes import blp as reports_blp
     from app.verification.routes import blp as verification_blp
 
     api.register_blueprint(auth_blp, url_prefix="/api/auth")
@@ -34,9 +36,14 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     api.register_blueprint(media_blp, url_prefix="/api/media")
     api.register_blueprint(locations_blp, url_prefix="/api/locations")
     api.register_blueprint(verification_blp, url_prefix="/api/verification")
+    api.register_blueprint(reports_blp, url_prefix="/api/reports")
 
     @app.get("/api/health")
     def health():
         return {"status": "ok"}
+
+    from app.cli import register_cli
+
+    register_cli(app)
 
     return app

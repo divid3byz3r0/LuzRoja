@@ -1,6 +1,6 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, effect, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -9,6 +9,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { CommentsService } from '../../core/services/comments.service';
 import { LabelsService } from '../../core/services/labels.service';
 import { MediaService } from '../../core/services/media.service';
+import { ReportsService } from '../../core/services/reports.service';
 import { UserService } from '../../core/services/user.service';
 import { Ad, AdCategory, AdContact, Comment, CurrentUser, MediaItem } from '../../core/services/api.types';
 
@@ -52,13 +53,33 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
             </div>
           </div>
           <p class="description">{{ item.description || '' }}</p>
+          @if (serviceTags().length) {
+            <div class="tags">
+              @for (tag of serviceTags(); track tag) {
+                <span class="tag">{{ tag }}</span>
+              }
+            </div>
+          }
+          @if (physicalItems().length) {
+            <ul class="traits">
+              @for (trait of physicalItems(); track trait.label) {
+                <li><span class="muted">{{ trait.label }}:</span> {{ trait.value }}</li>
+              }
+            </ul>
+          }
+          @if (reportSubmitted()) {
+            <p class="ok-text" i18n="@@report.submitted">Report submitted. Thank you.</p>
+          }
           @if (item.status !== 'published') {
             <p class="muted notice" i18n="@@adDetail.notPublished">This ad is not publicly published yet.</p>
           } @else {
             <div class="contact-block">
-              <button type="button" class="btn" (click)="loadContact()" [disabled]="contactLoading()">
-                @if (contactLoading()) {<span i18n="@@adDetail.contactLoading">Loading contact...</span>} @else {<span i18n="@@adDetail.contactModel">Contact model</span>}
-              </button>
+              <div class="hero-actions">
+                <button type="button" class="btn" (click)="loadContact()" [disabled]="contactLoading()">
+                  @if (contactLoading()) {<span i18n="@@adDetail.contactLoading">Loading contact...</span>} @else {<span i18n="@@adDetail.contactModel">Contact model</span>}
+                </button>
+                <button type="button" class="btn btn-secondary" (click)="openReport('ad', item.id)" i18n="@@adDetail.reportAd">Report this ad</button>
+              </div>
               @if (contactError()) {
                 <p class="error-text">{{ contactError() }}</p>
               }
@@ -119,6 +140,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
                       <span class="badge owner-badge" i18n="@@adDetail.ownerReply">Model reply</span>
                     }
                     <span class="muted small">{{ comment.created_at | date: 'medium' }}</span>
+                    <button type="button" class="comment-report" (click)="openReport('comment', comment.id)" i18n="@@adDetail.reportComment">Report</button>
                   </div>
                   <p>{{ comment.body }}</p>
                 </li>
@@ -172,6 +194,46 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           </div>
         </section>
       }
+
+      @if (reportOpen()) {
+        <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" (click)="onReportBackdrop($event)">
+          <div class="modal card">
+            <h3 id="report-modal-title" i18n="@@report.title">Report content</h3>
+            <form [formGroup]="reportForm" (ngSubmit)="submitReport()" novalidate>
+              <label for="report-reason" i18n="@@report.reason">Reason</label>
+              <select id="report-reason" formControlName="reason">
+                <option value="spam" i18n="@@report.reasonSpam">Spam</option>
+                <option value="stolen_photos" i18n="@@report.reasonStolen">Stolen photos</option>
+                <option value="underage" i18n="@@report.reasonUnderage">Underage person</option>
+                <option value="harassment" i18n="@@report.reasonHarassment">Harassment</option>
+                <option value="fake_profile" i18n="@@report.reasonFake">Fake profile</option>
+                <option value="other" i18n="@@report.reasonOther">Other</option>
+              </select>
+
+              <label for="report-details" i18n="@@report.details">Details (optional)</label>
+              <textarea id="report-details" rows="3" formControlName="details"></textarea>
+
+              <label for="report-name" i18n="@@report.yourName">Your name (optional)</label>
+              <input id="report-name" type="text" formControlName="reporter_name" />
+
+              <label for="report-email" i18n="@@report.yourEmail">Your email (optional)</label>
+              <input id="report-email" type="email" formControlName="reporter_email" />
+              @if (reportForm.controls.reporter_email.invalid && reportForm.controls.reporter_email.touched) {
+                <p class="error-text" i18n="@@report.emailError">Enter a valid email address.</p>
+              }
+              @if (reportError()) {
+                <p class="error-text">{{ reportError() }}</p>
+              }
+              <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" (click)="closeReport()" i18n="@@report.cancel">Cancel</button>
+                <button type="submit" class="btn" [disabled]="reportSubmitting()">
+                  @if (reportSubmitting()) {<span i18n="@@report.sending">Sending...</span>} @else {<span i18n="@@report.submit">Submit report</span>}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
     </section>
   `,
   styles: `
@@ -194,6 +256,17 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .contact-card { margin-top: 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 6px; background: #111; display: inline-flex; flex-direction: column; gap: 0.35rem; }
     .contact-card p { margin: 0; }
     .contact-card a { color: #fff; text-decoration: underline; }
+    .hero-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+    .tag { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.22rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); }
+    .traits { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
+    .comment-report { background: none; border: none; color: var(--text-dim); font-size: 0.78rem; text-decoration: underline; cursor: pointer; padding: 0; }
+    .comment-report:hover { color: #fff; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,10,0.82); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+    .modal { width: min(100%, 520px); max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
+    .modal h3 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+    .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1rem; }
+    .modal-actions .btn { margin-top: 0; }
     .section { padding: 1.5rem 0 0; }
     .section-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; margin-bottom: 0.75rem; }
     .section-head h2 { margin: 0; font-size: 1.3rem; }
@@ -224,7 +297,9 @@ export class AdDetailPageComponent {
   private readonly commentsService = inject(CommentsService);
   private readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
+  private readonly reportsService = inject(ReportsService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly platformId = inject(PLATFORM_ID);
   readonly labels = inject(LabelsService);
 
   readonly id = input<string>('');
@@ -244,10 +319,35 @@ export class AdDetailPageComponent {
   readonly contactOpen = signal(false);
   readonly contactLoading = signal(false);
   readonly contactError = signal<string | null>(null);
+  readonly reportOpen = signal(false);
+  readonly reportSubmitting = signal(false);
+  readonly reportError = signal<string | null>(null);
+  readonly reportSubmitted = signal(false);
+  private reportTargetType: 'ad' | 'comment' = 'ad';
+  private reportTargetId = '';
+  private trackedAdId: string | null = null;
 
   readonly photos = computed(() => this.media().filter((m) => m.type === 'photo'));
   readonly videos = computed(() => this.media().filter((m) => m.type === 'video'));
   readonly categoryLink = computed(() => `/${CATEGORY_PATHS[this.ad()?.category ?? 'female']}`);
+  readonly serviceTags = computed(() => {
+    const services = (this.ad()?.services ?? {}) as { tags?: unknown };
+    return Array.isArray(services.tags) ? services.tags.filter((t): t is string => typeof t === 'string') : [];
+  });
+  readonly physicalItems = computed(() => {
+    const physical = (this.ad()?.model_physical ?? {}) as Record<string, unknown>;
+    const items: { label: string; value: string }[] = [];
+    if (physical['height_cm'] != null) {
+      items.push({ label: $localize`:@@adDetail.heightLabel:Height`, value: `${physical['height_cm']} cm` });
+    }
+    if (typeof physical['hair_color'] === 'string' && physical['hair_color']) {
+      items.push({ label: $localize`:@@adDetail.hairLabel:Hair`, value: physical['hair_color'] });
+    }
+    if (typeof physical['eye_color'] === 'string' && physical['eye_color']) {
+      items.push({ label: $localize`:@@adDetail.eyesLabel:Eyes`, value: physical['eye_color'] });
+    }
+    return items;
+  });
   readonly canReply = computed(() => {
     const ad = this.ad();
     const profile = this.profile();
@@ -261,6 +361,13 @@ export class AdDetailPageComponent {
 
   readonly replyForm = this.fb.group({
     body: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(5000)]],
+  });
+
+  readonly reportForm = this.fb.group({
+    reason: ['spam', [Validators.required]],
+    details: ['', [Validators.maxLength(2000)]],
+    reporter_name: ['', [Validators.maxLength(80)]],
+    reporter_email: ['', [Validators.email]],
   });
 
   constructor() {
@@ -287,6 +394,7 @@ export class AdDetailPageComponent {
     this.contact.set(null);
     this.contactOpen.set(false);
     this.contactError.set(null);
+    this.reportSubmitted.set(false);
     forkJoin({
       ad: this.adsService.getAd(adId),
       media: this.mediaService.listForAd(adId),
@@ -297,12 +405,70 @@ export class AdDetailPageComponent {
         this.media.set(media);
         this.comments.set(comments);
         this.loading.set(false);
+        if (isPlatformBrowser(this.platformId) && this.trackedAdId !== adId) {
+          this.trackedAdId = adId;
+          this.adsService.trackView(adId).subscribe({
+            next: (res) => this.ad.update((current) => (current ? { ...current, view_count: res.view_count } : current)),
+            error: () => undefined,
+          });
+        }
       },
       error: () => {
         this.loading.set(false);
         this.error.set($localize`:@@adDetail.loadError:The profile may not exist or the API is offline.`);
       },
     });
+  }
+
+  openReport(type: 'ad' | 'comment', id: string): void {
+    this.reportTargetType = type;
+    this.reportTargetId = id;
+    this.reportError.set(null);
+    this.reportForm.reset({ reason: 'spam', details: '', reporter_name: '', reporter_email: '' });
+    this.reportOpen.set(true);
+  }
+
+  closeReport(): void {
+    this.reportOpen.set(false);
+    this.reportError.set(null);
+  }
+
+  onReportBackdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closeReport();
+  }
+
+  submitReport(): void {
+    if (this.reportForm.invalid) {
+      this.reportForm.markAllAsTouched();
+      return;
+    }
+    const value = this.reportForm.getRawValue();
+    this.reportSubmitting.set(true);
+    this.reportError.set(null);
+    this.reportsService
+      .create({
+        target_type: this.reportTargetType,
+        target_id: this.reportTargetId,
+        reason: value.reason,
+        details: value.details.trim() || null,
+        reporter_name: value.reporter_name.trim() || null,
+        reporter_email: value.reporter_email.trim() || null,
+      })
+      .subscribe({
+        next: () => {
+          this.reportSubmitting.set(false);
+          this.reportOpen.set(false);
+          this.reportSubmitted.set(true);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.reportSubmitting.set(false);
+          this.reportError.set(
+            err.status === 429
+              ? $localize`:@@report.rateLimited:Too many reports. Please try again shortly.`
+              : $localize`:@@report.error:Could not submit report. Please try again.`
+          );
+        },
+      });
   }
 
   loadContact(): void {

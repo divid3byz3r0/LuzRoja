@@ -65,6 +65,19 @@ export class LabelsService {
     }
   }
 
+  mediaStatus(status: string): string {
+    switch (status) {
+      case 'pending':
+        return $localize`:@@mediaStatus.pending:Pending review`;
+      case 'approved':
+        return $localize`:@@mediaStatus.approved:Approved`;
+      case 'rejected':
+        return $localize`:@@mediaStatus.rejected:Rejected`;
+      default:
+        return status;
+    }
+  }
+
   requestStatus(status: string): string {
     switch (status) {
       case 'pending':

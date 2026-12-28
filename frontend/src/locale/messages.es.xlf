@@ -170,9 +170,61 @@
         <source>Draft</source>
         <target>Borrador</target>
       </trans-unit>
+      <trans-unit id="admin.mediaQueue" datatype="html">
+        <source>Media moderation (<x id="INTERPOLATION" equiv-text="{{ mediaQueue().length }}" />)</source>
+        <target>Moderación de multimedia (<x id="INTERPOLATION" equiv-text="{{ mediaQueue().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="admin.noPendingMedia" datatype="html">
+        <source>No pending media.</source>
+        <target>No hay contenido multimedia pendiente.</target>
+      </trans-unit>
+      <trans-unit id="admin.reportsQueue" datatype="html">
+        <source>Reports (<x id="INTERPOLATION" equiv-text="{{ reports().length }}" />)</source>
+        <target>Reportes (<x id="INTERPOLATION" equiv-text="{{ reports().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="admin.noReports" datatype="html">
+        <source>No open reports.</source>
+        <target>No hay reportes abiertos.</target>
+      </trans-unit>
+      <trans-unit id="admin.resolutionNote" datatype="html">
+        <source>Resolution note</source>
+        <target>Nota de resolución</target>
+      </trans-unit>
+      <trans-unit id="admin.resolutionNotePlaceholder" datatype="html">
+        <source>Resolution note (optional)</source>
+        <target>Nota de resolución (opcional)</target>
+      </trans-unit>
+      <trans-unit id="admin.resolve" datatype="html">
+        <source>Resolve</source>
+        <target>Resolver</target>
+      </trans-unit>
+      <trans-unit id="admin.dismiss" datatype="html">
+        <source>Dismiss</source>
+        <target>Descartar</target>
+      </trans-unit>
       <trans-unit id="admin.verificationQueue" datatype="html">
         <source>Verification requests (<x id="INTERPOLATION" equiv-text="{{ verificationRequests().length }}" />)</source>
         <target>Solicitudes de verificación (<x id="INTERPOLATION" equiv-text="{{ verificationRequests().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="admin.verificationStatus" datatype="html">
+        <source>Verification status</source>
+        <target>Estado de verificación</target>
+      </trans-unit>
+      <trans-unit id="admin.statusPending" datatype="html">
+        <source>Pending</source>
+        <target>Pendiente</target>
+      </trans-unit>
+      <trans-unit id="admin.statusApproved" datatype="html">
+        <source>Approved</source>
+        <target>Aprobado</target>
+      </trans-unit>
+      <trans-unit id="admin.statusRejected" datatype="html">
+        <source>Rejected</source>
+        <target>Rechazado</target>
+      </trans-unit>
+      <trans-unit id="admin.allStatuses" datatype="html">
+        <source>All</source>
+        <target>Todos</target>
       </trans-unit>
       <trans-unit id="admin.noVerifications" datatype="html">
         <source>No pending verification requests.</source>
@@ -214,6 +266,10 @@
         <source>Optional note for the model</source>
         <target>Nota opcional para el modelo</target>
       </trans-unit>
+      <trans-unit id="admin.purgeDocs" datatype="html">
+        <source>Purge docs</source>
+        <target>Eliminar documentos</target>
+      </trans-unit>
       <trans-unit id="admin.models" datatype="html">
         <source>Models</source>
         <target>Modelos</target>
@@ -241,6 +297,30 @@
       <trans-unit id="category.trans" datatype="html">
         <source>Trans</source>
         <target>Trans</target>
+      </trans-unit>
+      <trans-unit id="admin.auditLogTitle" datatype="html">
+        <source>Audit log (latest <x id="INTERPOLATION" equiv-text="{{ auditLogs().length }}" />)</source>
+        <target>Registro de auditoría (últimos <x id="INTERPOLATION" equiv-text="{{ auditLogs().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="admin.noAuditLogs" datatype="html">
+        <source>No audit entries yet.</source>
+        <target>Aún no hay entradas de auditoría.</target>
+      </trans-unit>
+      <trans-unit id="admin.auditTime" datatype="html">
+        <source>Time</source>
+        <target>Hora</target>
+      </trans-unit>
+      <trans-unit id="admin.auditAction" datatype="html">
+        <source>Action</source>
+        <target>Acción</target>
+      </trans-unit>
+      <trans-unit id="admin.auditEntity" datatype="html">
+        <source>Entity</source>
+        <target>Entidad</target>
+      </trans-unit>
+      <trans-unit id="admin.auditDetails" datatype="html">
+        <source>Details</source>
+        <target>Detalles</target>
       </trans-unit>
       <trans-unit id="admin.grantAudit" datatype="html">
         <source>Premium grant audit</source>
@@ -322,6 +402,38 @@
         <source>Could not grant premium.</source>
         <target>No se pudo conceder premium.</target>
       </trans-unit>
+      <trans-unit id="admin.mediaApproved" datatype="html">
+        <source>Media approved.</source>
+        <target>Contenido multimedia aprobado.</target>
+      </trans-unit>
+      <trans-unit id="admin.mediaRejected" datatype="html">
+        <source>Media rejected.</source>
+        <target>Contenido multimedia rechazado.</target>
+      </trans-unit>
+      <trans-unit id="admin.mediaModerateError" datatype="html">
+        <source>Could not moderate media.</source>
+        <target>No se pudo moderar el contenido multimedia.</target>
+      </trans-unit>
+      <trans-unit id="admin.reportResolved" datatype="html">
+        <source>Report resolved.</source>
+        <target>Reporte resuelto.</target>
+      </trans-unit>
+      <trans-unit id="admin.reportDismissed" datatype="html">
+        <source>Report dismissed.</source>
+        <target>Reporte descartado.</target>
+      </trans-unit>
+      <trans-unit id="admin.reportUpdateError" datatype="html">
+        <source>Could not update report.</source>
+        <target>No se pudo actualizar el reporte.</target>
+      </trans-unit>
+      <trans-unit id="admin.documentsPurged" datatype="html">
+        <source>Verification documents purged.</source>
+        <target>Documentos de verificación eliminados.</target>
+      </trans-unit>
+      <trans-unit id="admin.documentsPurgeError" datatype="html">
+        <source>Could not purge verification documents.</source>
+        <target>No se pudieron eliminar los documentos de verificación.</target>
+      </trans-unit>
       <trans-unit id="admin.commentApproved" datatype="html">
         <source>Comment approved.</source>
         <target>Comentario aprobado.</target>
@@ -390,6 +502,18 @@
         <source>Adult-oriented UGC platform. Moderation and reporting required.</source>
         <target>Plataforma de contenido generado por usuarios para adultos. Se requiere moderación y denuncias.</target>
       </trans-unit>
+      <trans-unit id="footer.terms" datatype="html">
+        <source>Terms</source>
+        <target>Términos</target>
+      </trans-unit>
+      <trans-unit id="footer.privacy" datatype="html">
+        <source>Privacy</source>
+        <target>Privacidad</target>
+      </trans-unit>
+      <trans-unit id="footer.dmca" datatype="html">
+        <source>DMCA</source>
+        <target>DMCA</target>
+      </trans-unit>
       <trans-unit id="locale.switchToEnglish" datatype="html">
         <source>Switch to English</source>
         <target>Cambiar a inglés</target>
@@ -413,6 +537,18 @@
       <trans-unit id="route.adDetail" datatype="html">
         <source>Luz Roja — Ad</source>
         <target>Luz Roja — Anuncio</target>
+      </trans-unit>
+      <trans-unit id="route.legalTerms" datatype="html">
+        <source>Luz Roja — Terms of Service</source>
+        <target>Luz Roja — Términos del servicio</target>
+      </trans-unit>
+      <trans-unit id="route.legalPrivacy" datatype="html">
+        <source>Luz Roja — Privacy Policy</source>
+        <target>Luz Roja — Política de privacidad</target>
+      </trans-unit>
+      <trans-unit id="route.legalDmca" datatype="html">
+        <source>Luz Roja — Copyright Policy</source>
+        <target>Luz Roja — Política de derechos de autor</target>
       </trans-unit>
       <trans-unit id="route.dashboard" datatype="html">
         <source>Luz Roja — My Profile</source>
@@ -479,6 +615,18 @@
         <target>Verificado</target>
       </trans-unit>
       <trans-unit id="verificationStatus.rejected" datatype="html">
+        <source>Rejected</source>
+        <target>Rechazado</target>
+      </trans-unit>
+      <trans-unit id="mediaStatus.pending" datatype="html">
+        <source>Pending review</source>
+        <target>Pendiente de revisión</target>
+      </trans-unit>
+      <trans-unit id="mediaStatus.approved" datatype="html">
+        <source>Approved</source>
+        <target>Aprobado</target>
+      </trans-unit>
+      <trans-unit id="mediaStatus.rejected" datatype="html">
         <source>Rejected</source>
         <target>Rechazado</target>
       </trans-unit>
@@ -573,6 +721,18 @@
       <trans-unit id="form.category" datatype="html">
         <source>Gender</source>
         <target>Género</target>
+      </trans-unit>
+      <trans-unit id="form.height" datatype="html">
+        <source>Height (cm)</source>
+        <target>Altura (cm)</target>
+      </trans-unit>
+      <trans-unit id="form.hairColor" datatype="html">
+        <source>Hair color</source>
+        <target>Color de cabello</target>
+      </trans-unit>
+      <trans-unit id="form.eyeColor" datatype="html">
+        <source>Eye color</source>
+        <target>Color de ojos</target>
       </trans-unit>
       <trans-unit id="form.contactHint" datatype="html">
         <source>This contact info is shown publicly on your published ads.</source>
@@ -692,6 +852,14 @@
         <source>Description must be 5000 characters or fewer.</source>
         <target>La descripción debe tener 5000 caracteres o menos.</target>
       </trans-unit>
+      <trans-unit id="form.services" datatype="html">
+        <source>Services (comma-separated)</source>
+        <target>Servicios (separados por comas)</target>
+      </trans-unit>
+      <trans-unit id="form.servicesPlaceholder" datatype="html">
+        <source>e.g. massage, dinner, travel</source>
+        <target>p. ej. masaje, cena, viajes</target>
+      </trans-unit>
       <trans-unit id="form.country" datatype="html">
         <source>Country</source>
         <target>País</target>
@@ -774,6 +942,10 @@
         <source>Edit</source>
         <target>Editar</target>
       </trans-unit>
+      <trans-unit id="dashboard.delete" datatype="html">
+        <source>Delete</source>
+        <target>Eliminar</target>
+      </trans-unit>
       <trans-unit id="verification.uploadingOverlay" datatype="html">
         <source>Uploading verification document, please wait...</source>
         <target>Subiendo documento de verificación, espera por favor...</target>
@@ -822,6 +994,14 @@
         <source>Could not create verification request.</source>
         <target>No se pudo crear la solicitud de verificación.</target>
       </trans-unit>
+      <trans-unit id="dashboard.deleteConfirm" datatype="html">
+        <source>Delete this ad? This cannot be undone.</source>
+        <target>¿Eliminar este anuncio? Esta acción no se puede deshacer.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.deleteError" datatype="html">
+        <source>Could not delete ad.</source>
+        <target>No se pudo eliminar el anuncio.</target>
+      </trans-unit>
       <trans-unit id="media.limitError" datatype="html">
         <source>You can only have up to 12 photos and 2 videos in your gallery.</source>
         <target>Solo puedes tener hasta 12 fotos y 2 videos en tu galería.</target>
@@ -846,9 +1026,9 @@
         <source>Could not upload media. Check the file and storage configuration.</source>
         <target>No se pudo subir el contenido multimedia. Comprueba el archivo y la configuración de almacenamiento.</target>
       </trans-unit>
-      <trans-unit id="media.uploaded" datatype="html">
-        <source>Media uploaded.</source>
-        <target>Contenido multimedia subido.</target>
+      <trans-unit id="media.uploadedPending" datatype="html">
+        <source>Media uploaded for review. It will appear publicly after approval.</source>
+        <target>Contenido multimedia subido para revisión. Aparecerá públicamente tras la aprobación.</target>
       </trans-unit>
       <trans-unit id="media.deleted" datatype="html">
         <source>Media deleted.</source>
@@ -910,6 +1090,10 @@
         <target>
           <x id="INTERPOLATION" equiv-text="{{ item.view_count }}" /> views</target>
       </trans-unit>
+      <trans-unit id="report.submitted" datatype="html">
+        <source>Report submitted. Thank you.</source>
+        <target>Reporte enviado. Gracias.</target>
+      </trans-unit>
       <trans-unit id="adDetail.notPublished" datatype="html">
         <source>This ad is not publicly published yet.</source>
         <target>Este anuncio aún no está publicado públicamente.</target>
@@ -921,6 +1105,10 @@
       <trans-unit id="adDetail.contactModel" datatype="html">
         <source>Contact model</source>
         <target>Contactar al modelo</target>
+      </trans-unit>
+      <trans-unit id="adDetail.reportAd" datatype="html">
+        <source>Report this ad</source>
+        <target>Reportar este anuncio</target>
       </trans-unit>
       <trans-unit id="adDetail.emailLabel" datatype="html">
         <source>Email:</source>
@@ -961,6 +1149,10 @@
       <trans-unit id="adDetail.ownerReply" datatype="html">
         <source>Model reply</source>
         <target>Respuesta del modelo</target>
+      </trans-unit>
+      <trans-unit id="adDetail.reportComment" datatype="html">
+        <source>Report</source>
+        <target>Reportar</target>
       </trans-unit>
       <trans-unit id="adDetail.replyTitle" datatype="html">
         <source>Reply as model</source>
@@ -1014,9 +1206,89 @@
         <source>Submit comment</source>
         <target>Enviar comentario</target>
       </trans-unit>
+      <trans-unit id="report.title" datatype="html">
+        <source>Report content</source>
+        <target>Reportar contenido</target>
+      </trans-unit>
+      <trans-unit id="report.reason" datatype="html">
+        <source>Reason</source>
+        <target>Motivo</target>
+      </trans-unit>
+      <trans-unit id="report.reasonSpam" datatype="html">
+        <source>Spam</source>
+        <target>Spam</target>
+      </trans-unit>
+      <trans-unit id="report.reasonStolen" datatype="html">
+        <source>Stolen photos</source>
+        <target>Fotos robadas</target>
+      </trans-unit>
+      <trans-unit id="report.reasonUnderage" datatype="html">
+        <source>Underage person</source>
+        <target>Persona menor de edad</target>
+      </trans-unit>
+      <trans-unit id="report.reasonHarassment" datatype="html">
+        <source>Harassment</source>
+        <target>Acoso</target>
+      </trans-unit>
+      <trans-unit id="report.reasonFake" datatype="html">
+        <source>Fake profile</source>
+        <target>Perfil falso</target>
+      </trans-unit>
+      <trans-unit id="report.reasonOther" datatype="html">
+        <source>Other</source>
+        <target>Otro</target>
+      </trans-unit>
+      <trans-unit id="report.details" datatype="html">
+        <source>Details (optional)</source>
+        <target>Detalles (opcional)</target>
+      </trans-unit>
+      <trans-unit id="report.yourName" datatype="html">
+        <source>Your name (optional)</source>
+        <target>Tu nombre (opcional)</target>
+      </trans-unit>
+      <trans-unit id="report.yourEmail" datatype="html">
+        <source>Your email (optional)</source>
+        <target>Tu correo (opcional)</target>
+      </trans-unit>
+      <trans-unit id="report.emailError" datatype="html">
+        <source>Enter a valid email address.</source>
+        <target>Introduce una dirección de correo válida.</target>
+      </trans-unit>
+      <trans-unit id="report.cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Cancelar</target>
+      </trans-unit>
+      <trans-unit id="report.sending" datatype="html">
+        <source>Sending...</source>
+        <target>Enviando...</target>
+      </trans-unit>
+      <trans-unit id="report.submit" datatype="html">
+        <source>Submit report</source>
+        <target>Enviar reporte</target>
+      </trans-unit>
+      <trans-unit id="adDetail.heightLabel" datatype="html">
+        <source>Height</source>
+        <target>Altura</target>
+      </trans-unit>
+      <trans-unit id="adDetail.hairLabel" datatype="html">
+        <source>Hair</source>
+        <target>Cabello</target>
+      </trans-unit>
+      <trans-unit id="adDetail.eyesLabel" datatype="html">
+        <source>Eyes</source>
+        <target>Ojos</target>
+      </trans-unit>
       <trans-unit id="adDetail.loadError" datatype="html">
         <source>The profile may not exist or the API is offline.</source>
         <target>El perfil puede no existir o la API no está disponible.</target>
+      </trans-unit>
+      <trans-unit id="report.rateLimited" datatype="html">
+        <source>Too many reports. Please try again shortly.</source>
+        <target>Demasiados reportes. Inténtalo de nuevo en breve.</target>
+      </trans-unit>
+      <trans-unit id="report.error" datatype="html">
+        <source>Could not submit report. Please try again.</source>
+        <target>No se pudo enviar el reporte. Inténtalo de nuevo.</target>
       </trans-unit>
       <trans-unit id="adDetail.contactRateLimited" datatype="html">
         <source>Too many requests. Please try again shortly.</source>
@@ -1037,6 +1309,146 @@
       <trans-unit id="adDetail.replyError" datatype="html">
         <source>Could not post reply. Please try again.</source>
         <target>No se pudo publicar la respuesta. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="legal.eyebrow" datatype="html">
+        <source>Legal</source>
+        <target>Legal</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.title" datatype="html">
+        <source>Terms of Service</source>
+        <target>Términos del servicio</target>
+      </trans-unit>
+      <trans-unit id="legal.updated" datatype="html">
+        <source>Last updated: December 2026</source>
+        <target>Última actualización: diciembre de 2026</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.eligibilityTitle" datatype="html">
+        <source>Eligibility</source>
+        <target>Elegibilidad</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.eligibilityBody" datatype="html">
+        <source> You must be at least 18 years old and legally able to enter into these terms to create an account, publish an ad, or use any contact features on this platform. By using the service you confirm that all information you provide is accurate. </source>
+        <target>Debes tener al menos 18 años y capacidad legal para aceptar estos términos para crear una cuenta, publicar un anuncio o usar las funciones de contacto de esta plataforma. Al usar el servicio confirmas que toda la información que proporcionas es exacta.</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.accountTitle" datatype="html">
+        <source>Accounts and content</source>
+        <target>Cuentas y contenido</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.accountBody" datatype="html">
+        <source> You are responsible for activity under your account and for the content you upload or publish. You must own the rights to your photos, videos, and text, and you must not upload content depicting minors, non-consensual activity, illegal services, or material that infringes the rights of others. </source>
+        <target>Eres responsable de la actividad de tu cuenta y del contenido que subes o publicas. Debes ser titular de los derechos de tus fotos, videos y textos, y no debes subir contenido que muestre a menores, actividad no consentida, servicios ilegales o material que infrinja derechos de terceros.</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.moderationTitle" datatype="html">
+        <source>Moderation and reporting</source>
+        <target>Moderación y reportes</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.moderationBody" datatype="html">
+        <source> We may review, restrict, reject, or remove ads, media, comments, and accounts that violate these terms or applicable law. Visitors may report content, and reports are reviewed by moderators. Verification badges reflect the checks we perform at a point in time and are not a guarantee of any person's identity or conduct. </source>
+        <target>Podemos revisar, restringir, rechazar o eliminar anuncios, contenido multimedia, comentarios y cuentas que infrinjan estos términos o la ley aplicable. Los visitantes pueden reportar contenido y los reportes son revisados por moderadores. Las insignias de verificación reflejan las comprobaciones realizadas en un momento dado y no garantizan la identidad o conducta de ninguna persona.</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.premiumTitle" datatype="html">
+        <source>Premium listings</source>
+        <target>Anuncios premium</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.premiumBody" datatype="html">
+        <source> Premium placement is currently arranged manually with the platform administration. Premium listings are subject to moderation rules and expire automatically at the end of the granted period. </source>
+        <target>La promoción premium se gestiona actualmente de forma manual con la administración de la plataforma. Los anuncios premium están sujetos a las reglas de moderación y caducan automáticamente al final del periodo concedido.</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.liabilityTitle" datatype="html">
+        <source>Disclaimer and termination</source>
+        <target>Descargo de responsabilidad y terminación</target>
+      </trans-unit>
+      <trans-unit id="legal.terms.liabilityBody" datatype="html">
+        <source> The service is provided as available without warranties. We may suspend or terminate accounts that breach these terms. We are not responsible for arrangements, payments, or interactions made between users off the platform. </source>
+        <target>El servicio se ofrece tal cual y según disponibilidad, sin garantías. Podemos suspender o cancelar cuentas que incumplan estos términos. No somos responsables de acuerdos, pagos o interacciones realizadas entre usuarios fuera de la plataforma.</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.title" datatype="html">
+        <source>Privacy Policy</source>
+        <target>Política de privacidad</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.collectTitle" datatype="html">
+        <source>Information we collect</source>
+        <target>Información que recopilamos</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.collectBody" datatype="html">
+        <source> We collect the email address and display name from your sign-in provider (such as Google via Firebase Authentication), profile details you choose to add (display name, gender, contact email, phone number, physical attributes), your ads, gallery media, comments, and any reports you submit. </source>
+        <target>Recopilamos la dirección de correo y el nombre visible de tu proveedor de inicio de sesión (como Google mediante Firebase Authentication), los datos de perfil que decidas añadir (nombre visible, género, correo de contacto, teléfono, atributos físicos), tus anuncios, el contenido multimedia de tu galería, comentarios y cualquier reporte que envíes.</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.publicTitle" datatype="html">
+        <source>Information shown publicly</source>
+        <target>Información visible públicamente</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.publicBody" datatype="html">
+        <source> Published ads, your chosen display name, gallery media approved by moderators, and public contact details you add to your profile can be seen by visitors. Your sign-in email is not published unless you choose to enter it as public contact email. Contact details are only revealed through the ad's contact action. </source>
+        <target>Los anuncios publicados, tu nombre visible, el contenido multimedia de tu galería aprobado por moderadores y los datos de contacto públicos que añadas a tu perfil pueden ser vistos por visitantes. Tu correo de inicio de sesión no se publica salvo que decidas introducirlo como correo de contacto público. Los datos de contacto solo se muestran mediante la acción de contacto del anuncio.</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.verificationTitle" datatype="html">
+        <source>Verification documents</source>
+        <target>Documentos de verificación</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.verificationBody" datatype="html">
+        <source> Identity documents and selfies submitted for verification are stored in a private storage zone, accessible only to authorized administrators for review. They are never published. Rejected requests are purged according to our retention schedule, while a non-image audit record of the decision is kept. </source>
+        <target>Los documentos de identidad y las selfies enviados para verificación se almacenan en una zona de almacenamiento privada, accesible solo a administradores autorizados para su revisión. Nunca se publican. Las solicitudes rechazadas se eliminan según nuestro calendario de retención, mientras que se conserva un registro de auditoría sin imágenes de la decisión.</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.cookiesTitle" datatype="html">
+        <source>Cookies and storage</source>
+        <target>Cookies y almacenamiento</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.cookiesBody" datatype="html">
+        <source> We use cookies to remember your language preference and last browsed category, and local browser storage for authentication sessions. We do not use advertising trackers. </source>
+        <target>Usamos cookies para recordar tu preferencia de idioma y la última categoría visitada, y el almacenamiento local del navegador para las sesiones de autenticación. No usamos rastreadores publicitarios.</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.thirdPartyTitle" datatype="html">
+        <source>Service providers</source>
+        <target>Proveedores de servicios</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.thirdPartyBody" datatype="html">
+        <source> We rely on Firebase Authentication for sign-in, Bunny.net for media storage and delivery, and hosting on our own infrastructure. These providers process data on our behalf to deliver the service. </source>
+        <target>Usamos Firebase Authentication para el inicio de sesión, Bunny.net para el almacenamiento y entrega de contenido multimedia, y alojamiento en nuestra propia infraestructura. Estos proveedores procesan datos en nuestro nombre para prestar el servicio.</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.rightsTitle" datatype="html">
+        <source>Your rights and contact</source>
+        <target>Tus derechos y contacto</target>
+      </trans-unit>
+      <trans-unit id="legal.privacy.rightsBody" datatype="html">
+        <source> You may request access to, correction of, or deletion of your personal data by contacting the platform administration through the private support channel. Account and document deletion requests are handled according to applicable law and our record-keeping obligations. </source>
+        <target>Puedes solicitar el acceso, la corrección o la eliminación de tus datos personales contactando a la administración de la plataforma por el canal de soporte privado. Las solicitudes de eliminación de cuentas y documentos se gestionan conforme a la ley aplicable y nuestras obligaciones de conservación de registros.</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.title" datatype="html">
+        <source>DMCA &amp; Copyright Policy</source>
+        <target>DMCA y política de derechos de autor</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.noticeTitle" datatype="html">
+        <source>Filing a takedown notice</source>
+        <target>Presentar un aviso de retirada</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.noticeBody" datatype="html">
+        <source> If you believe content on this platform infringes your copyright, send a notice to the designated agent including: identification of the copyrighted work, the URL or location of the infringing material, your contact information, a statement of good-faith belief that use is unauthorized, a statement under penalty of perjury that the information is accurate and you are authorized to act, and your physical or electronic signature. </source>
+        <target>Si crees que contenido de esta plataforma infringe tus derechos de autor, envía un aviso al agente designado que incluya: identificación de la obra protegida, la URL o ubicación del material infractor, tu información de contacto, una declaración de buena fe de que el uso no está autorizado, una declaración bajo pena de perjurio de que la información es exacta y estás autorizado a actuar, y tu firma física o electrónica.</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.counterTitle" datatype="html">
+        <source>Counter-notices</source>
+        <target>Contranotificaciones</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.counterBody" datatype="html">
+        <source> If your content was removed by mistake or misidentification, you may submit a counter-notice with your contact details, identification of the removed material and its previous location, consent to the jurisdiction of the appropriate court, and a statement under penalty of perjury. </source>
+        <target>Si tu contenido fue eliminado por error o identificación errónea, puedes enviar una contranotificación con tus datos de contacto, la identificación del material eliminado y su ubicación anterior, el consentimiento de la jurisdicción del tribunal correspondiente y una declaración bajo pena de perjurio.</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.repeatTitle" datatype="html">
+        <source>Repeat infringement</source>
+        <target>Infracción reiterada</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.repeatBody" datatype="html">
+        <source> Accounts that repeatedly receive valid copyright complaints may be suspended or terminated. </source>
+        <target>Las cuentas que reciban repetidamente quejas válidas por derechos de autor pueden ser suspendidas o canceladas.</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.agentTitle" datatype="html">
+        <source>Designated agent</source>
+        <target>Agente designado</target>
+      </trans-unit>
+      <trans-unit id="legal.dmca.agentBody" datatype="html">
+        <source> Send copyright notices through the platform's private support channel; the designated agent's postal address and email are provided to rights holders on request. This page is a template and should be reviewed by legal counsel before launch. </source>
+        <target>Envía los avisos de derechos de autor mediante el canal de soporte privado de la plataforma; la dirección postal y el correo del agente designado se facilitan a los titulares de derechos que lo soliciten. Esta página es una plantilla y debe ser revisada por un asesor legal antes del lanzamiento.</target>
       </trans-unit>
       <trans-unit id="home.heroEyebrow" datatype="html">
         <source>Premium visibility. Private control.</source>
@@ -1081,6 +1493,18 @@
       <trans-unit id="listings.categoryTabs" datatype="html">
         <source>Category</source>
         <target>Categoría</target>
+      </trans-unit>
+      <trans-unit id="filters.service" datatype="html">
+        <source>Service</source>
+        <target>Servicio</target>
+      </trans-unit>
+      <trans-unit id="filters.heightMin" datatype="html">
+        <source>Min height (cm)</source>
+        <target>Altura mín. (cm)</target>
+      </trans-unit>
+      <trans-unit id="filters.heightMax" datatype="html">
+        <source>Max height (cm)</source>
+        <target>Altura máx. (cm)</target>
       </trans-unit>
       <trans-unit id="listings.loading" datatype="html">
         <source>Loading listings...</source>

@@ -1,11 +1,8 @@
 from __future__ import annotations
 
-import threading
-import time
-from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import case, desc, func, select, update
+from sqlalchemy import Integer, case, cast, desc, func, select, update
 from sqlalchemy.orm import selectinload
 
 from app.extensions import db
@@ -14,7 +11,6 @@ from app.models.city import City
 from app.models.comment import Comment
 from app.models.country import Country
 from app.models.model import Model
-from werkzeug.exceptions import TooManyRequests
 
 TIER_WEIGHT = {
     "free": 0,
@@ -37,7 +33,7 @@ def cover_image_url(ad: Ad) -> str | None:
     model = getattr(ad, "model", None)
     if not model:
         return None
-    media = list(getattr(model, "media", None) or [])
+    media = [m for m in (getattr(model, "media", None) or []) if getattr(m, "status", "approved") == "approved"]
     photos = sorted((m for m in media if m.type == "photo"), key=lambda m: (m.position or 0))
     if photos:
         return photos[0].url
@@ -77,6 +73,7 @@ def serialize_ad(ad: Ad, lang: str = "en") -> dict:
         "category": getattr(model, "category", None) if model else None,
         "verified": bool(model and getattr(model, "verification_status", None) == "verified"),
         "cover_image_url": cover_image_url(ad),
+        "model_physical": (getattr(model, "physical", None) or {}) if model else {},
     }
 
 
@@ -89,6 +86,9 @@ def get_ranked_ads(
     category: str | None = None,
     country: str | None = None,
     city: str | None = None,
+    service: str | None = None,
+    height_min: int | None = None,
+    height_max: int | None = None,
     lang: str = "en",
 ) -> dict:
     """Return ranked ads with locked contract: {items, total, page, pageSize}."""
@@ -128,6 +128,12 @@ def get_ranked_ads(
         base = base.where(Ad.country_code == country.strip().upper())
     if city:
         base = base.where(City.slug == city.strip().lower())
+    if service:
+        base = base.where(Ad.services.contains({"tags": [service.strip().lower()]}))
+    if height_min is not None:
+        base = base.where(cast(Model.physical["height_cm"].astext, Integer) >= height_min)
+    if height_max is not None:
+        base = base.where(cast(Model.physical["height_cm"].astext, Integer) <= height_max)
 
     total = db.session.scalar(select(func.count()).select_from(base.subquery())) or 0
 
@@ -227,27 +233,3 @@ def demote_expired_premium_ads(now: datetime | None = None) -> int:
     result = db.session.execute(stmt)
     db.session.commit()
     return int(result.rowcount or 0)
-
-
-# In-memory sliding-window limiter for public contact lookups (MVP, single/small process).
-_CONTACT_WINDOW_SECONDS = 60
-_CONTACT_MAX_PER_WINDOW = 30
-_contact_lock = threading.Lock()
-_contact_hits: dict[str, deque[float]] = defaultdict(deque)
-
-
-def reset_contact_rate_limiter() -> None:
-    with _contact_lock:
-        _contact_hits.clear()
-
-
-def enforce_contact_rate_limit(client_key: str) -> None:
-    now = time.monotonic()
-    with _contact_lock:
-        hits = _contact_hits[client_key]
-        cutoff = now - _CONTACT_WINDOW_SECONDS
-        while hits and hits[0] < cutoff:
-            hits.popleft()
-        if len(hits) >= _CONTACT_MAX_PER_WINDOW:
-            raise TooManyRequests("Too many requests. Please try again later.")
-        hits.append(now)

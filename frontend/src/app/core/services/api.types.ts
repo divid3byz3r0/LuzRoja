@@ -3,6 +3,9 @@ export type AdStatus = 'draft' | 'pending_review' | 'published' | 'paused' | 'ex
 export type CommentStatus = 'pending' | 'approved' | 'rejected';
 export type AdCategory = 'female' | 'male' | 'trans';
 export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
+export type MediaStatus = 'pending' | 'approved' | 'rejected';
+export type ReportTarget = 'ad' | 'comment';
+export type ReportStatus = 'open' | 'resolved' | 'dismissed';
 
 export interface Ad {
   id: string;
@@ -26,6 +29,7 @@ export interface Ad {
   category: AdCategory | null;
   verified: boolean;
   cover_image_url: string | null;
+  model_physical?: Record<string, unknown>;
 }
 
 export interface AdminAd extends Ad {
@@ -140,10 +144,43 @@ export interface MediaItem {
   url: string;
   thumbnail_url: string | null;
   position: number;
+  status: MediaStatus;
   created_at: string;
 }
 
 export interface AdContact {
   contact_email: string | null;
   phone_number: string | null;
+}
+
+export interface AdminMedia extends MediaItem {
+  model_display_name: string | null;
+  model_email: string | null;
+}
+
+export interface Report {
+  id: string;
+  target_type: ReportTarget;
+  target_id: string;
+  reason: string;
+  details: string | null;
+  reporter_name: string | null;
+  reporter_email: string | null;
+  status: ReportStatus;
+  resolution_note: string | null;
+  reviewed_by_admin_id: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  target_context: string | null;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  admin_id: string;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  details: Record<string, unknown>;
+  created_at: string;
 }

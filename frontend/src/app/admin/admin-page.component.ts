@@ -7,7 +7,7 @@ import { AdminService, PremiumGrantPayload } from '../core/services/admin.servic
 import { UserService } from '../core/services/user.service';
 import { LabelsService } from '../core/services/labels.service';
 import { LocationsService } from '../core/services/locations.service';
-import { AdCategory, AdminAd, AdminModel, AdminVerificationRequest, Comment, CurrentUser, LocationCity, LocationCountry, PremiumGrant } from '../core/services/api.types';
+import { AdCategory, AdminAd, AdminMedia, AdminModel, AdminVerificationRequest, AuditLogEntry, Comment, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
 
 @Component({
   selector: 'app-admin-page',
@@ -193,7 +193,83 @@ import { AdCategory, AdminAd, AdminModel, AdminVerificationRequest, Comment, Cur
           </div>
 
           <div class="card panel">
+            <h2 i18n="@@admin.mediaQueue">Media moderation ({{ mediaQueue().length }})</h2>
+            @if (mediaQueue().length === 0) {
+              <p class="muted" i18n="@@admin.noPendingMedia">No pending media.</p>
+            } @else {
+              <ul class="list">
+                @for (media of mediaQueue(); track media.id) {
+                  <li class="row media-review-row">
+                    <div class="media-preview">
+                      @if (media.type === 'photo') {
+                        <img [src]="media.url" alt="" loading="lazy" />
+                      } @else {
+                        <video [src]="media.url" [poster]="media.thumbnail_url || undefined" preload="metadata" controls></video>
+                      }
+                    </div>
+                    <div class="media-meta">
+                      <strong>{{ media.model_display_name || '—' }} ({{ media.model_email || '—' }})</strong>
+                      <p class="muted small">{{ labels.mediaStatus(media.status) }} · {{ media.type }}</p>
+                      <div class="actions">
+                        <button type="button" class="btn small-btn" (click)="moderateMedia(media.id, 'approve')" i18n="@@admin.approve">Approve</button>
+                        <button type="button" class="btn btn-secondary small-btn" (click)="moderateMedia(media.id, 'reject')" i18n="@@admin.reject">Reject</button>
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="card panel">
+            <h2 i18n="@@admin.reportsQueue">Reports ({{ reports().length }})</h2>
+            @if (reports().length === 0) {
+              <p class="muted" i18n="@@admin.noReports">No open reports.</p>
+            } @else {
+              <ul class="list">
+                @for (report of reports(); track report.id) {
+                  <li class="row">
+                    <div>
+                      <strong>{{ report.reason }} · {{ report.target_type }}</strong>
+                      <p class="muted">{{ report.target_context || report.target_id }}</p>
+                      @if (report.details) {
+                        <p>{{ report.details }}</p>
+                      }
+                      @if (report.reporter_name || report.reporter_email) {
+                        <p class="muted small">{{ report.reporter_name || '' }} {{ report.reporter_email || '' }}</p>
+                      }
+                      <label class="sr-only-label" [attr.for]="'resolution-note-' + report.id" i18n="@@admin.resolutionNote">Resolution note</label>
+                      <input
+                        [id]="'resolution-note-' + report.id"
+                        type="text"
+                        class="decision-note"
+                        placeholder="Resolution note (optional)"
+                        i18n-placeholder="@@admin.resolutionNotePlaceholder"
+                        [value]="resolutionNotes()[report.id] || ''"
+                        (input)="setResolutionNote(report.id, $any($event.target).value)"
+                      />
+                    </div>
+                    <div class="actions">
+                      <button type="button" class="btn small-btn" (click)="resolveReport(report.id, 'resolved')" i18n="@@admin.resolve">Resolve</button>
+                      <button type="button" class="btn btn-secondary small-btn" (click)="resolveReport(report.id, 'dismissed')" i18n="@@admin.dismiss">Dismiss</button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="card panel">
             <h2 i18n="@@admin.verificationQueue">Verification requests ({{ verificationRequests().length }})</h2>
+            <div class="queue-filter">
+              <label for="verification-status-filter" i18n="@@admin.verificationStatus">Verification status</label>
+              <select id="verification-status-filter" [value]="verificationStatus()" (change)="onVerificationStatusChange($any($event.target).value)">
+                <option value="pending" i18n="@@admin.statusPending">Pending</option>
+                <option value="approved" i18n="@@admin.statusApproved">Approved</option>
+                <option value="rejected" i18n="@@admin.statusRejected">Rejected</option>
+                <option value="all" i18n="@@admin.allStatuses">All</option>
+              </select>
+            </div>
             @if (verificationRequests().length === 0) {
               <p class="muted" i18n="@@admin.noVerifications">No pending verification requests.</p>
             } @else {
@@ -239,6 +315,9 @@ import { AdCategory, AdminAd, AdminModel, AdminVerificationRequest, Comment, Cur
                     <div class="actions">
                       <button type="button" class="btn small-btn" (click)="decideVerification(req.id, 'approve')" i18n="@@admin.approve">Approve</button>
                       <button type="button" class="btn btn-secondary small-btn" (click)="decideVerification(req.id, 'reject')" i18n="@@admin.reject">Reject</button>
+                      @if (req.id_document_ref || req.selfie_ref) {
+                        <button type="button" class="btn btn-secondary small-btn" (click)="purgeVerification(req.id)" i18n="@@admin.purgeDocs">Purge docs</button>
+                      }
                     </div>
                   </li>
                 }
@@ -276,6 +355,36 @@ import { AdCategory, AdminAd, AdminModel, AdminVerificationRequest, Comment, Cur
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <div class="card panel">
+            <h2 i18n="@@admin.auditLogTitle">Audit log (latest {{ auditLogs().length }})</h2>
+            @if (auditLogs().length === 0) {
+              <p class="muted" i18n="@@admin.noAuditLogs">No audit entries yet.</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th i18n="@@admin.auditTime">Time</th>
+                      <th i18n="@@admin.auditAction">Action</th>
+                      <th i18n="@@admin.auditEntity">Entity</th>
+                      <th i18n="@@admin.auditDetails">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (entry of auditLogs(); track entry.id) {
+                      <tr>
+                        <td>{{ entry.created_at | date: 'medium' }}</td>
+                        <td>{{ entry.action }}</td>
+                        <td>{{ entry.entity_type }}: {{ entry.entity_id }}</td>
+                        <td class="audit-details">{{ detailsText(entry) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
           </div>
 
           <div class="card panel">
@@ -389,6 +498,15 @@ import { AdCategory, AdminAd, AdminModel, AdminVerificationRequest, Comment, Cur
     .pager-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .pager-controls select { width: auto; min-height: 36px; padding: 0.35rem 0.5rem; }
     .pager-controls .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .media-review-row { flex-direction: row; align-items: center; }
+    .media-preview { width: 120px; height: 100px; flex: 0 0 120px; border-radius: 4px; overflow: hidden; background: #111; display: flex; align-items: center; justify-content: center; }
+    .media-preview img, .media-preview video { width: 100%; height: 100%; object-fit: cover; }
+    .media-meta { flex: 1; min-width: 0; }
+    .media-meta p { margin: 0.2rem 0 0.5rem; }
+    .queue-filter { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .queue-filter label { margin: 0; }
+    .queue-filter select { width: auto; min-height: 36px; padding: 0.35rem 0.5rem; }
+    .audit-details { word-break: break-word; font-size: 0.78rem; color: var(--text-muted); max-width: 420px; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,10,0.82); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
     .modal { width: min(100%, 520px); max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
     .modal h2 { margin: 0 0 0.5rem; font-size: 1.3rem; }
@@ -435,6 +553,11 @@ export class AdminPageComponent {
   readonly pending = signal<Comment[]>([]);
   readonly models = signal<AdminModel[]>([]);
   readonly verificationRequests = signal<AdminVerificationRequest[]>([]);
+  readonly verificationStatus = signal<'pending' | 'approved' | 'rejected' | 'all'>('pending');
+  readonly mediaQueue = signal<AdminMedia[]>([]);
+  readonly reports = signal<Report[]>([]);
+  readonly resolutionNotes = signal<Record<string, string>>({});
+  readonly auditLogs = signal<AuditLogEntry[]>([]);
   readonly documentUrls = signal<Record<string, string>>({});
   readonly decisionNotes = signal<Record<string, string>>({});
   readonly error = signal<string | null>(null);
@@ -476,6 +599,9 @@ export class AdminPageComponent {
         this.pending.set([]);
         this.models.set([]);
         this.verificationRequests.set([]);
+        this.mediaQueue.set([]);
+        this.reports.set([]);
+        this.auditLogs.set([]);
         this.grantModalAd.set(null);
       }
     });
@@ -539,9 +665,12 @@ export class AdminPageComponent {
       grants: this.admin.listGrants(),
       pending: this.admin.listComments('pending'),
       models: this.admin.listModels(),
-      verification: this.admin.listVerificationRequests('pending'),
+      verification: this.admin.listVerificationRequests(this.verificationStatus()),
+      mediaQueue: this.admin.listMedia('pending'),
+      reports: this.admin.listReports('open'),
+      auditLogs: this.admin.listAuditLog(),
     }).subscribe({
-      next: ({ ads, grantAds, grants, pending, models, verification }) => {
+      next: ({ ads, grantAds, grants, pending, models, verification, mediaQueue, reports, auditLogs }) => {
         this.ads.set(ads.items);
         this.grantAds.set(grantAds.items);
         this.grantTotal.set(grantAds.total);
@@ -549,8 +678,12 @@ export class AdminPageComponent {
         this.pending.set(pending);
         this.models.set(models);
         this.verificationRequests.set(verification);
+        this.mediaQueue.set(mediaQueue);
+        this.reports.set(reports);
+        this.auditLogs.set(auditLogs);
         this.documentUrls.set({});
         this.decisionNotes.set({});
+        this.resolutionNotes.set({});
       },
       error: () => this.error.set($localize`:@@admin.loadDataError:Could not load admin data.`),
     });
@@ -646,6 +779,66 @@ export class AdminPageComponent {
         this.grantError.set($localize`:@@admin.grantError:Could not grant premium.`);
       },
     });
+  }
+
+  onVerificationStatusChange(value: string): void {
+    if (!['pending', 'approved', 'rejected', 'all'].includes(value)) return;
+    this.verificationStatus.set(value as 'pending' | 'approved' | 'rejected' | 'all');
+    this.documentUrls.set({});
+    this.decisionNotes.set({});
+    this.admin.listVerificationRequests(this.verificationStatus()).subscribe({
+      next: (requests) => this.verificationRequests.set(requests),
+      error: () => this.error.set($localize`:@@admin.loadDataError:Could not load admin data.`),
+    });
+  }
+
+  moderateMedia(mediaId: string, action: 'approve' | 'reject'): void {
+    this.actionMsg.set(null);
+    this.admin.moderateMedia(mediaId, action).subscribe({
+      next: () => {
+        this.actionMsg.set(
+          action === 'approve'
+            ? $localize`:@@admin.mediaApproved:Media approved.`
+            : $localize`:@@admin.mediaRejected:Media rejected.`
+        );
+        this.loadAdminData();
+      },
+      error: () => this.error.set($localize`:@@admin.mediaModerateError:Could not moderate media.`),
+    });
+  }
+
+  setResolutionNote(reportId: string, value: string): void {
+    this.resolutionNotes.update((notes) => ({ ...notes, [reportId]: value }));
+  }
+
+  resolveReport(reportId: string, status: 'resolved' | 'dismissed'): void {
+    this.actionMsg.set(null);
+    this.admin.updateReport(reportId, status, this.resolutionNotes()[reportId] || undefined).subscribe({
+      next: () => {
+        this.actionMsg.set(
+          status === 'resolved'
+            ? $localize`:@@admin.reportResolved:Report resolved.`
+            : $localize`:@@admin.reportDismissed:Report dismissed.`
+        );
+        this.loadAdminData();
+      },
+      error: () => this.error.set($localize`:@@admin.reportUpdateError:Could not update report.`),
+    });
+  }
+
+  purgeVerification(requestId: string): void {
+    this.actionMsg.set(null);
+    this.admin.purgeVerificationDocuments(requestId).subscribe({
+      next: () => {
+        this.actionMsg.set($localize`:@@admin.documentsPurged:Verification documents purged.`);
+        this.loadAdminData();
+      },
+      error: () => this.error.set($localize`:@@admin.documentsPurgeError:Could not purge verification documents.`),
+    });
+  }
+
+  detailsText(entry: AuditLogEntry): string {
+    return JSON.stringify(entry.details ?? {});
   }
 
   moderate(commentId: string, status: 'approved' | 'rejected'): void {

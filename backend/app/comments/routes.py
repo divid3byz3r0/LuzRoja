@@ -5,8 +5,8 @@ from werkzeug.exceptions import Forbidden, NotFound
 
 from app.auth.firebase import firebase_auth_required
 from app.comments.schemas import CommentCreateSchema, CommentReplySchema, CommentSchema
-from app.comments.service import enforce_guest_comment_rate_limit, sanitize_comment_body
-from app.extensions import db
+from app.comments.service import sanitize_comment_body
+from app.extensions import db, limiter
 from app.models.ad import Ad
 from app.models.comment import Comment
 
@@ -34,10 +34,9 @@ class AdCommentsResource(MethodView):
 
     @blp.arguments(CommentCreateSchema)
     @blp.response(201, CommentSchema)
+    @limiter.limit("10 per minute")
     def post(self, payload, ad_id):
         ad = _load_ad(ad_id)
-        client_key = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
-        enforce_guest_comment_rate_limit(client_key)
         body = sanitize_comment_body(payload["body"])
         if not body:
             raise Forbidden("Comment body is empty after sanitization")

@@ -97,6 +97,7 @@ class MediaResource(MethodView):
             thumbnail_url=payload.get("thumbnail_url"),
             position=payload.get("position", 0),
             perceptual_hash=payload.get("perceptual_hash"),
+            status="pending",
         )
         db.session.add(media)
         db.session.commit()
@@ -116,7 +117,7 @@ class MediaResource(MethodView):
             raise BadRequest("model_id or ad_id query parameter is required")
         return db.session.scalars(
             select(Media)
-            .where(Media.model_id == model_id)
+            .where(Media.model_id == model_id, Media.status == "approved")
             .order_by(Media.position.asc(), Media.created_at.asc())
         ).all()
 

@@ -6,6 +6,7 @@ from app.models.country import Country
 from app.models.media import Media
 from app.models.model import Model
 from app.models.premium_grant import PremiumGrant
+from app.models.report import Report
 from app.models.verification_request import VerificationRequest
 
 __all__ = [
@@ -14,6 +15,7 @@ __all__ = [
     "Media",
     "Comment",
     "PremiumGrant",
+    "Report",
     "Country",
     "City",
     "VerificationRequest",

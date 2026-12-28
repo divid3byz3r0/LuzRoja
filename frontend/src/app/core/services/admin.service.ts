@@ -6,12 +6,17 @@ import {
   Ad,
   AdCategory,
   AdminAd,
+  AdminMedia,
   AdStatus,
   AdminModel,
   AdminVerificationRequest,
+  AuditLogEntry,
   Comment,
   CommentStatus,
+  MediaStatus,
   PremiumGrant,
+  Report,
+  ReportStatus,
 } from './api.types';
 
 export interface AdminAdFilters {
@@ -105,5 +110,37 @@ export class AdminService {
     return this.http.get<{ url: string; expires_in: number }>(
       `${environment.apiUrl}/admin/verification-requests/${requestId}/documents/${kind}`
     );
+  }
+
+  purgeVerificationDocuments(requestId: string): Observable<AdminVerificationRequest> {
+    return this.http.post<AdminVerificationRequest>(
+      `${environment.apiUrl}/admin/verification-requests/${requestId}/purge-documents`,
+      {}
+    );
+  }
+
+  listMedia(status: MediaStatus | 'all' = 'pending'): Observable<AdminMedia[]> {
+    const params = new HttpParams().set('status', status);
+    return this.http.get<AdminMedia[]>(`${environment.apiUrl}/admin/media`, { params });
+  }
+
+  moderateMedia(mediaId: string, action: 'approve' | 'reject'): Observable<AdminMedia> {
+    return this.http.patch<AdminMedia>(`${environment.apiUrl}/admin/media/${mediaId}`, { action });
+  }
+
+  listReports(status: ReportStatus | 'all' = 'open'): Observable<Report[]> {
+    const params = new HttpParams().set('status', status);
+    return this.http.get<Report[]>(`${environment.apiUrl}/admin/reports`, { params });
+  }
+
+  updateReport(reportId: string, status: 'resolved' | 'dismissed', resolutionNote?: string): Observable<Report> {
+    return this.http.patch<Report>(`${environment.apiUrl}/admin/reports/${reportId}`, {
+      status,
+      resolution_note: resolutionNote || null,
+    });
+  }
+
+  listAuditLog(): Observable<AuditLogEntry[]> {
+    return this.http.get<AuditLogEntry[]>(`${environment.apiUrl}/admin/audit-log`);
   }
 }

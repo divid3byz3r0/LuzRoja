@@ -54,12 +54,9 @@ def flask_app():
 
 @pytest.fixture()
 def app(flask_app):
-    from app.ads.service import reset_contact_rate_limiter
-    from app.comments.service import reset_rate_limiter
-    from app.extensions import db
+    from app.extensions import db, limiter
 
-    reset_rate_limiter()
-    reset_contact_rate_limiter()
+    limiter.reset()
     ctx = flask_app.app_context()
     ctx.push()
     try:

@@ -209,14 +209,12 @@ def test_media_is_model_scoped_and_limits_enforced(client, app):
     )
     assert over_video.status_code == 400
 
-    # Media is shared by all ads of the same model
-    via_first = client.get(f"/api/media/?ad_id={ad['id']}").get_json()
-    via_second = client.get(f"/api/media/?ad_id={second_ad['id']}").get_json()
-    assert len(via_first) == 14
-    assert [m["id"] for m in via_first] == [m["id"] for m in via_second]
+    # New media is pending moderation (not public) but visible in the owner's gallery
+    assert client.get(f"/api/media/?ad_id={ad['id']}").get_json() == []
     mine = client.get("/api/media/mine", headers=owner).get_json()
     assert len(mine) == 14
     assert all(m["model_id"] == ad["model_id"] for m in mine)
+    assert all(m["status"] == "pending" for m in mine)
 
     # Sign endpoint rejects oversized image and >30s video
     big = client.post(
@@ -269,11 +267,16 @@ def test_ranked_ad_includes_cover_image_from_model_media(client, app):
         json={"title": "With cover", "status": "published", "country_code": "MX", "city_id": city["id"]},
         headers=owner,
     ).get_json()
-    assert client.post(
+    media_resp = client.post(
         "/api/media/",
         json={"type": "photo", "url": "https://cdn.example.com/cover.jpg", "position": 0},
         headers=owner,
-    ).status_code == 201
+    )
+    assert media_resp.status_code == 201
+    from app.models.media import Media
+    media_row = db.session.get(Media, media_resp.get_json()["id"])
+    media_row.status = "approved"
+    db.session.commit()
     ranked = client.get("/api/ads/?country=MX&city=mexico-city").get_json()
     item = next(i for i in ranked["items"] if i["id"] == ad["id"])
     assert item["cover_image_url"] == "https://cdn.example.com/cover.jpg"

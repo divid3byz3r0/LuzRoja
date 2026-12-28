@@ -97,6 +97,8 @@ after off-platform proof verification through private communication.
 - **countries** / **cities** — ISO 3166-1 alpha-2 country codes + seeded cities (MX + Central America); ads require country + city to publish
 - **verification_requests** — model_id, kind (`initial|reverification`), status, reference_code, private document refs, attestation, reviewer, decision_note, expires_at
 - **admin_audit_log** — admin_id, action, entity_type, entity_id, details (jsonb)
+- **reports** — target_type (`ad|comment`), target_id, reason, details, reporter info, status (`open|resolved|dismissed`), resolution_note, reviewer, timestamps
+- **media** also has `status` (`pending|approved|rejected`); only approved media is public
 
 ## Testing Expectations
 
@@ -160,6 +162,14 @@ docker compose -f infra/docker-compose.prod.yml logs -f
 - Published free ads get a 3-day `expires_at`; scheduler marks them `expired` (soft expire, never hard delete) when due.
 - Republishing an expired/paused ad resets the 3-day window; premium grants clear `expires_at`; premium demotion sets a fresh 3-day free window.
 - Admin ads listing (`GET /api/admin/ads`) is paginated (`{ items, total, page, pageSize }`) and supports filters.
+
+## Moderation, Reporting & Legal
+
+- Gallery media is created `pending`; public listings/galleries only expose `approved` media; admin moderation actions audited.
+- Guests can create reports for ads/comments via rate-limited public endpoint; admin queue resolves/dismisses with audit.
+- Comment sanitization uses `bleach` (no HTML tags); rate limits via Flask-Limiter (`RATELIMIT_STORAGE_URI`).
+- Legal pages live at `/legal/{terms,privacy,dmca}`; compliance template in `docs/COMPLIANCE.md` (not legal advice).
+- Admin CLI: `flask --app app promote-admin <email>` / `demote-admin <email>`.
 
 ## Media (model-scoped)
 

@@ -31,6 +31,9 @@ class AdQuerySchema(Schema):
     category = fields.String(validate=validate.OneOf(CATEGORIES))
     country = fields.String(validate=validate.Regexp(r"^[A-Za-z]{2}$"))
     city = fields.String(validate=validate.Length(min=1, max=80))
+    service = fields.String(validate=validate.Length(min=1, max=50))
+    height_min = fields.Integer(validate=validate.Range(min=100, max=250))
+    height_max = fields.Integer(validate=validate.Range(min=100, max=250))
 
 
 class AdSchema(Schema):
@@ -55,6 +58,7 @@ class AdSchema(Schema):
     category = fields.String(allow_none=True)
     verified = fields.Boolean()
     cover_image_url = fields.String(allow_none=True)
+    model_physical = fields.Dict()
 
 
 class RankedAdsResponseSchema(Schema):
@@ -67,3 +71,7 @@ class RankedAdsResponseSchema(Schema):
 class AdContactSchema(Schema):
     contact_email = fields.String(allow_none=True)
     phone_number = fields.String(allow_none=True)
+
+
+class AdViewCountSchema(Schema):
+    view_count = fields.Integer()

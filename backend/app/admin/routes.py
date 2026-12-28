@@ -17,6 +17,9 @@ from app.admin.schemas import (
     AdminDocumentUrlSchema,
     AdminModelSchema,
     AdminModelUpdateSchema,
+    AdminReportQuerySchema,
+    AdminReportSchema,
+    AdminReportUpdateSchema,
     AdminVerificationDecisionSchema,
     AdminVerificationQuerySchema,
     AdminVerificationRequestSchema,
@@ -28,6 +31,7 @@ from app.admin.schemas import (
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
 from app.verification import service as verification_service
 from app.verification.retention import purge_request_documents
+from app.media.schemas import AdminMediaModerationSchema, AdminMediaQuerySchema, AdminMediaSchema
 from app.ads.schemas import AdSchema
 from app.ads.service import apply_free_ad_expiry, serialize_ad
 from app.auth.firebase import admin_required
@@ -39,7 +43,9 @@ from app.models.admin_audit_log import AdminAuditLog
 from app.models.city import City
 from app.models.comment import Comment
 from app.models.model import Model
+from app.models.media import Media
 from app.models.premium_grant import PremiumGrant
+from app.models.report import Report
 from app.models.verification_request import VerificationRequest
 
 blp = Blueprint("Admin", __name__, description="Admin endpoints")
@@ -358,6 +364,130 @@ class AdminVerificationPurgeResource(MethodView):
             )
         db.session.commit()
         return request
+
+
+def _admin_media_dict(media: Media) -> dict:
+    model = media.model
+    return {
+        "id": str(media.id),
+        "model_id": str(media.model_id),
+        "type": media.type,
+        "url": media.url,
+        "thumbnail_url": media.thumbnail_url,
+        "position": media.position,
+        "status": media.status,
+        "created_at": media.created_at,
+        "model_display_name": model.display_name if model else None,
+        "model_email": model.email if model else None,
+    }
+
+
+def _report_dict(report: Report, lang: str = "en") -> dict:
+    context = None
+    if report.target_type == "ad":
+        ad = db.session.get(Ad, report.target_id)
+        if ad:
+            context = f"{ad.title} ({ad.status})"
+    else:
+        comment = db.session.get(Comment, report.target_id)
+        if comment:
+            snippet = (comment.body or "")[:120]
+            context = f"Comment: {snippet}"
+    return {
+        "id": str(report.id),
+        "target_type": report.target_type,
+        "target_id": str(report.target_id),
+        "reason": report.reason,
+        "details": report.details,
+        "reporter_name": report.reporter_name,
+        "reporter_email": report.reporter_email,
+        "status": report.status,
+        "resolution_note": report.resolution_note,
+        "reviewed_by_admin_id": str(report.reviewed_by_admin_id) if report.reviewed_by_admin_id else None,
+        "reviewed_at": report.reviewed_at,
+        "created_at": report.created_at,
+        "updated_at": report.updated_at,
+        "target_context": context,
+    }
+
+
+@blp.route("/media")
+class AdminMediaResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminMediaQuerySchema, location="query")
+    @blp.response(200, AdminMediaSchema(many=True))
+    def get(self, args):
+        stmt = (
+            db.select(Media)
+            .options(selectinload(Media.model))
+            .order_by(Media.created_at.desc())
+        )
+        if args["status"] != "all":
+            stmt = stmt.where(Media.status == args["status"])
+        media = db.session.scalars(stmt).all()
+        return [_admin_media_dict(m) for m in media]
+
+
+@blp.route("/media/<uuid:media_id>")
+class AdminMediaItemResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminMediaModerationSchema)
+    @blp.response(200, AdminMediaSchema)
+    def patch(self, payload, media_id):
+        media = db.session.get(Media, media_id, options=[selectinload(Media.model)])
+        if not media:
+            raise NotFound("Media not found")
+        media.status = "approved" if payload["action"] == "approve" else "rejected"
+        _audit(
+            g.current_model.id,
+            f"media.{media.status}",
+            "media",
+            str(media.id),
+            {"model_id": str(media.model_id), "type": media.type},
+        )
+        db.session.commit()
+        return _admin_media_dict(media)
+
+
+@blp.route("/reports")
+class AdminReportsResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminReportQuerySchema, location="query")
+    @blp.response(200, AdminReportSchema(many=True))
+    def get(self, args):
+        stmt = db.select(Report).order_by(Report.created_at.desc())
+        if args["status"] != "all":
+            stmt = stmt.where(Report.status == args["status"])
+        reports = db.session.scalars(stmt).all()
+        return [_report_dict(r, request_lang()) for r in reports]
+
+
+@blp.route("/reports/<uuid:report_id>")
+class AdminReportResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminReportUpdateSchema)
+    @blp.response(200, AdminReportSchema)
+    def patch(self, payload, report_id):
+        report = db.session.get(Report, report_id)
+        if not report:
+            raise NotFound("Report not found")
+        report.status = payload["status"]
+        report.resolution_note = payload.get("resolution_note")
+        report.reviewed_by_admin_id = g.current_model.id
+        report.reviewed_at = datetime.now(timezone.utc)
+        _audit(
+            g.current_model.id,
+            f"report.{report.status}",
+            "report",
+            str(report.id),
+            {
+                "target_type": report.target_type,
+                "target_id": str(report.target_id),
+                "reason": report.reason,
+            },
+        )
+        db.session.commit()
+        return _report_dict(report, request_lang())
 
 
 @blp.route("/audit-log")

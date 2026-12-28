@@ -29,21 +29,43 @@ app.get(
   }),
 );
 
+function injectAlternateLinks(html: string, protocol: string, host: string, originalUrl: string): string {
+  const parsed = new URL(`${protocol}://${host}${originalUrl}`);
+  const pathWithoutLocale = parsed.pathname.replace(/^\/(en|es)(?=\/|$)/, '') || '/';
+  const suffix = parsed.search || '';
+  const localizedPath = pathWithoutLocale === '/' ? '/' : pathWithoutLocale;
+  const base = `${parsed.protocol}//${parsed.host}`;
+  const enUrl = `${base}/en${localizedPath}${suffix}`;
+  const esUrl = `${base}/es${localizedPath}${suffix}`;
+  const currentLocale = parsed.pathname.startsWith('/es') ? 'es' : 'en';
+  const canonicalUrl = currentLocale === 'es' ? esUrl : enUrl;
+  const links = [
+    `<link rel="canonical" href="${canonicalUrl}">`,
+    `<link rel="alternate" hreflang="en" href="${enUrl}">`,
+    `<link rel="alternate" hreflang="es" href="${esUrl}">`,
+    `<link rel="alternate" hreflang="x-default" href="${enUrl}">`,
+  ].join('\n');
+  return html.replace('</head>', `${links}\n</head>`);
+}
+
 /**
  * Handle all other requests by rendering the Angular application.
  */
 app.get('**', (req, res, next) => {
-  const { protocol, originalUrl, headers } = req;
+  const { originalUrl, headers } = req;
+  const protoHeader = headers['x-forwarded-proto'];
+  const protocol = (Array.isArray(protoHeader) ? protoHeader[0] : protoHeader)?.split(',')[0]?.trim() || req.protocol;
+  const host = (Array.isArray(headers['x-forwarded-host']) ? headers['x-forwarded-host'][0] : headers['x-forwarded-host'])?.split(',')[0]?.trim() || headers.host || 'localhost';
 
   commonEngine
     .render({
       bootstrap,
       documentFilePath: indexHtml,
-      url: `${protocol}://${headers.host}${originalUrl}`,
+      url: `${protocol}://${host}${originalUrl}`,
       publicPath: browserDistFolder,
       providers: [{ provide: APP_BASE_HREF, useValue: baseHref }],
     })
-    .then((html) => res.send(html))
+    .then((html) => res.send(injectAlternateLinks(html, protocol, host, originalUrl)))
     .catch((err) => next(err));
 });
 

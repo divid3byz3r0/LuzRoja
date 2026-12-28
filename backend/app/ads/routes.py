@@ -8,6 +8,7 @@ from werkzeug.exceptions import BadRequest, Forbidden, NotFound
 
 from app.ads.schemas import (
     AdContactSchema,
+    AdViewCountSchema,
     AdCreateSchema,
     AdQuerySchema,
     AdSchema,
@@ -17,13 +18,12 @@ from app.ads.schemas import (
 from app.ads.service import (
     apply_free_ad_expiry,
     apply_publication_policy,
-    enforce_contact_rate_limit,
     get_ranked_ads,
     serialize_ad,
     validate_location,
 )
 from app.auth.firebase import firebase_auth_required
-from app.extensions import db
+from app.extensions import db, limiter
 from app.models.ad import Ad
 from app.models.model import Model
 
@@ -66,6 +66,9 @@ class AdsResource(MethodView):
             category=args.get("category"),
             country=args.get("country"),
             city=args.get("city"),
+            service=args.get("service"),
+            height_min=args.get("height_min"),
+            height_max=args.get("height_max"),
             lang=request_lang(),
         )
 
@@ -158,13 +161,33 @@ class AdResource(MethodView):
         db.session.commit()
         return serialize_ad(ad, lang=request_lang())
 
+    @firebase_auth_required
+    @blp.response(204)
+    def delete(self, ad_id):
+        ad = _load_ad(ad_id)
+        _ad_owner_required(ad)
+        db.session.delete(ad)
+        db.session.commit()
+        return ""
+
+
+@blp.route("/<uuid:ad_id>/view", methods=["POST"])
+class AdViewResource(MethodView):
+    @blp.response(200, AdViewCountSchema)
+    def post(self, ad_id):
+        ad = db.session.get(Ad, ad_id)
+        if not ad or ad.status != "published":
+            raise NotFound("Ad not found")
+        ad.view_count = (ad.view_count or 0) + 1
+        db.session.commit()
+        return {"view_count": ad.view_count}
+
 
 @blp.route("/<uuid:ad_id>/contact")
 class AdContactResource(MethodView):
     @blp.response(200, AdContactSchema)
+    @limiter.limit("30 per minute")
     def get(self, ad_id):
-        client_key = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
-        enforce_contact_rate_limit(client_key)
         ad = db.session.get(Ad, ad_id, options=[selectinload(Ad.model)])
         if not ad or ad.status != "published":
             raise NotFound("Ad not found")

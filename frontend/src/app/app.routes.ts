@@ -31,6 +31,24 @@ export const routes: Routes = [
     title: $localize`:@@route.adDetail:Luz Roja — Ad`,
   },
   {
+    path: 'legal/terms',
+    data: { page: 'terms' },
+    loadComponent: () => import('./public/legal/legal-page.component').then((m) => m.LegalPageComponent),
+    title: $localize`:@@route.legalTerms:Luz Roja — Terms of Service`,
+  },
+  {
+    path: 'legal/privacy',
+    data: { page: 'privacy' },
+    loadComponent: () => import('./public/legal/legal-page.component').then((m) => m.LegalPageComponent),
+    title: $localize`:@@route.legalPrivacy:Luz Roja — Privacy Policy`,
+  },
+  {
+    path: 'legal/dmca',
+    data: { page: 'dmca' },
+    loadComponent: () => import('./public/legal/legal-page.component').then((m) => m.LegalPageComponent),
+    title: $localize`:@@route.legalDmca:Luz Roja — Copyright Policy`,
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent),
     title: $localize`:@@route.dashboard:Luz Roja — My Profile`,

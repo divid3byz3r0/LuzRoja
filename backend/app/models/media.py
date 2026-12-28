@@ -17,5 +17,6 @@ class Media(UUIDMixin, TimestampMixin, db.Model):
     thumbnail_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     perceptual_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending", server_default="pending", index=True)
 
     model = relationship("Model", back_populates="media")

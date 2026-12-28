@@ -36,6 +36,11 @@ import { UserService } from './core/services/user.service';
       <footer class="site-footer">
         <div class="container footer-inner">
           <p class="muted" i18n="@@footer.legal">Adult-oriented UGC platform. Moderation and reporting required.</p>
+          <nav class="footer-links" aria-label="Legal">
+            <a routerLink="/legal/terms" i18n="@@footer.terms">Terms</a>
+            <a routerLink="/legal/privacy" i18n="@@footer.privacy">Privacy</a>
+            <a routerLink="/legal/dmca" i18n="@@footer.dmca">DMCA</a>
+          </nav>
           <p class="muted">© Luz Roja</p>
         </div>
       </footer>
@@ -57,6 +62,9 @@ import { UserService } from './core/services/user.service';
     .site-footer { border-top: 1px solid var(--border); padding: 1.5rem 0 2rem; }
     .footer-inner { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
     .footer-inner p { margin: 0; font-size: 0.92rem; }
+    .footer-links { display: flex; gap: 1rem; align-items: center; }
+    .footer-links a { color: var(--text-muted); font-size: 0.9rem; }
+    .footer-links a:hover { color: var(--text); }
     @media (max-width: 700px) { .header-inner { padding: 0.75rem 0; align-items: flex-start; flex-direction: column; } }
   `,
 })
