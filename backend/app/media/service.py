@@ -13,6 +13,7 @@ import re
 import unicodedata
 import uuid
 from dataclasses import dataclass
+from urllib.parse import unquote, urlparse
 
 from app.media.constants import MAX_IMAGE_BYTES, MAX_PHOTOS, MAX_VIDEO_SECONDS, MAX_VIDEOS
 
@@ -58,6 +59,70 @@ def check_count_limit(existing_photos: int, existing_videos: int, media_type: st
         raise ValueError(f"Gallery cannot have more than {MAX_VIDEOS} videos")
 
 
+def _make_s3_client(*, storage_zone: str, storage_password: str, storage_region: str):
+    import boto3
+    from botocore.config import Config as BotoConfig
+
+    region = (storage_region or "de").strip().lower()
+    endpoint_url = f"https://{region}-s3.storage.bunnycdn.com"
+    return boto3.client(
+        "s3",
+        endpoint_url=endpoint_url,
+        region_name=region,
+        aws_access_key_id=storage_zone,
+        aws_secret_access_key=storage_password,
+        config=BotoConfig(signature_version="s3v4", s3={"addressing_style": "path"}),
+    )
+
+
+def storage_key_from_public_url(public_url: str, pull_zone_url: str | None) -> str | None:
+    """Extract the Bunny object key if the URL belongs to the configured pull zone."""
+    if not public_url or not pull_zone_url:
+        return None
+    public = urlparse(public_url)
+    pull = urlparse(pull_zone_url)
+    if public.netloc.lower() != pull.netloc.lower():
+        return None
+    key = unquote(public.path).lstrip("/")
+    return key or None
+
+
+def delete_stored_object(
+    public_url: str,
+    *,
+    storage_zone: str,
+    storage_password: str | None,
+    storage_region: str,
+    pull_zone_url: str | None,
+) -> bool:
+    """Delete the object from Bunny Storage if the URL belongs to our pull zone.
+
+    Returns True when a remote delete was performed, False when the URL is external
+    (e.g. legacy/test URLs) and skipped. Raises RuntimeError on Bunny failure.
+    """
+    key = storage_key_from_public_url(public_url, pull_zone_url)
+    if not key:
+        return False
+    if not storage_zone or not storage_password:
+        raise RuntimeError(
+            "Bunny Storage credentials are not configured (set BUNNY_STORAGE_PASSWORD)"
+        )
+    client = _make_s3_client(
+        storage_zone=storage_zone,
+        storage_password=storage_password,
+        storage_region=storage_region,
+    )
+    try:
+        client.delete_object(Bucket=storage_zone, Key=key)
+    except Exception as exc:  # botocore ClientError / connection errors
+        status = getattr(exc, "response", {}).get("ResponseMetadata", {}).get("HTTPStatusCode")
+        code = getattr(exc, "response", {}).get("Error", {}).get("Code")
+        if status == 404 or code in ("NoSuchKey", "NotFound"):
+            return True
+        raise RuntimeError(f"Could not delete Bunny object: {exc}") from exc
+    return True
+
+
 def create_signed_upload(
     *,
     model_id: str,
@@ -73,21 +138,12 @@ def create_signed_upload(
             "Bunny Storage S3 signing is not configured (set BUNNY_STORAGE_ZONE and BUNNY_STORAGE_PASSWORD)"
         )
 
-    import boto3
-    from botocore.config import Config as BotoConfig
-
     safe_name = sanitize_filename(filename)
     key = f"models/{model_id}/{uuid.uuid4().hex}-{safe_name}"
-    region = (storage_region or "de").strip().lower()
-    endpoint_url = f"https://{region}-s3.storage.bunnycdn.com"
-
-    client = boto3.client(
-        "s3",
-        endpoint_url=endpoint_url,
-        region_name=region,
-        aws_access_key_id=storage_zone,
-        aws_secret_access_key=storage_password,
-        config=BotoConfig(signature_version="s3v4", s3={"addressing_style": "path"}),
+    client = _make_s3_client(
+        storage_zone=storage_zone,
+        storage_password=storage_password,
+        storage_region=storage_region,
     )
     upload_url = client.generate_presigned_url(
         "put_object",

@@ -7,7 +7,7 @@ from werkzeug.exceptions import BadRequest, Forbidden, NotFound, ServiceUnavaila
 from app.auth.firebase import firebase_auth_required
 from app.extensions import db
 from app.media.schemas import MediaCreateSchema, MediaQuerySchema, MediaSchema, MediaSignResponseSchema, MediaSignSchema
-from app.media.service import check_count_limit, create_signed_upload, validate_media_payload
+from app.media.service import check_count_limit, create_signed_upload, delete_stored_object, validate_media_payload
 from app.models.ad import Ad
 from app.models.media import Media
 
@@ -131,6 +131,30 @@ class MediaItemResource(MethodView):
             raise NotFound("Media not found")
         if str(media.model_id) != str(g.current_model.id) and not _is_admin(g.current_model):
             raise Forbidden("You do not own this media")
+
+        storage_zone = current_app.config.get("BUNNY_STORAGE_ZONE") or ""
+        storage_password = current_app.config.get("BUNNY_STORAGE_PASSWORD")
+        storage_region = current_app.config.get("BUNNY_STORAGE_REGION", "de")
+        pull_zone = current_app.config.get("BUNNY_PULL_ZONE_URL")
+        try:
+            delete_stored_object(
+                media.url,
+                storage_zone=storage_zone,
+                storage_password=storage_password,
+                storage_region=storage_region,
+                pull_zone_url=pull_zone,
+            )
+            if media.thumbnail_url and media.thumbnail_url != media.url:
+                delete_stored_object(
+                    media.thumbnail_url,
+                    storage_zone=storage_zone,
+                    storage_password=storage_password,
+                    storage_region=storage_region,
+                    pull_zone_url=pull_zone,
+                )
+        except RuntimeError as exc:
+            raise ServiceUnavailable(str(exc)) from exc
+
         db.session.delete(media)
         db.session.commit()
         return ""

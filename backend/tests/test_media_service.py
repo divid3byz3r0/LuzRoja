@@ -37,3 +37,64 @@ def test_media_create_rejects_invalid_urls_still():
         assert "url" in exc.messages
     else:
         raise AssertionError("Expected validation error")
+
+
+def test_storage_key_from_public_url():
+    from app.media.service import storage_key_from_public_url
+
+    pull = "https://luzroja-media.b-cdn.net"
+    assert storage_key_from_public_url("https://luzroja-media.b-cdn.net/models/m1/abc-Photo.jpg", pull) == "models/m1/abc-Photo.jpg"
+    assert storage_key_from_public_url("https://luzroja-media.b-cdn.net/models/m1/a%20b.mp4", pull) == "models/m1/a b.mp4"
+    assert storage_key_from_public_url("https://cdn.example.com/models/m1/abc.jpg", pull) is None
+    assert storage_key_from_public_url("https://luzroja-media.b-cdn.net/", pull) is None
+
+
+def test_delete_stored_object_calls_bunny_and_skips_external(monkeypatch):
+    from app.media import service
+
+    calls = []
+
+    class FakeClient:
+        def delete_object(self, **kwargs):
+            calls.append(kwargs)
+
+    monkeypatch.setattr(service, "_make_s3_client", lambda **kwargs: FakeClient())
+
+    deleted = service.delete_stored_object(
+        "https://luzroja-media.b-cdn.net/models/m1/abc.jpg",
+        storage_zone="luzroja-media",
+        storage_password="secret",
+        storage_region="ny",
+        pull_zone_url="https://luzroja-media.b-cdn.net",
+    )
+    assert deleted is True
+    assert calls == [{"Bucket": "luzroja-media", "Key": "models/m1/abc.jpg"}]
+
+    skipped = service.delete_stored_object(
+        "https://cdn.example.com/other.jpg",
+        storage_zone="luzroja-media",
+        storage_password="secret",
+        storage_region="ny",
+        pull_zone_url="https://luzroja-media.b-cdn.net",
+    )
+    assert skipped is False
+    assert len(calls) == 1
+
+
+def test_delete_stored_object_raises_on_bunny_error(monkeypatch):
+    from app.media import service
+    import pytest
+
+    class FailingClient:
+        def delete_object(self, **kwargs):
+            raise RuntimeError("bunny down")
+
+    monkeypatch.setattr(service, "_make_s3_client", lambda **kwargs: FailingClient())
+    with pytest.raises(RuntimeError):
+        service.delete_stored_object(
+            "https://luzroja-media.b-cdn.net/models/m1/abc.jpg",
+            storage_zone="luzroja-media",
+            storage_password="secret",
+            storage_region="ny",
+            pull_zone_url="https://luzroja-media.b-cdn.net",
+        )
