@@ -18,7 +18,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
   imports: [ReactiveFormsModule, DatePipe],
   template: `
     <section class="container page">
-      <p class="eyebrow" i18n="@@dashboard.eyebrow">Model dashboard</p>
+      <p class="eyebrow" i18n="@@dashboard.eyebrow">My Profile</p>
       <h1 i18n="@@dashboard.title">Manage your ads</h1>
       <p class="muted lead" i18n="@@dashboard.lead">
         Sign in to publish ads. Premium upgrades are granted manually by admin after private verification.

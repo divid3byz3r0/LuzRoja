@@ -33,7 +33,7 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     loadComponent: () => import('./dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent),
-    title: $localize`:@@route.dashboard:Luz Roja — Dashboard`,
+    title: $localize`:@@route.dashboard:Luz Roja — My Profile`,
   },
   {
     path: 'admin',

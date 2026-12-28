@@ -16,7 +16,7 @@ import { setCookie } from './core/services/cookie.util';
           </a>
           <nav class="main-nav" aria-label="Primary" i18n-aria-label="@@nav.primaryAria">
             <a href="/" class="nav-link" i18n="@@nav.listings">Listings</a>
-            <a routerLink="/dashboard" class="nav-link" i18n="@@nav.dashboard">Dashboard</a>
+            <a routerLink="/dashboard" class="nav-link" i18n="@@nav.dashboard">My Profile</a>
             <a routerLink="/admin" class="nav-link" i18n="@@nav.admin">Admin</a>
             <button type="button" class="locale-btn" (click)="switchLocale()" [attr.aria-label]="locale.startsWith('es') ? switchToEnglishLabel : switchToSpanishLabel">
               {{ locale.startsWith('es') ? 'EN' : 'ES' }}

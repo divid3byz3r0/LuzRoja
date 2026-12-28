@@ -275,8 +275,8 @@
         <target>Anuncios</target>
       </trans-unit>
       <trans-unit id="nav.dashboard" datatype="html">
-        <source>Dashboard</source>
-        <target>Panel</target>
+        <source>My Profile</source>
+        <target>Mi Perfil</target>
       </trans-unit>
       <trans-unit id="nav.admin" datatype="html">
         <source>Admin</source>
@@ -311,8 +311,8 @@
         <target>Luz Roja — Anuncio</target>
       </trans-unit>
       <trans-unit id="route.dashboard" datatype="html">
-        <source>Luz Roja — Dashboard</source>
-        <target>Luz Roja — Panel</target>
+        <source>Luz Roja — My Profile</source>
+        <target>Luz Roja — Mi Perfil</target>
       </trans-unit>
       <trans-unit id="route.admin" datatype="html">
         <source>Luz Roja — Admin</source>
@@ -387,8 +387,8 @@
         <target>Rechazada</target>
       </trans-unit>
       <trans-unit id="dashboard.eyebrow" datatype="html">
-        <source>Model dashboard</source>
-        <target>Panel del modelo</target>
+        <source>My Profile</source>
+        <target>Mi Perfil</target>
       </trans-unit>
       <trans-unit id="dashboard.title" datatype="html">
         <source>Manage your ads</source>
