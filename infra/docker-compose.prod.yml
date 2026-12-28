@@ -1,20 +1,9 @@
+# Production stack for a private VPS (Lightsail) behind host Nginx.
+# Usage (from repo root):
+#   docker compose --env-file infra/.env -f infra/docker-compose.prod.yml build
+#   docker compose --env-file infra/.env -f infra/docker-compose.prod.yml run --rm backend alembic upgrade head
+#   docker compose --env-file infra/.env -f infra/docker-compose.prod.yml up -d
 services:
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - frontend
-      - backend
-    networks:
-      - web
-
   frontend:
     build:
       context: ../frontend
@@ -29,11 +18,20 @@ services:
     environment:
       NODE_ENV: production
       INTERNAL_API_URL: http://backend:8000
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
-    expose:
-      - "4000"
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-luzroja.vip,www.luzroja.vip,localhost,127.0.0.1}
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      backend:
+        condition: service_healthy
     networks:
-      - web
+      - app
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/en/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
   backend:
     build:
@@ -42,15 +40,27 @@ services:
     env_file:
       - ../backend/.env
     environment:
-      DATABASE_URL: postgresql+psycopg://model_ads:model_ads@postgres:5432/model_ads
-    expose:
-      - "8000"
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-model_ads}:${POSTGRES_PASSWORD:-model_ads}@postgres:5432/${POSTGRES_DB:-model_ads}
+      FIREBASE_CREDENTIALS_FILE: /run/secrets/firebase_credentials
+      RATELIMIT_STORAGE_URI: redis://redis:6379/0
+    secrets:
+      - firebase_credentials
+    ports:
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     networks:
-      - web
+      - app
       - private
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
 
   scheduler:
     build:
@@ -59,7 +69,7 @@ services:
     env_file:
       - ../backend/.env
     environment:
-      DATABASE_URL: postgresql+psycopg://model_ads:model_ads@postgres:5432/model_ads
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-model_ads}:${POSTGRES_PASSWORD:-model_ads}@postgres:5432/${POSTGRES_DB:-model_ads}
     command: python -m app.scheduler.jobs
     depends_on:
       postgres:
@@ -71,24 +81,41 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: model_ads
-      POSTGRES_USER: model_ads
-      POSTGRES_PASSWORD: model_ads
+      POSTGRES_DB: ${POSTGRES_DB:-model_ads}
+      POSTGRES_USER: ${POSTGRES_USER:-model_ads}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-model_ads}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U model_ads -d model_ads"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-model_ads} -d ${POSTGRES_DB:-model_ads}"]
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
       - private
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - private
+
+secrets:
+  firebase_credentials:
+    file: ${FIREBASE_CREDENTIALS_HOST_PATH:-../backend/secrets/firebase-service-account.json}
+
 volumes:
   postgres_data:
-  caddy_data:
-  caddy_config:
+  redis_data:
 
 networks:
-  web:
+  app:
   private:

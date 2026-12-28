@@ -79,7 +79,8 @@ after off-platform proof verification through private communication.
 | `backend/app/auth/firebase.py` | Firebase token verification / identity mapping |
 | `frontend/src/app/core/services/ads.service.ts` | Frontend ads API client |
 | `frontend/src/app/dashboard/ad-form/` | Ad creation/edit form |
-| `infra/docker-compose.prod.yml` | VPS production stack |
+| `infra/docker-compose.prod.yml` | VPS production stack (host Nginx + certbot; loopback-bound containers, Redis, Docker secrets) |
+| `docs/DEPLOYMENT.md` | Lightsail/Nginx/certbot/backup deployment runbook |
 
 ## Data Model (core)
 
@@ -154,8 +155,10 @@ npm run build
 npm test
 
 # Docker (VPS/prod-style)
-docker compose -f infra/docker-compose.prod.yml up -d --build
-docker compose -f infra/docker-compose.prod.yml logs -f
+docker compose --env-file infra/.env -f infra/docker-compose.prod.yml build
+docker compose --env-file infra/.env -f infra/docker-compose.prod.yml run --rm backend alembic upgrade head
+docker compose --env-file infra/.env -f infra/docker-compose.prod.yml up -d
+docker compose --env-file infra/.env -f infra/docker-compose.prod.yml logs -f
 ```
 
 ## Ad lifecycle / expiry

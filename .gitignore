@@ -5,6 +5,7 @@
 *.pem
 *.key
 firebase-service-account*.json
+backend/secrets/
 
 # Python
 __pycache__/

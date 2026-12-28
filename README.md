@@ -65,7 +65,8 @@ Premium ads receive better ranking and can run for 7, 15, or 30 days.
   /infra
     docker-compose.yml       # Local development
     docker-compose.prod.yml  # VPS production stack
-    caddy/                   # Reverse proxy / TLS config
+    nginx/                   # Host Nginx + certbot configs (luzroja.vip.conf, bootstrap)
+    scripts/                 # backup-postgres.sh and ops helpers
   README.md
   AGENTS.md
 ```
@@ -146,7 +147,9 @@ docker compose -f infra/docker-compose.yml up --build
 VPS/production-style stack:
 
 ```bash
-docker compose -f infra/docker-compose.prod.yml up -d --build
+docker compose --env-file infra/.env -f infra/docker-compose.prod.yml build
+docker compose --env-file infra/.env -f infra/docker-compose.prod.yml run --rm backend alembic upgrade head
+docker compose --env-file infra/.env -f infra/docker-compose.prod.yml up -d
 ```
 
 The production stack is self-contained on the VPS (reverse proxy + frontend SSR + backend + PostgreSQL). No Vercel/Firebase Hosting/Railway/Render/Fly hosting is used for the UX or API.
@@ -246,20 +249,19 @@ Minimum backend coverage: ranking contract/order, premium grant authorization, p
 
 ## Deployment (Private VPS, Docker)
 
-- Provision a private VPS with Docker + Docker Compose.
-- Run the full stack with `infra/docker-compose.prod.yml`.
-- Put a reverse proxy (Caddy/Nginx container) in front:
-  - `/api/*` -> backend (Flask/Gunicorn)
-  - `/*` -> frontend (Angular SSR Node server)
-- Terminate TLS at the proxy.
-- Store secrets as VPS env files or Docker secrets (never in git/images).
-- Persist PostgreSQL data with a Docker volume and configure off-VPS backups.
-- Enable firewall (80/443/SSH only), SSH key auth, updates, and log rotation.
+Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker Compose running the app stack only (no Caddy). Full step-by-step guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+- Host Nginx terminates TLS for `luzroja.vip` / `www.luzroja.vip` (certbot webroot `/var/www/certbot`, configs in `infra/nginx/`).
+- Nginx routes `/api/*` → `127.0.0.1:8000` (backend container) and `/*` → `127.0.0.1:4000` (frontend SSR container); containers bind loopback only.
+- Docker Compose `infra/docker-compose.prod.yml` runs frontend, backend, scheduler, PostgreSQL, Redis (Flask-Limiter); Firebase service-account JSON is mounted as a Docker secret.
+- Build/env: `infra/.env` (Firebase web build args, Postgres creds, `ALLOWED_HOSTS`); backend runtime env in `backend/.env`; require `alembic upgrade head` before start.
+- Backups: `infra/scripts/backup-postgres.sh` (nightly cron + off-VPS copy / Lightsail snapshots).
+- Enable firewall (22/80/443 only), SSH keys, fail2ban, unattended upgrades, log rotation.
 
 
 ## Categories & Locations
 
-- **Category** is a model self-identification field: `female` (Women), `male` (Men), `trans` (Trans). It defaults to `female` in listings and is set on the model profile (admin can change it with an audit record).
+- **Category** is a model self-identification field: `female` (Woman), `male` (Man), `trans` (Trans). It defaults to `female` in listings and is set on the model profile (admin can change it with an audit record).
 - Public listing routes: `/{locale}/women`, `/{locale}/men`, `/{locale}/trans`. The SSR wrapper remembers the last category in the `preferred_category` cookie and redirects `/` and `/{locale}/` accordingly (default: `/women/`).
 - **Location** (`country_code` + `city_id`) belongs to each ad so traveling models can change it quickly. Country and city are required to publish an ad.
 - Initial seeds cover Mexico and Central America (ISO 3166-1 alpha-2 codes `MX`, `GT`, `BZ`, `SV`, `HN`, `NI`, `CR`, `PA`) with up to 10 cities per country. Additional cities/countries can be inserted into `cities`/`countries` (or via a future seed migration); the API reads them dynamically.
