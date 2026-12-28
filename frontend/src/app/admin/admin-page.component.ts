@@ -361,15 +361,18 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                         }
                         @if (req.selfie_ref) {
                           <span class="doc-link">
-                            <span i18n="@@admin.selfieLabel">Selfie:</span>
+                            <span i18n="@@admin.selfieLabel">Photo with code:</span>
                             @if (documentUrls()[req.id + ':selfie']; as url) {
-                              <a [href]="url" target="_blank" rel="noopener" i18n="@@admin.openSelfie">Open selfie</a>
+                              <a [href]="url" target="_blank" rel="noopener" i18n="@@admin.openSelfie">Open photo with code</a>
                             } @else {
-                              <button type="button" class="link-btn" (click)="loadDocumentUrl(req.id, 'selfie')" i18n="@@admin.loadSelfie">Load selfie link</button>
+                              <button type="button" class="link-btn" (click)="loadDocumentUrl(req.id, 'selfie')" i18n="@@admin.loadSelfie">Load photo with code link</button>
                             }
                           </span>
                         }
                       </p>
+                      @if (!req.selfie_ref) {
+                        <p class="error-text" i18n="@@admin.missingCodePhoto">Photo with code not uploaded yet.</p>
+                      }
                       <label class="sr-only-label" [attr.for]="'decision-note-' + req.id" i18n="@@admin.decisionNote">Decision note</label>
                       <input
                         [id]="'decision-note-' + req.id"

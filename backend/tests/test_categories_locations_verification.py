@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from app.extensions import db
 from app.models.model import Model
 from app.models.verification_request import VerificationRequest
-from tests.conftest import auth_headers
+from tests.conftest import auth_headers, complete_profile
 
 
 def _get_location(client, country_code="MX", slug="mexico-city"):
@@ -35,6 +35,7 @@ def _promote_admin(client, uid: str) -> None:
 def _create_verified_published_ad(client, uid, *, title, country_code, city_slug, category=None):
     headers = auth_headers(uid)
     client.get("/api/auth/me", headers=headers)
+    complete_profile(client, headers)
     if category:
         resp = client.patch("/api/auth/me", json={"category": category}, headers=headers)
         assert resp.status_code == 200, resp.get_json()
@@ -115,6 +116,15 @@ def test_publish_policy_requires_location_and_verification(client, app):
         headers=headers,
     )
     assert mismatch.status_code == 400
+
+    # Publishing without contact email/phone is rejected
+    no_contact = client.post(
+        "/api/ads/",
+        json={"title": "No contact", "status": "published", "country_code": "MX", "city_id": city_mx["id"]},
+        headers=headers,
+    )
+    assert no_contact.status_code == 400
+    complete_profile(client, headers)
 
     # Draft with location succeeds; publishing as unverified goes to pending_review
     created = client.post(
@@ -273,6 +283,7 @@ def test_verification_rejection_sets_model_rejected(client, app):
 def test_admin_moderates_pending_ads_with_audit(client, app):
     headers = auth_headers("mod-owner")
     client.get("/api/auth/me", headers=headers)
+    complete_profile(client, headers)
     _, city = _get_location(client, "MX", "tijuana")
     ad = client.post(
         "/api/ads/",

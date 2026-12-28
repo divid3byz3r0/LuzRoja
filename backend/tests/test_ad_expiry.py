@@ -4,7 +4,7 @@ from app.ads.service import FREE_AD_TTL_DAYS, demote_expired_premium_ads, expire
 from app.extensions import db
 from app.models.ad import Ad
 from app.models.model import Model
-from tests.conftest import auth_headers
+from tests.conftest import auth_headers, complete_profile
 
 
 def _city_id(client):
@@ -16,6 +16,7 @@ def _city_id(client):
 def _published_verified_ad(client, uid: str) -> tuple[dict, dict]:
     headers = auth_headers(uid)
     client.get("/api/auth/me", headers=headers)
+    complete_profile(client, headers)
     model = db.session.scalar(db.select(Model).where(Model.firebase_uid == uid))
     model.verification_status = "verified"
     db.session.commit()

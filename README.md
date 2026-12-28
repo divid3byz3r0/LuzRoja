@@ -272,10 +272,10 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 ## Verification (MVP: manual admin review)
 
 - Models request verification via `POST /api/verification/requests` (attestation 18+/record-keeping required) and receive a one-time `reference_code`.
-- Verification flow requires a legal ID photo and a selfie holding the reference code, uploaded to a **private** storage zone (never the public Bunny pull zone).
+- Verification flow requires a photo holding a handwritten reference code (face optional), uploaded to a **private** storage zone (never the public Bunny pull zone). The legal ID is optional for now; when supplied it is stored in the same private zone.
   - Private storage needs its own Bunny Storage Zone with S3 compatibility enabled: set `BUNNY_PRIVATE_STORAGE_ZONE`, `BUNNY_PRIVATE_STORAGE_PASSWORD`, `BUNNY_PRIVATE_STORAGE_REGION` (`de`/`ny`/`sg`).
   - `POST /api/verification/upload-sign` returns a presigned PUT URL for `verification/<model_id>/<uuid>-<filename>`; the browser uploads directly and calls `PATCH /api/verification/requests/{id}` with `id_document_ref` / `selfie_ref`.
-  - Dashboard shows upload controls for legal ID and selfie-with-code after a request is created (with blocking upload overlay).
+  - Dashboard shows a required upload for the photo with code and an optional-for-now legal ID upload after a request is created (with blocking upload overlay), plus plain-language guidance on why the code is needed, face optionality, and privacy.
 - Admins review requests: `GET /api/admin/verification-requests?status=pending`, can load short-lived presigned document links via `GET /api/admin/verification-requests/{id}/documents/{id_document|selfie}`, and decide via `PATCH /api/admin/verification-requests/{id}` with `{ "action": "approve" | "reject", "decision_note": "..." }`.
 - Approval sets `verification_status = verified`, `verified_at`, `age_verified_at` and records an `admin_audit_log` entry. Public ad responses include a `verified` badge flag (no private document data is exposed).
 - Publish policy: unverified models' ads are stored as `pending_review` until an admin publishes them (`PATCH /api/admin/ads/{id}`); verified models publish directly. All admin actions are audited.
@@ -304,7 +304,7 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 
 ## Public contact info
 
-- Models can optionally set a public **contact email** and **phone number** (E.164, e.g. `+525512345678`) once on their profile (not per ad).
+- Models must set a public **contact email** and **phone number** (E.164, e.g. `+525512345678`) on their profile (not per ad). Both are required to save the profile and to publish an ad; `PATCH /api/auth/me` rejects empty values when supplied.
 - `PATCH /api/auth/me` validates/normalizes these fields; the login/auth email stays private.
 - Ad detail pages show a **Contact model** button that reveals the details via `GET /api/ads/:id/contact` (published ads only, rate-limited) rather than embedding them in listing payloads/SSR HTML.
 - Phone ownership verification (OTP) is planned (`phone_verified_at` column is ready).
@@ -335,7 +335,7 @@ Firebase web config is public client config (not a server secret), but it is sti
 
 - **Reports:** guests can report ads/comments (`POST /api/reports/`, rate-limited); admins review in the admin **Reports** queue (`GET/PATCH /api/admin/reports`).
 - **Media moderation:** new gallery uploads start `pending`; only `approved` media appears in public galleries/listings. Admins approve/reject in **Media moderation** (`GET /api/admin/media`, `PATCH /api/admin/media/{id}`), audited as `media.approved`/`media.rejected`.
-- **Services & physical attributes:** models can set height/hair/eye attributes and ads can carry comma-separated service tags; public listings filter by `service`, `height_min`, `height_max`.
+- **Services & physical attributes:** models can set height (100–250 cm), hair color, and eye color, stored in `models.physical` JSONB; ads can carry comma-separated service tags, and public listings filter by `service`, `height_min`, `height_max`.
 - **Legal pages:** `/en|es/legal/terms`, `/legal/privacy`, `/legal/dmca` with footer links (templates to review with counsel). See `docs/COMPLIANCE.md` for the retention/moderation/2257 template.
 - **Admin audit UI:** latest audit entries shown in the admin panel; verification queue filter + manual document purge available.
 - **Admin CLI:** `cd backend && flask --app app promote-admin user@example.com` (and `demote-admin`).

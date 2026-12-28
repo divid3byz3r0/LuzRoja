@@ -1,6 +1,47 @@
-from marshmallow import Schema, fields, pre_load, validate
+from marshmallow import Schema, ValidationError, fields, pre_load, validate
 
 from app.models.constants import CATEGORIES
+
+PHYSICAL_TEXT_FIELDS = ("hair_color", "eye_color")
+PHYSICAL_TEXT_MAX = 40
+HEIGHT_MIN_CM = 100
+HEIGHT_MAX_CM = 250
+
+
+def _normalize_physical(value):
+    if not isinstance(value, dict):
+        raise ValidationError("physical must be an object")
+
+    normalized = dict(value)
+
+    if "height_cm" in normalized:
+        height = normalized["height_cm"]
+        if height is None or height == "":
+            normalized["height_cm"] = None
+        else:
+            if isinstance(height, bool):
+                raise ValidationError("height_cm must be a number between 100 and 250")
+            try:
+                number = float(height)
+            except (TypeError, ValueError) as exc:
+                raise ValidationError("height_cm must be a number between 100 and 250") from exc
+            if not number.is_integer() or not (HEIGHT_MIN_CM <= int(number) <= HEIGHT_MAX_CM):
+                raise ValidationError("height_cm must be a whole number between 100 and 250")
+            normalized["height_cm"] = int(number)
+
+    for field in PHYSICAL_TEXT_FIELDS:
+        if field in normalized:
+            text = normalized[field]
+            if text is None:
+                continue
+            if not isinstance(text, str):
+                raise ValidationError(f"{field} must be text")
+            text = text.strip()
+            if len(text) > PHYSICAL_TEXT_MAX:
+                raise ValidationError(f"{field} must be {PHYSICAL_TEXT_MAX} characters or fewer")
+            normalized[field] = text or None
+
+    return normalized
 
 
 class ProfileSchema(Schema):
@@ -28,13 +69,23 @@ class ProfileUpdateSchema(Schema):
     display_name = fields.String(validate=validate.Length(min=1, max=120))
     category = fields.String(validate=validate.OneOf(CATEGORIES))
     physical = fields.Dict()
-    contact_email = fields.Email(allow_none=True, validate=validate.Length(max=320))
-    phone_number = fields.String(allow_none=True, validate=validate.Length(max=32))
+    # Contact fields are optional in partial PATCHes, but when supplied they
+    # must contain non-empty values (mandatory profile data).
+    contact_email = fields.Email(validate=validate.Length(max=320))
+    phone_number = fields.String(validate=validate.Length(min=1, max=32))
 
     @pre_load
-    def empty_strings_to_none(self, data, **kwargs):
+    def strip_and_normalize_input(self, data, **kwargs):
         if isinstance(data, dict):
+            cleaned = dict(data)
+            for field in ("display_name", "contact_email", "phone_number"):
+                if isinstance(cleaned.get(field), str):
+                    cleaned[field] = cleaned[field].strip()
             for field in ("contact_email", "phone_number"):
-                if data.get(field) == "":
-                    data[field] = None
+                if field in cleaned and cleaned[field] in ("", None):
+                    # Keep the key so marshmallow rejects explicit empties.
+                    cleaned[field] = None
+            if "physical" in cleaned:
+                cleaned["physical"] = _normalize_physical(cleaned["physical"])
+            return cleaned
         return data

@@ -4,7 +4,7 @@ from app.extensions import db
 from app.models.ad import Ad
 from app.models.media import Media
 from app.models.model import Model
-from tests.conftest import auth_headers
+from tests.conftest import auth_headers, complete_profile
 
 
 def _city_id(client, country="MX", slug="mexico-city"):
@@ -16,6 +16,7 @@ def _city_id(client, country="MX", slug="mexico-city"):
 def _create_ad(client, uid="mr-owner", status="draft", **extra):
     headers = auth_headers(uid)
     client.get("/api/auth/me", headers=headers)
+    complete_profile(client, headers)
     payload = {"title": "Test ad", "status": status}
     payload.update(extra)
     resp = client.post("/api/ads/", json=payload, headers=headers)
@@ -167,6 +168,7 @@ def test_services_and_physical_filters(client):
     def make(uid, name, height, tag):
         headers = auth_headers(uid)
         client.get("/api/auth/me", headers=headers)
+        complete_profile(client, headers)
         client.patch(
             "/api/auth/me",
             json={"display_name": name, "physical": {"height_cm": height, "hair_color": "brown", "eye_color": "green"}},

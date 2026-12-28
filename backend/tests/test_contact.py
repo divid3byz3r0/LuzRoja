@@ -1,6 +1,6 @@
 from app.extensions import db
 from app.models.model import Model
-from tests.conftest import auth_headers
+from tests.conftest import auth_headers, complete_profile
 
 
 def _city_id(client, country="MX", slug="mexico-city") -> str:
@@ -18,6 +18,7 @@ def _verify(uid: str) -> None:
 def _published_ad(client, uid: str) -> dict:
     headers = auth_headers(uid)
     client.get("/api/auth/me", headers=headers)
+    complete_profile(client, headers)
     _verify(uid)
     resp = client.post(
         "/api/ads/",
@@ -54,9 +55,14 @@ def test_profile_contact_fields_validation_and_normalization(client):
     assert bad_email.status_code in (400, 422)
 
     cleared = client.patch("/api/auth/me", json={"contact_email": None, "phone_number": None}, headers=headers)
-    assert cleared.status_code == 200
-    assert cleared.get_json()["contact_email"] is None
-    assert cleared.get_json()["phone_number"] is None
+    assert cleared.status_code in (400, 422)
+
+    emptied = client.patch("/api/auth/me", json={"contact_email": "", "phone_number": ""}, headers=headers)
+    assert emptied.status_code in (400, 422)
+
+    unchanged = client.get("/api/auth/me", headers=headers).get_json()
+    assert unchanged["contact_email"] == "public@example.com"
+    assert unchanged["phone_number"] == "+525512345678"
 
 
 def test_public_contact_endpoint_only_for_published_ads(client):
@@ -80,11 +86,21 @@ def test_public_contact_endpoint_only_for_published_ads(client):
     ).get_json()
     assert client.get(f"/api/ads/{draft['id']}/contact").status_code == 404
 
-    # Published ad without contact fields returns nulls
-    other = _published_ad(client, "contact-owner-3")
-    empty = client.get(f"/api/ads/{other['ad']['id']}/contact")
-    assert empty.status_code == 200
-    assert empty.get_json() == {"contact_email": None, "phone_number": None}
+    # A model without contact fields cannot publish an ad
+    no_contact = auth_headers("contact-owner-3")
+    client.get("/api/auth/me", headers=no_contact)
+    _verify("contact-owner-3")
+    blocked = client.post(
+        "/api/ads/",
+        json={
+            "title": "No contact ad",
+            "status": "published",
+            "country_code": "MX",
+            "city_id": _city_id(client),
+        },
+        headers=no_contact,
+    )
+    assert blocked.status_code == 400
 
 
 def test_admin_model_schema_includes_contact_fields(client):

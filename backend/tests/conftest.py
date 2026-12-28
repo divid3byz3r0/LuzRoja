@@ -93,3 +93,18 @@ def auth_headers(uid: str, email: str | None = None, name: str | None = None) ->
     email = email or f"{uid}@example.com"
     name = name or uid.title()
     return {"Authorization": f"Bearer {uid}|{email}|{name}"}
+
+
+def complete_profile(
+    client,
+    headers: dict,
+    email: str = "contact@example.com",
+    phone: str = "+525500000000",
+) -> dict:
+    resp = client.patch(
+        "/api/auth/me",
+        json={"contact_email": email, "phone_number": phone},
+        headers=headers,
+    )
+    assert resp.status_code == 200, resp.get_json()
+    return resp.get_json()

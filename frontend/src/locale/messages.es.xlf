@@ -279,16 +279,20 @@
         <target>Cargar enlace de ID</target>
       </trans-unit>
       <trans-unit id="admin.selfieLabel" datatype="html">
-        <source>Selfie:</source>
-        <target>Selfie:</target>
+        <source>Photo with code:</source>
+        <target>Foto con código:</target>
       </trans-unit>
       <trans-unit id="admin.openSelfie" datatype="html">
-        <source>Open selfie</source>
-        <target>Abrir selfie</target>
+        <source>Open photo with code</source>
+        <target>Abrir foto con código</target>
       </trans-unit>
       <trans-unit id="admin.loadSelfie" datatype="html">
-        <source>Load selfie link</source>
-        <target>Cargar enlace de selfie</target>
+        <source>Load photo with code link</source>
+        <target>Cargar enlace de foto con código</target>
+      </trans-unit>
+      <trans-unit id="admin.missingCodePhoto" datatype="html">
+        <source>Photo with code not uploaded yet.</source>
+        <target>La foto con código aún no se ha subido.</target>
       </trans-unit>
       <trans-unit id="admin.decisionNote" datatype="html">
         <source>Decision note</source>
@@ -842,6 +846,10 @@
         <source>name@example.com</source>
         <target>nombre@ejemplo.com</target>
       </trans-unit>
+      <trans-unit id="form.contactEmailRequired" datatype="html">
+        <source>Contact email is required.</source>
+        <target>El correo de contacto es obligatorio.</target>
+      </trans-unit>
       <trans-unit id="form.contactEmailError" datatype="html">
         <source>Enter a valid email address.</source>
         <target>Introduce una dirección de correo válida.</target>
@@ -853,6 +861,10 @@
       <trans-unit id="form.phonePlaceholder" datatype="html">
         <source>+52 55 1234 5678</source>
         <target>+52 55 1234 5678</target>
+      </trans-unit>
+      <trans-unit id="form.phoneRequired" datatype="html">
+        <source>Phone number is required.</source>
+        <target>El número de teléfono es obligatorio.</target>
       </trans-unit>
       <trans-unit id="form.phoneError" datatype="html">
         <source>Enter a valid phone in international format, e.g. +52 55 1234 5678.</source>
@@ -866,6 +878,10 @@
         <source>Height (cm)</source>
         <target>Altura (cm)</target>
       </trans-unit>
+      <trans-unit id="form.heightError" datatype="html">
+        <source>Height must be between 100 and 250 cm.</source>
+        <target>La estatura debe estar entre 100 y 250 cm.</target>
+      </trans-unit>
       <trans-unit id="form.hairColor" datatype="html">
         <source>Hair color</source>
         <target>Color de cabello</target>
@@ -875,8 +891,8 @@
         <target>Color de ojos</target>
       </trans-unit>
       <trans-unit id="form.contactHint" datatype="html">
-        <source>This contact info is shown publicly on your published ads.</source>
-        <target>Esta información de contacto se muestra públicamente en tus anuncios publicados.</target>
+        <source>Contact email and phone number are required and shown publicly on your published ads.</source>
+        <target>El correo de contacto y el número de teléfono son obligatorios y se muestran públicamente en tus anuncios publicados.</target>
       </trans-unit>
       <trans-unit id="form.saveProfile" datatype="html">
         <source>Save profile</source>
@@ -890,6 +906,26 @@
         <source>Your profile is verified.</source>
         <target>Tu perfil está verificado.</target>
       </trans-unit>
+      <trans-unit id="verification.whyTitle" datatype="html">
+        <source>Why we ask for a photo with a code</source>
+        <target>¿Por qué pedimos una foto con código?</target>
+      </trans-unit>
+      <trans-unit id="verification.whyBody" datatype="html">
+        <source> Verification confirms you are 18+ and that this profile belongs to you. The random reference code links your photo to this specific request so it cannot be reused for another profile. Documents stay private and are never shown publicly. </source>
+        <target>La verificación confirma que eres mayor de 18 años y que este perfil te pertenece. El código aleatorio vincula tu foto con esta solicitud específica para que no pueda reutilizarse en otro perfil. Los documentos se guardan de forma privada y nunca se muestran públicamente.</target>
+      </trans-unit>
+      <trans-unit id="verification.faceOptional" datatype="html">
+        <source>
+          <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;" />Your face is optional:<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;" /> if you prefer not to show it, you do not have to. Just make sure the handwritten code is clearly visible.</source>
+        <target>
+          <x id="START_TAG_STRONG" />Tu cara es opcional:<x id="CLOSE_TAG_STRONG" /> si prefieres no mostrarla, no tienes que hacerlo. Solo asegúrate de que el código escrito a mano se vea claramente.</target>
+      </trans-unit>
+      <trans-unit id="verification.idOptional" datatype="html">
+        <source>
+          <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;" />For now:<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;" /> you can skip the legal ID. The photo with the code is required.</source>
+        <target>
+          <x id="START_TAG_STRONG" />Por ahora:<x id="CLOSE_TAG_STRONG" /> puedes omitir la identificación oficial. La foto con el código sí es obligatoria.</target>
+      </trans-unit>
       <trans-unit id="verification.reference" datatype="html">
         <source>Reference code: <x id="INTERPOLATION" equiv-text="{{ req.reference_code }}" />
         </source>
@@ -897,28 +933,48 @@
         </target>
       </trans-unit>
       <trans-unit id="verification.uploadInstructions" datatype="html">
-        <source> Upload a photo of your legal ID and a selfie holding a handwritten sign with the reference code above. Documents stay private. </source>
-        <target>Sube una foto de tu identificación legal y una selfie sosteniendo un letrero manuscrito con el código de referencia de arriba. Los documentos permanecen privados.</target>
+        <source> Write the reference code on a piece of paper, take a photo holding it, and upload it below. You do not need to show your face. Documents stay private. </source>
+        <target>Escribe el código de referencia en un papel, toma una foto sosteniéndolo y súbela abajo. No necesitas mostrar tu cara. Los documentos se guardan de forma privada.</target>
+      </trans-unit>
+      <trans-unit id="verification.uploadSelfie" datatype="html">
+        <source>Upload photo with code</source>
+        <target>Subir foto con código</target>
+      </trans-unit>
+      <trans-unit id="verification.requiredTag" datatype="html">
+        <source>Required</source>
+        <target>Obligatoria</target>
+      </trans-unit>
+      <trans-unit id="verification.selfieUploaded" datatype="html">
+        <source>Photo with code uploaded</source>
+        <target>Foto con código subida</target>
       </trans-unit>
       <trans-unit id="verification.uploadId" datatype="html">
         <source>Upload legal ID</source>
         <target>Subir identificación legal</target>
       </trans-unit>
+      <trans-unit id="verification.optionalTag" datatype="html">
+        <source>Optional for now</source>
+        <target>Opcional por ahora</target>
+      </trans-unit>
       <trans-unit id="verification.idUploaded" datatype="html">
         <source>ID document uploaded</source>
         <target>Documento de identidad subido</target>
       </trans-unit>
-      <trans-unit id="verification.uploadSelfie" datatype="html">
-        <source>Upload selfie with code</source>
-        <target>Subir selfie con el código</target>
-      </trans-unit>
-      <trans-unit id="verification.selfieUploaded" datatype="html">
-        <source>Selfie uploaded</source>
-        <target>Selfie subida</target>
-      </trans-unit>
       <trans-unit id="verification.noRequest" datatype="html">
-        <source> Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private. </source>
-        <target>La verificación requiere una foto con tu identificación legal y una selfie sosteniendo el código de referencia. Tus documentos permanecen privados.</target>
+        <source> To get verified, request your reference code, then upload a photo with the code. The legal ID is optional for now. </source>
+        <target>Para verificarte, solicita tu código de referencia y luego sube una foto con el código. La identificación oficial es opcional por ahora.</target>
+      </trans-unit>
+      <trans-unit id="verification.stepRequest" datatype="html">
+        <source>Request your code and accept the declaration below.</source>
+        <target>Solicita tu código y acepta la declaración de abajo.</target>
+      </trans-unit>
+      <trans-unit id="verification.stepPhoto" datatype="html">
+        <source>Write the code on paper and take a photo holding it. Showing your face is optional.</source>
+        <target>Escribe el código en un papel y toma una foto sosteniéndolo. Mostrar tu cara es opcional.</target>
+      </trans-unit>
+      <trans-unit id="verification.stepUpload" datatype="html">
+        <source>Upload the photo and wait for the admin review.</source>
+        <target>Sube la foto y espera la revisión del administrador.</target>
       </trans-unit>
       <trans-unit id="verification.attestation" datatype="html">
         <source>I confirm I am 18+ and consent to identity/age verification and record keeping.</source>
@@ -1127,8 +1183,8 @@
         <target>Documento de identidad subido.</target>
       </trans-unit>
       <trans-unit id="verification.selfieUploadedOk" datatype="html">
-        <source>Selfie uploaded.</source>
-        <target>Selfie subida.</target>
+        <source>Photo with code uploaded.</source>
+        <target>Foto con código subida.</target>
       </trans-unit>
       <trans-unit id="verification.storageNotConfigured" datatype="html">
         <source>Private verification storage is not configured.</source>
@@ -1189,6 +1245,10 @@
       <trans-unit id="form.locationRequired" datatype="html">
         <source>Country and city are required to publish an ad.</source>
         <target>Se requieren país y ciudad para publicar un anuncio.</target>
+      </trans-unit>
+      <trans-unit id="form.contactRequiredToPublish" datatype="html">
+        <source>Add a contact email and phone number in your profile before publishing an ad.</source>
+        <target>Agrega un correo de contacto y un número de teléfono en tu perfil antes de publicar un anuncio.</target>
       </trans-unit>
       <trans-unit id="dashboard.adReviewSubmitted" datatype="html">
         <source>Ad submitted for review.</source>

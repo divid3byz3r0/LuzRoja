@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
@@ -14,6 +14,13 @@ import { LabelsService } from '../core/services/labels.service';
 import { SeoService } from '../core/services/seo.service';
 import { MediaService } from '../core/services/media.service';
 import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, MediaItem, VerificationRequest } from '../core/services/api.types';
+
+function internationalPhoneValidator(control: AbstractControl): ValidationErrors | null {
+  const raw = String(control.value ?? '').trim();
+  if (!raw) return null;
+  const cleaned = raw.replace(/[^\d+]/g, '');
+  return /^\+[1-9]\d{7,14}$/.test(cleaned) ? null : { phone: true };
+}
 
 @Component({
   selector: 'app-dashboard-page',
@@ -87,20 +94,32 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                   }
                 </div>
                 <div>
-                  <label for="profile-contact-email" i18n="@@form.contactEmail">Contact email</label>
-                  <input id="profile-contact-email" type="email" formControlName="contact_email" placeholder="name@example.com" i18n-placeholder="@@form.contactEmailPlaceholder" autocomplete="email" />
+                  <label for="profile-contact-email"><span i18n="@@form.contactEmail">Contact email</span> <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input id="profile-contact-email" type="email" formControlName="contact_email" placeholder="name@example.com" i18n-placeholder="@@form.contactEmailPlaceholder" autocomplete="email" required />
                   @if (profileForm.controls.contact_email.invalid && profileForm.controls.contact_email.touched) {
-                    <p class="error-text" i18n="@@form.contactEmailError">Enter a valid email address.</p>
+                    <p class="error-text">
+                      @if (profileForm.controls.contact_email.hasError('required')) {
+                        <span i18n="@@form.contactEmailRequired">Contact email is required.</span>
+                      } @else {
+                        <span i18n="@@form.contactEmailError">Enter a valid email address.</span>
+                      }
+                    </p>
                   }
                 </div>
               </div>
 
               <div class="row">
                 <div>
-                  <label for="profile-phone" i18n="@@form.phoneNumber">Phone number</label>
-                  <input id="profile-phone" type="tel" formControlName="phone_number" placeholder="+52 55 1234 5678" i18n-placeholder="@@form.phonePlaceholder" autocomplete="tel" />
+                  <label for="profile-phone"><span i18n="@@form.phoneNumber">Phone number</span> <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input id="profile-phone" type="tel" formControlName="phone_number" placeholder="+52 55 1234 5678" i18n-placeholder="@@form.phonePlaceholder" autocomplete="tel" required />
                   @if (profileForm.controls.phone_number.invalid && profileForm.controls.phone_number.touched) {
-                    <p class="error-text" i18n="@@form.phoneError">Enter a valid phone in international format, e.g. +52 55 1234 5678.</p>
+                    <p class="error-text">
+                      @if (profileForm.controls.phone_number.hasError('required')) {
+                        <span i18n="@@form.phoneRequired">Phone number is required.</span>
+                      } @else {
+                        <span i18n="@@form.phoneError">Enter a valid phone in international format, e.g. +52 55 1234 5678.</span>
+                      }
+                    </p>
                   }
                 </div>
                 <div>
@@ -116,6 +135,9 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                 <div>
                   <label for="profile-height" i18n="@@form.height">Height (cm)</label>
                   <input id="profile-height" type="number" min="100" max="250" formControlName="height_cm" />
+                  @if (profileForm.controls.height_cm.invalid && profileForm.controls.height_cm.touched) {
+                    <p class="error-text" i18n="@@form.heightError">Height must be between 100 and 250 cm.</p>
+                  }
                 </div>
                 <div>
                   <label for="profile-hair" i18n="@@form.hairColor">Hair color</label>
@@ -126,10 +148,13 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                   <input id="profile-eyes" type="text" formControlName="eye_color" maxlength="40" />
                 </div>
               </div>
-              <p class="muted small" i18n="@@form.contactHint">This contact info is shown publicly on your published ads.</p>
+              <p class="muted small" i18n="@@form.contactHint">Contact email and phone number are required and shown publicly on your published ads.</p>
 
               @if (profileOk()) {
                 <p class="ok-text">{{ profileOk() }}</p>
+              }
+              @if (profileError()) {
+                <p class="error-text">{{ profileError() }}</p>
               }
               <button type="submit" class="btn btn-secondary" [class.btn-dirty]="profileForm.dirty" i18n="@@form.saveProfile">Save profile</button>
             </form>
@@ -138,27 +163,43 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
             @if (profile()?.verified) {
               <p class="ok-text" i18n="@@verification.verified">Your profile is verified.</p>
             } @else {
+              <div class="verification-explainer">
+                <h3 i18n="@@verification.whyTitle">Why we ask for a photo with a code</h3>
+                <p i18n="@@verification.whyBody">
+                  Verification confirms you are 18+ and that this profile belongs to you. The random reference code links your photo to this specific request so it cannot be reused for another profile. Documents stay private and are never shown publicly.
+                </p>
+                <ul class="verification-facts">
+                  <li i18n="@@verification.faceOptional"><strong>Your face is optional:</strong> if you prefer not to show it, you do not have to. Just make sure the handwritten code is clearly visible.</li>
+                  <li i18n="@@verification.idOptional"><strong>For now:</strong> you can skip the legal ID. The photo with the code is required.</li>
+                </ul>
+              </div>
               @if (activeVerification(); as req) {
               <div class="verification-box">
                 <p class="badge">{{ labels.requestStatus(req.status) }}</p>
-                <p i18n="@@verification.reference">Reference code: {{ req.reference_code }}</p>
+                <p class="reference-code" i18n="@@verification.reference">Reference code: {{ req.reference_code }}</p>
                 <p class="muted small" i18n="@@verification.uploadInstructions">
-                  Upload a photo of your legal ID and a selfie holding a handwritten sign with the reference code above. Documents stay private.
+                  Write the reference code on a piece of paper, take a photo holding it, and upload it below. You do not need to show your face. Documents stay private.
                 </p>
               </div>
               <div class="verification-upload-row">
                 <div class="verification-upload-item">
-                  <input id="verify-id-upload" type="file" accept="image/*" class="sr-only-input" (change)="onVerificationFileSelected($event, 'id_document')" [disabled]="verificationUploading()" />
-                  <label for="verify-id-upload" class="btn btn-secondary" [class.disabled]="verificationUploading()" i18n="@@verification.uploadId">Upload legal ID</label>
-                  @if (req.id_document_ref) {
-                    <p class="ok-text small" i18n="@@verification.idUploaded">ID document uploaded</p>
+                  <input id="verify-selfie-upload" type="file" accept="image/*" class="sr-only-input" (change)="onVerificationFileSelected($event, 'selfie')" [disabled]="verificationUploading()" />
+                  <label for="verify-selfie-upload" class="btn" [class.disabled]="verificationUploading()">
+                    <span i18n="@@verification.uploadSelfie">Upload photo with code</span>
+                    <span class="tag required" i18n="@@verification.requiredTag">Required</span>
+                  </label>
+                  @if (req.selfie_ref) {
+                    <p class="ok-text small" i18n="@@verification.selfieUploaded">Photo with code uploaded</p>
                   }
                 </div>
                 <div class="verification-upload-item">
-                  <input id="verify-selfie-upload" type="file" accept="image/*" class="sr-only-input" (change)="onVerificationFileSelected($event, 'selfie')" [disabled]="verificationUploading()" />
-                  <label for="verify-selfie-upload" class="btn btn-secondary" [class.disabled]="verificationUploading()" i18n="@@verification.uploadSelfie">Upload selfie with code</label>
-                  @if (req.selfie_ref) {
-                    <p class="ok-text small" i18n="@@verification.selfieUploaded">Selfie uploaded</p>
+                  <input id="verify-id-upload" type="file" accept="image/*" class="sr-only-input" (change)="onVerificationFileSelected($event, 'id_document')" [disabled]="verificationUploading()" />
+                  <label for="verify-id-upload" class="btn btn-secondary" [class.disabled]="verificationUploading()">
+                    <span i18n="@@verification.uploadId">Upload legal ID</span>
+                    <span class="tag optional" i18n="@@verification.optionalTag">Optional for now</span>
+                  </label>
+                  @if (req.id_document_ref) {
+                    <p class="ok-text small" i18n="@@verification.idUploaded">ID document uploaded</p>
                   }
                 </div>
               </div>
@@ -170,8 +211,13 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
               }
               } @else {
                 <p class="muted" i18n="@@verification.noRequest">
-                Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private.
-              </p>
+                  To get verified, request your reference code, then upload a photo with the code. The legal ID is optional for now.
+                </p>
+                <ol class="verification-steps">
+                  <li i18n="@@verification.stepRequest">Request your code and accept the declaration below.</li>
+                  <li i18n="@@verification.stepPhoto">Write the code on paper and take a photo holding it. Showing your face is optional.</li>
+                  <li i18n="@@verification.stepUpload">Upload the photo and wait for the admin review.</li>
+                </ol>
               @if (latestVerification(); as latest) {
                 <div class="verification-box">
                   <p class="badge">{{ labels.requestStatus(latest.status) }}</p>
@@ -402,9 +448,20 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     @keyframes spin { to { transform: rotate(360deg); } }
     button[disabled] { opacity: 0.6; cursor: not-allowed; }
     .checkbox-row { display: flex; gap: 0.5rem; align-items: start; font-size: 0.85rem; }
+    .required-mark { color: var(--accent); font-weight: 700; }
+    .verification-explainer { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.9rem 1rem; margin: 0 0 1rem; background: rgba(215,38,45,0.06); }
+    .verification-explainer h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+    .verification-explainer p { margin: 0 0 0.55rem; font-size: 0.9rem; line-height: 1.5; }
+    .verification-facts { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.88rem; line-height: 1.45; }
+    .verification-steps { margin: 0 0 0.9rem; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.88rem; }
     .verification-box { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; }
+    .reference-code { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.06em; }
     .verification-upload-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
     .verification-upload-item { display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start; }
+    .verification-upload-item .btn { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0; width: auto; }
+    .tag { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.35rem; border-radius: 3px; border: 1px solid currentColor; }
+    .tag.required { color: #fff; background: rgba(0,0,0,0.25); }
+    .tag.optional { color: var(--text-muted); }
     .error-text { color: #ff8a8a; font-size: 0.85rem; margin: 0.35rem 0 0; }
     .ok-text { color: #8affb0; font-size: 0.85rem; margin: 0.35rem 0 0; }
     @media (max-width: 640px) { .row, .row-3 { grid-template-columns: 1fr; } }
@@ -430,6 +487,7 @@ export class DashboardPageComponent {
   readonly profile = signal<CurrentUser | null>(null);
   readonly accountSuspended = signal(false);
   readonly profileOk = signal<string | null>(null);
+  readonly profileError = signal<string | null>(null);
   readonly verificationRequests = signal<VerificationRequest[]>([]);
   readonly verificationPending = signal(false);
   readonly verificationError = signal<string | null>(null);
@@ -455,9 +513,9 @@ export class DashboardPageComponent {
 
   readonly profileForm = this.fb.group({
     display_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    contact_email: ['', [Validators.email]],
-    phone_number: ['', [Validators.pattern(/^\+[0-9\s\-()]{7,24}$/)]],
-    height_cm: ['', [Validators.pattern(/^$|^\d{2,3}$/)]],
+    contact_email: ['', [Validators.required, Validators.email]],
+    phone_number: ['', [Validators.required, internationalPhoneValidator]],
+    height_cm: ['', [Validators.pattern(/^$|^(1\d{2}|2[0-4]\d|250)$/)]],
     hair_color: ['', [Validators.maxLength(40)]],
     eye_color: ['', [Validators.maxLength(40)]],
     category: this.fb.control<AdCategory>('female'),
@@ -544,17 +602,7 @@ export class DashboardPageComponent {
     this.users.getMe().subscribe({
       next: (profile) => {
         this.profile.set(profile);
-        const physical = (profile.physical ?? {}) as Record<string, unknown>;
-        this.profileForm.patchValue({
-          display_name: profile.display_name,
-          contact_email: profile.contact_email ?? '',
-          phone_number: profile.phone_number ?? '',
-          height_cm: physical['height_cm'] != null ? String(physical['height_cm']) : '',
-          hair_color: typeof physical['hair_color'] === 'string' ? physical['hair_color'] : '',
-          eye_color: typeof physical['eye_color'] === 'string' ? physical['eye_color'] : '',
-          category: profile.category,
-        });
-        this.profileForm.markAsPristine();
+        this.fillProfileForm(profile);
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 403) this.accountSuspended.set(true);
@@ -566,31 +614,48 @@ export class DashboardPageComponent {
     });
   }
 
+  private fillProfileForm(profile: CurrentUser): void {
+    const physical = (profile.physical ?? {}) as Record<string, unknown>;
+    this.profileForm.patchValue({
+      display_name: profile.display_name ?? '',
+      contact_email: profile.contact_email ?? '',
+      phone_number: profile.phone_number ?? '',
+      height_cm: physical['height_cm'] != null ? String(physical['height_cm']) : '',
+      hair_color: typeof physical['hair_color'] === 'string' ? physical['hair_color'] : '',
+      eye_color: typeof physical['eye_color'] === 'string' ? physical['eye_color'] : '',
+      category: profile.category,
+    });
+    this.profileForm.markAsPristine();
+  }
+
   saveProfile(): void {
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
     }
     this.profileOk.set(null);
+    this.profileError.set(null);
     const value = this.profileForm.getRawValue();
+    const heightRaw = String(value.height_cm ?? '').trim();
+    const heightCm = heightRaw ? Number(heightRaw) : null;
     this.users.updateMe({
-      display_name: value.display_name,
+      display_name: String(value.display_name ?? '').trim(),
       category: value.category,
-      contact_email: value.contact_email.trim() || null,
-      phone_number: value.phone_number.trim() || null,
+      contact_email: String(value.contact_email ?? '').trim(),
+      phone_number: String(value.phone_number ?? '').trim(),
       physical: {
         ...((this.profile()?.physical ?? {}) as Record<string, unknown>),
-        height_cm: value.height_cm.trim() ? Number(value.height_cm) : null,
-        hair_color: value.hair_color.trim() || null,
-        eye_color: value.eye_color.trim() || null,
+        height_cm: heightCm,
+        hair_color: String(value.hair_color ?? '').trim() || null,
+        eye_color: String(value.eye_color ?? '').trim() || null,
       },
     }).subscribe({
       next: (profile) => {
         this.profile.set(profile);
-        this.profileForm.markAsPristine();
+        this.fillProfileForm(profile);
         this.profileOk.set($localize`:@@dashboard.profileSaved:Profile saved.`);
       },
-      error: () => this.profileOk.set($localize`:@@dashboard.profileSaveError:Could not save profile.`),
+      error: () => this.profileError.set($localize`:@@dashboard.profileSaveError:Could not save profile.`),
     });
   }
 
@@ -626,7 +691,7 @@ export class DashboardPageComponent {
       this.verificationUploadOk.set(
         kind === 'id_document'
           ? $localize`:@@verification.idUploadedOk:ID document uploaded.`
-          : $localize`:@@verification.selfieUploadedOk:Selfie uploaded.`
+          : $localize`:@@verification.selfieUploadedOk:Photo with code uploaded.`
       );
     } catch (err) {
       const status = err instanceof HttpErrorResponse ? err.status : 0;
@@ -935,6 +1000,12 @@ export class DashboardPageComponent {
     const value = this.adForm.getRawValue();
     if (value.status === 'published' && (!value.country_code || !value.city_id)) {
       this.submitError.set($localize`:@@form.locationRequired:Country and city are required to publish an ad.`);
+      return;
+    }
+    if (value.status === 'published' && (!this.profile()?.contact_email || !this.profile()?.phone_number)) {
+      this.submitError.set(
+        $localize`:@@form.contactRequiredToPublish:Add a contact email and phone number in your profile before publishing an ad.`
+      );
       return;
     }
     this.saving.set(true);

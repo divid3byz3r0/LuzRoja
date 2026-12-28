@@ -2,7 +2,7 @@ from app.extensions import db
 from app.models.ad import Ad
 from app.models.media import Media
 from app.models.model import Model
-from tests.conftest import auth_headers
+from tests.conftest import auth_headers, complete_profile
 
 
 def _city_id(client):
@@ -14,6 +14,7 @@ def _city_id(client):
 def test_admin_suspend_hides_content_blocks_auth_and_reactivates(client):
     owner = auth_headers("susp-owner", "susp-owner@example.com", "Susp Owner")
     client.get("/api/auth/me", headers=owner)
+    complete_profile(client, owner)
     model = db.session.scalar(db.select(Model).where(Model.firebase_uid == "susp-owner"))
     model.verification_status = "verified"
     db.session.commit()

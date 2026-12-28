@@ -5,7 +5,7 @@ from app.models.ad import Ad
 from app.models.comment import Comment
 from app.models.model import Model
 from app.models.premium_grant import PremiumGrant
-from tests.conftest import auth_headers
+from tests.conftest import auth_headers, complete_profile
 
 
 def _create_ad(client, headers, **overrides) -> dict:
@@ -255,6 +255,7 @@ def test_media_is_model_scoped_and_limits_enforced(client, app):
 def test_ranked_ad_includes_cover_image_from_model_media(client, app):
     owner = auth_headers("cover-owner")
     client.get("/api/auth/me", headers=owner)
+    complete_profile(client, owner)
     with app.app_context():
         model = db.session.scalar(db.select(Model).where(Model.firebase_uid == "cover-owner"))
         model.verification_status = "verified"

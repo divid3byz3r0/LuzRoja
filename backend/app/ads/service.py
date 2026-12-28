@@ -189,6 +189,8 @@ def apply_publication_policy(ad: Ad, model: Model, requested_status: str) -> str
         raise ValueError("Country and city are required to publish an ad")
     if not model.category:
         raise ValueError("Model category is required to publish an ad")
+    if not model.contact_email or not model.phone_number:
+        raise ValueError("Contact email and phone number are required to publish an ad")
     if model.verification_status != "verified":
         return "pending_review"
     return "published"
