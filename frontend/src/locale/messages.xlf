@@ -608,7 +608,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="category.female" datatype="html">
-        <source>Women</source>
+        <source>Woman</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/admin/admin-page.component.ts</context>
           <context context-type="linenumber">355,356</context>
@@ -623,7 +623,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="category.male" datatype="html">
-        <source>Men</source>
+        <source>Man</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/admin/admin-page.component.ts</context>
           <context context-type="linenumber">356,357</context>
@@ -1138,14 +1138,14 @@
         </context-group>
       </trans-unit>
       <trans-unit id="route.women" datatype="html">
-        <source>Luz Roja — Women</source>
+        <source>Luz Roja — Woman</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.routes.ts</context>
           <context context-type="linenumber">14</context>
         </context-group>
       </trans-unit>
       <trans-unit id="route.men" datatype="html">
-        <source>Luz Roja — Men</source>
+        <source>Luz Roja — Man</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.routes.ts</context>
           <context context-type="linenumber">20</context>
@@ -1215,14 +1215,14 @@
         </context-group>
       </trans-unit>
       <trans-unit id="categoryLabel.female" datatype="html">
-        <source>Women</source>
+        <source>Woman</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/core/services/labels.service.ts</context>
           <context context-type="linenumber">24</context>
         </context-group>
       </trans-unit>
       <trans-unit id="categoryLabel.male" datatype="html">
-        <source>Men</source>
+        <source>Man</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/core/services/labels.service.ts</context>
           <context context-type="linenumber">26</context>

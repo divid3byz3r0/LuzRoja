@@ -21,9 +21,9 @@ export class LabelsService {
   category(category: AdCategory): string {
     switch (category) {
       case 'female':
-        return $localize`:@@categoryLabel.female:Women`;
+        return $localize`:@@categoryLabel.female:Woman`;
       case 'male':
-        return $localize`:@@categoryLabel.male:Men`;
+        return $localize`:@@categoryLabel.male:Man`;
       case 'trans':
         return $localize`:@@categoryLabel.trans:Trans`;
       default:

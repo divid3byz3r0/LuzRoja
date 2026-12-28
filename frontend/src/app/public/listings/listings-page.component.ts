@@ -58,7 +58,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           (click)="selectCategory('female')"
           i18n="@@category.female"
         >
-          Women
+          Woman
         </button>
         <button
           type="button"
@@ -69,7 +69,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           (click)="selectCategory('male')"
           i18n="@@category.male"
         >
-          Men
+          Man
         </button>
         <button
           type="button"

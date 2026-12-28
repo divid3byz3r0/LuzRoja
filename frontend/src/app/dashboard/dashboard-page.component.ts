@@ -101,8 +101,8 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                 <div>
                   <label for="profile-category" i18n="@@form.category">Gender</label>
                   <select id="profile-category" formControlName="category">
-                    <option value="female" i18n="@@category.female">Women</option>
-                    <option value="male" i18n="@@category.male">Men</option>
+                    <option value="female" i18n="@@category.female">Woman</option>
+                    <option value="male" i18n="@@category.male">Man</option>
                     <option value="trans" i18n="@@category.trans">Trans</option>
                   </select>
                 </div>
