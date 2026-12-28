@@ -106,6 +106,34 @@
         <source>Created</source>
         <target>Creado</target>
       </trans-unit>
+      <trans-unit id="admin.pagerShowing" datatype="html">
+        <source>Showing</source>
+        <target>Mostrando</target>
+      </trans-unit>
+      <trans-unit id="admin.pagerOf" datatype="html">
+        <source>of</source>
+        <target>de</target>
+      </trans-unit>
+      <trans-unit id="admin.pageSizeLabel" datatype="html">
+        <source>Page size</source>
+        <target>Elementos por página</target>
+      </trans-unit>
+      <trans-unit id="admin.prevPage" datatype="html">
+        <source>Previous</source>
+        <target>Anterior</target>
+      </trans-unit>
+      <trans-unit id="admin.pageLabel" datatype="html">
+        <source>Page</source>
+        <target>Página</target>
+      </trans-unit>
+      <trans-unit id="admin.ofLabel" datatype="html">
+        <source>of</source>
+        <target>de</target>
+      </trans-unit>
+      <trans-unit id="admin.nextPage" datatype="html">
+        <source>Next</source>
+        <target>Siguiente</target>
+      </trans-unit>
       <trans-unit id="admin.pendingComments" datatype="html">
         <source>Moderation queue (<x id="INTERPOLATION" equiv-text="{{ pending().length }}" />)</source>
         <target>Cola de moderación (<x id="INTERPOLATION" equiv-text="{{ pending().length }}" />)</target>
@@ -430,6 +458,10 @@
         <source>Paused</source>
         <target>Pausado</target>
       </trans-unit>
+      <trans-unit id="adStatus.expired" datatype="html">
+        <source>Expired</source>
+        <target>Expirado</target>
+      </trans-unit>
       <trans-unit id="adStatus.archived" datatype="html">
         <source>Archived</source>
         <target>Archivado</target>
@@ -687,6 +719,18 @@
       <trans-unit id="form.statusPublished" datatype="html">
         <source>Published</source>
         <target>Publicado</target>
+      </trans-unit>
+      <trans-unit id="form.statusPaused" datatype="html">
+        <source>Paused</source>
+        <target>Pausado</target>
+      </trans-unit>
+      <trans-unit id="form.statusExpired" datatype="html">
+        <source>Expired</source>
+        <target>Expirado</target>
+      </trans-unit>
+      <trans-unit id="form.statusArchived" datatype="html">
+        <source>Archived</source>
+        <target>Archivado</target>
       </trans-unit>
       <trans-unit id="form.reviewNote" datatype="html">
         <source>Unverified accounts: published ads go to review before appearing publicly.</source>

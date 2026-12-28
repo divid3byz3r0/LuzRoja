@@ -1,5 +1,5 @@
 export type AdTier = 'free' | 'silver' | 'gold' | 'platinum';
-export type AdStatus = 'draft' | 'pending_review' | 'published' | 'paused' | 'archived';
+export type AdStatus = 'draft' | 'pending_review' | 'published' | 'paused' | 'expired' | 'archived';
 export type CommentStatus = 'pending' | 'approved' | 'rejected';
 export type AdCategory = 'female' | 'male' | 'trans';
 export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
@@ -13,6 +13,7 @@ export interface Ad {
   services: Record<string, unknown>;
   tier: AdTier;
   premium_expires_at: string | null;
+  expires_at: string | null;
   status: AdStatus;
   view_count: number;
   created_at: string;

@@ -2,7 +2,7 @@ from marshmallow import Schema, fields, validate
 
 from app.models.constants import AD_STATUSES, CATEGORIES
 
-USER_STATUSES = ["draft", "published", "paused", "archived"]
+USER_STATUSES = ["draft", "published", "paused", "expired", "archived"]
 
 
 class AdCreateSchema(Schema):
@@ -42,6 +42,7 @@ class AdSchema(Schema):
     services = fields.Dict()
     tier = fields.String()
     premium_expires_at = fields.DateTime(allow_none=True)
+    expires_at = fields.DateTime(allow_none=True)
     status = fields.String()
     view_count = fields.Integer()
     created_at = fields.DateTime()

@@ -246,6 +246,9 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
               <select id="ad-status" formControlName="status">
                 <option value="draft" i18n="@@form.statusDraft">Draft</option>
                 <option value="published" i18n="@@form.statusPublished">Published</option>
+                <option value="paused" i18n="@@form.statusPaused">Paused</option>
+                <option value="expired" i18n="@@form.statusExpired">Expired</option>
+                <option value="archived" i18n="@@form.statusArchived">Archived</option>
               </select>
               <p class="muted small" i18n="@@form.reviewNote">Unverified accounts: published ads go to review before appearing publicly.</p>
 
@@ -287,6 +290,9 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
                       <span class="badge">{{ labels.adStatus(ad.status) }}</span>
                       @if (ad.premium_expires_at) {
                         <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
+                      }
+                      @if (ad.expires_at) {
+                        <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.expires_at | date: 'mediumDate' }}</span>
                       }
                       <button type="button" class="btn btn-secondary small-btn" (click)="editAd(ad)" i18n="@@dashboard.edit">Edit</button>
                     </div>
@@ -590,7 +596,7 @@ export class DashboardPageComponent {
     this.editingAdId.set(ad.id);
     this.submitError.set(null);
     this.submitOk.set(null);
-    const status: AdStatus = ad.status === 'published' ? 'published' : 'draft';
+    const status: AdStatus = ad.status === 'pending_review' ? 'draft' : ad.status;
     this.selectedCountryCode.set(ad.country_code ?? '');
     this.adForm.setValue({
       title: ad.title,

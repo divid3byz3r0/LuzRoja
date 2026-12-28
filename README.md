@@ -196,7 +196,14 @@ Ranking is computed server-side in `backend/app/ads/service.py` (`get_ranked_ads
 
 The ranking response contract is fixed: `{ items, total, page, pageSize }`.
 
-Expired premium ads are demoted automatically by a scheduled job (every 15 minutes).
+Expired premium ads are demoted automatically by a scheduled job (every 15 minutes). Free ads expire **3 days** after publishing: the same scheduler marks them `expired`, and the owner can edit/republish them (which starts a fresh 3-day window). Premium grants clear the free expiry; when premium ends, the ad gets a new 3-day free window.
+
+## Free Ad Expiration
+
+- Published **free** ads receive `expires_at = published_at + 3 days` (set when first published or republished after pause/expiry).
+- The scheduler (`backend/app/scheduler/jobs.py`, every 15 min) marks published free ads with `expires_at <= now` as `status = expired`. They are hidden from public listings but not deleted (comments/audit remain).
+- Editing an expired ad and setting it back to `published` resets the 3-day expiry.
+- Premium ads ignore `expires_at` (it is cleared when premium is granted); premium demotion creates a fresh 3-day free window.
 
 ## Premium Activation (MVP)
 

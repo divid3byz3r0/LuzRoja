@@ -15,6 +15,7 @@ from app.ads.schemas import (
     RankedAdsResponseSchema,
 )
 from app.ads.service import (
+    apply_free_ad_expiry,
     apply_publication_policy,
     enforce_contact_rate_limit,
     get_ranked_ads,
@@ -93,6 +94,7 @@ class AdsResource(MethodView):
             ad.status = apply_publication_policy(ad, model, requested_status)
         except ValueError as exc:
             raise BadRequest(str(exc)) from exc
+        apply_free_ad_expiry(ad)
         db.session.add(ad)
         db.session.commit()
         return serialize_ad(_load_ad(ad.id), lang=request_lang())
@@ -126,6 +128,7 @@ class AdResource(MethodView):
     def patch(self, payload, ad_id):
         ad = _load_ad(ad_id)
         _ad_owner_required(ad)
+        previous_status = ad.status
 
         for field in ["title", "description", "services"]:
             if field in payload:
@@ -149,6 +152,7 @@ class AdResource(MethodView):
                 ad.status = apply_publication_policy(ad, ad.model, payload["status"])
             except ValueError as exc:
                 raise BadRequest(str(exc)) from exc
+        apply_free_ad_expiry(ad, previous_status=previous_status)
 
         # Never allow premium fields to be changed here.
         db.session.commit()

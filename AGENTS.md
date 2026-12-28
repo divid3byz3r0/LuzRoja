@@ -88,7 +88,8 @@ after off-platform proof verification through private communication.
   contact_email, phone_number, phone_verified_at, created_at, updated_at
 - **ads** — id, model_id, title, description, services (jsonb), tier
   (`free|silver|gold|platinum`), premium_expires_at, status
-  (`draft|pending_review|published|paused|archived`), country_code, city_id, created_at, updated_at
+  (`draft|pending_review|published|paused|expired|archived`), country_code, city_id,
+  expires_at (free ads: 3-day TTL), created_at, updated_at
 - **media** — id, model_id, type (`photo|video`), url, thumbnail_url, position, perceptual_hash, created_at, updated_at
 - **comments** — id, ad_id, author_name (guest) or model_id, body, status, created_at, updated_at
 - **premium_grants** — id, ad_id, granted_by_admin_id, tier, duration_days, proof_reference,
@@ -153,6 +154,12 @@ npm test
 docker compose -f infra/docker-compose.prod.yml up -d --build
 docker compose -f infra/docker-compose.prod.yml logs -f
 ```
+
+## Ad lifecycle / expiry
+
+- Published free ads get a 3-day `expires_at`; scheduler marks them `expired` (soft expire, never hard delete) when due.
+- Republishing an expired/paused ad resets the 3-day window; premium grants clear `expires_at`; premium demotion sets a fresh 3-day free window.
+- Admin ads listing (`GET /api/admin/ads`) is paginated (`{ items, total, page, pageSize }`) and supports filters.
 
 ## Media (model-scoped)
 

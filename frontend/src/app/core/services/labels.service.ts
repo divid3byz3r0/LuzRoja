@@ -41,6 +41,8 @@ export class LabelsService {
         return $localize`:@@adStatus.published:Published`;
       case 'paused':
         return $localize`:@@adStatus.paused:Paused`;
+      case 'expired':
+        return $localize`:@@adStatus.expired:Expired`;
       case 'archived':
         return $localize`:@@adStatus.archived:Archived`;
       default:

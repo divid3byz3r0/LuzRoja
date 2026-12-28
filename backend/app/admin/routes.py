@@ -4,12 +4,14 @@ from datetime import datetime, timedelta, timezone
 from flask import current_app, g
 from flask.views import MethodView
 from flask_smorest import Blueprint
+from sqlalchemy import func
 from sqlalchemy.orm import selectinload
 from werkzeug.exceptions import BadRequest, NotFound, ServiceUnavailable
 
 from app.admin.schemas import (
     AdminAdModerationSchema,
     AdminAdSchema,
+    AdminAdsPageSchema,
     AdminAdQuerySchema,
     AdminAuditLogSchema,
     AdminDocumentUrlSchema,
@@ -26,7 +28,7 @@ from app.admin.schemas import (
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
 from app.verification import service as verification_service
 from app.ads.schemas import AdSchema
-from app.ads.service import serialize_ad
+from app.ads.service import apply_free_ad_expiry, serialize_ad
 from app.auth.firebase import admin_required
 from app.comments.schemas import CommentSchema
 from app.extensions import db
@@ -58,29 +60,48 @@ def _audit(admin_id, action: str, entity_type: str, entity_id: str, details: dic
 class AdminAdsResource(MethodView):
     @admin_required
     @blp.arguments(AdminAdQuerySchema, location="query")
-    @blp.response(200, AdminAdSchema(many=True))
+    @blp.response(200, AdminAdsPageSchema)
     def get(self, args):
-        stmt = (
-            db.select(Ad)
-            .join(Model, Model.id == Ad.model_id)
-            .options(selectinload(Ad.model).selectinload(Model.media), selectinload(Ad.city), selectinload(Ad.country))
-            .order_by(Ad.created_at.desc())
-        )
+        conditions = []
         if args.get("status"):
-            stmt = stmt.where(Ad.status == args["status"])
+            conditions.append(Ad.status == args["status"])
         if args.get("country"):
-            stmt = stmt.where(Ad.country_code == args["country"].strip().upper())
+            conditions.append(Ad.country_code == args["country"].strip().upper())
         if args.get("city"):
-            stmt = stmt.join(City, City.id == Ad.city_id).where(City.slug == args["city"].strip().lower())
+            conditions.append(City.slug == args["city"].strip().lower())
         if args.get("model_name"):
-            stmt = stmt.where(Model.display_name.ilike(f"%{args['model_name'].strip()}%"))
+            conditions.append(Model.display_name.ilike(f"%{args['model_name'].strip()}%"))
         if args.get("model_email"):
             pattern = f"%{args['model_email'].strip()}%"
-            stmt = stmt.where((Model.email.ilike(pattern)) | (Model.contact_email.ilike(pattern)))
+            conditions.append((Model.email.ilike(pattern)) | (Model.contact_email.ilike(pattern)))
         if args.get("model_phone"):
             cleaned = re.sub(r"[^\d+]", "", args["model_phone"])
             if cleaned:
-                stmt = stmt.where(Model.phone_number.ilike(f"%{cleaned}%"))
+                conditions.append(Model.phone_number.ilike(f"%{cleaned}%"))
+
+        base = db.select(Ad).join(Model, Model.id == Ad.model_id).outerjoin(City, City.id == Ad.city_id)
+        for condition in conditions:
+            base = base.where(condition)
+        total = db.session.scalar(
+            db.select(func.count(Ad.id))
+            .select_from(Ad)
+            .join(Model, Model.id == Ad.model_id)
+            .outerjoin(City, City.id == Ad.city_id)
+            .where(*conditions)
+        ) or 0
+
+        page = args["page"]
+        page_size = args["pageSize"]
+        stmt = (
+            base.options(
+                selectinload(Ad.model).selectinload(Model.media),
+                selectinload(Ad.city),
+                selectinload(Ad.country),
+            )
+            .order_by(Ad.created_at.desc(), Ad.id.desc())
+            .limit(page_size)
+            .offset((page - 1) * page_size)
+        )
         ads = db.session.scalars(stmt).all()
         lang = request_lang()
         result = []
@@ -90,7 +111,7 @@ class AdminAdsResource(MethodView):
             data["model_contact_email"] = ad.model.contact_email if ad.model else None
             data["model_phone_number"] = ad.model.phone_number if ad.model else None
             result.append(data)
-        return result
+        return {"items": result, "total": int(total), "page": page, "pageSize": page_size}
 
 
 @blp.route("/ads/<uuid:ad_id>")
@@ -106,6 +127,7 @@ class AdminAdResource(MethodView):
             raise NotFound("Ad not found")
         old_status = ad.status
         ad.status = payload["status"]
+        apply_free_ad_expiry(ad, previous_status=old_status)
         _audit(
             g.current_model.id,
             "ad.status_changed",
@@ -149,6 +171,7 @@ class AdminPremiumGrantResource(MethodView):
         )
         ad.tier = payload["tier"]
         ad.premium_expires_at = expires_at
+        ad.expires_at = None
 
         db.session.add(grant)
         db.session.commit()

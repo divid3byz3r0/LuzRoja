@@ -57,23 +57,34 @@ def test_admin_ads_status_filter_order_and_search_filters(client):
     admin_model.role = "admin"
     db.session.commit()
 
-    published = client.get("/api/admin/ads?status=published", headers=admin).get_json()
+    published_resp = client.get("/api/admin/ads?status=published", headers=admin).get_json()
+    published = published_resp["items"]
+    assert published_resp["total"] == 2
+    assert published_resp["page"] == 1
+    assert published_resp["pageSize"] == 20
     assert [a["id"] for a in published] == [newer["id"], older["id"]]
     assert published[1]["model_email"] == "alice@example.com"
     assert published[1]["model_phone_number"] == "+525511112222"
     assert published[1]["model_display_name"] == "Alice Model"
 
-    by_country = client.get("/api/admin/ads", query_string={"status": "published", "country": "MX"}, headers=admin).get_json()
+    by_country = client.get("/api/admin/ads", query_string={"status": "published", "country": "MX"}, headers=admin).get_json()["items"]
     assert [a["id"] for a in by_country] == [older["id"]]
 
-    by_city = client.get("/api/admin/ads", query_string={"status": "published", "city": "antigua-guatemala"}, headers=admin).get_json()
+    by_city = client.get("/api/admin/ads", query_string={"status": "published", "city": "antigua-guatemala"}, headers=admin).get_json()["items"]
     assert [a["id"] for a in by_city] == [newer["id"]]
 
-    by_name = client.get("/api/admin/ads", query_string={"status": "published", "model_name": "alice"}, headers=admin).get_json()
+    by_name = client.get("/api/admin/ads", query_string={"status": "published", "model_name": "alice"}, headers=admin).get_json()["items"]
     assert [a["id"] for a in by_name] == [older["id"]]
 
-    by_email = client.get("/api/admin/ads", query_string={"status": "published", "model_email": "bob@"}, headers=admin).get_json()
+    by_email = client.get("/api/admin/ads", query_string={"status": "published", "model_email": "bob@"}, headers=admin).get_json()["items"]
     assert [a["id"] for a in by_email] == [newer["id"]]
 
-    by_phone = client.get("/api/admin/ads", query_string={"status": "published", "model_phone": "55 1111"}, headers=admin).get_json()
+    by_phone = client.get("/api/admin/ads", query_string={"status": "published", "model_phone": "55 1111"}, headers=admin).get_json()["items"]
     assert [a["id"] for a in by_phone] == [older["id"]]
+
+    page1 = client.get("/api/admin/ads", query_string={"status": "published", "page": 1, "pageSize": 1}, headers=admin).get_json()
+    assert page1["total"] == 2
+    assert page1["pageSize"] == 1
+    assert [a["id"] for a in page1["items"]] == [newer["id"]]
+    page2 = client.get("/api/admin/ads", query_string={"status": "published", "page": 2, "pageSize": 1}, headers=admin).get_json()
+    assert [a["id"] for a in page2["items"]] == [older["id"]]

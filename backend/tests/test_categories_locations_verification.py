@@ -293,7 +293,7 @@ def test_admin_moderates_pending_ads_with_audit(client, app):
 
     _promote_admin(client, "mod-admin")
     admin_headers = auth_headers("mod-admin")
-    pending = client.get("/api/admin/ads?status=pending_review", headers=admin_headers).get_json()
+    pending = client.get("/api/admin/ads?status=pending_review", headers=admin_headers).get_json()["items"]
     assert len(pending) == 1
 
     approved = client.patch(

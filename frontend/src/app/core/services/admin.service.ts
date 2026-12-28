@@ -21,6 +21,15 @@ export interface AdminAdFilters {
   model_name?: string;
   model_email?: string;
   model_phone?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AdminAdsPage {
+  items: AdminAd[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface PremiumGrantPayload {
@@ -34,7 +43,7 @@ export interface PremiumGrantPayload {
 export class AdminService {
   private readonly http = inject(HttpClient);
 
-  listAds(filters?: AdminAdFilters | AdStatus): Observable<AdminAd[]> {
+  listAds(filters?: AdminAdFilters | AdStatus): Observable<AdminAdsPage> {
     let params = new HttpParams();
     if (typeof filters === 'string') {
       params = params.set('status', filters);
@@ -45,8 +54,10 @@ export class AdminService {
       if (filters.model_name) params = params.set('model_name', filters.model_name);
       if (filters.model_email) params = params.set('model_email', filters.model_email);
       if (filters.model_phone) params = params.set('model_phone', filters.model_phone);
+      if (filters.page) params = params.set('page', filters.page);
+      if (filters.pageSize) params = params.set('pageSize', filters.pageSize);
     }
-    return this.http.get<AdminAd[]>(`${environment.apiUrl}/admin/ads`, { params });
+    return this.http.get<AdminAdsPage>(`${environment.apiUrl}/admin/ads`, { params });
   }
 
   moderateAd(adId: string, status: AdStatus, note?: string): Observable<Ad> {

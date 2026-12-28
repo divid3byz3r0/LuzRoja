@@ -4,7 +4,7 @@ import time
 from apscheduler.schedulers.blocking import BlockingScheduler
 
 from app import create_app
-from app.ads.service import demote_expired_premium_ads
+from app.ads.service import demote_expired_premium_ads, expire_free_ads
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("scheduler")
@@ -13,9 +13,12 @@ logger = logging.getLogger("scheduler")
 def run_expiry_job() -> None:
     app = create_app()
     with app.app_context():
-        count = demote_expired_premium_ads()
-        if count:
-            logger.info("Demoted %s expired premium ads", count)
+        demoted = demote_expired_premium_ads()
+        if demoted:
+            logger.info("Demoted %s expired premium ads", demoted)
+        expired = expire_free_ads()
+        if expired:
+            logger.info("Expired %s free ads", expired)
 
 
 def main() -> None:

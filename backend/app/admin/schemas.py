@@ -62,12 +62,21 @@ class AdminAdQuerySchema(Schema):
     model_name = fields.String(validate=validate.Length(max=120))
     model_email = fields.String(validate=validate.Length(max=320))
     model_phone = fields.String(validate=validate.Length(max=32))
+    page = fields.Integer(load_default=1, validate=validate.Range(min=1))
+    pageSize = fields.Integer(load_default=20, validate=validate.Range(min=1, max=100))
 
 
 class AdminAdSchema(AdSchema):
     model_email = fields.String(allow_none=True)
     model_contact_email = fields.String(allow_none=True)
     model_phone_number = fields.String(allow_none=True)
+
+
+class AdminAdsPageSchema(Schema):
+    items = fields.List(fields.Nested(AdminAdSchema))
+    total = fields.Integer()
+    page = fields.Integer()
+    pageSize = fields.Integer()
 
 
 class AdminAdModerationSchema(Schema):

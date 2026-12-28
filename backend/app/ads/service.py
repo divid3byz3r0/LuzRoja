@@ -3,7 +3,7 @@ from __future__ import annotations
 import threading
 import time
 from collections import defaultdict, deque
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import case, desc, func, select, update
 from sqlalchemy.orm import selectinload
@@ -23,7 +23,8 @@ TIER_WEIGHT = {
     "platinum": 30,
 }
 
-USER_EDITABLE_STATUSES = ("draft", "published", "paused", "archived")
+USER_EDITABLE_STATUSES = ("draft", "published", "paused", "archived", "expired")
+FREE_AD_TTL_DAYS = 3
 
 
 def _normalize_pagination(page: int, page_size: int) -> tuple[int, int]:
@@ -63,6 +64,7 @@ def serialize_ad(ad: Ad, lang: str = "en") -> dict:
         "services": ad.services or {},
         "tier": ad.tier,
         "premium_expires_at": ad.premium_expires_at,
+        "expires_at": getattr(ad, "expires_at", None),
         "status": ad.status,
         "view_count": ad.view_count,
         "created_at": ad.created_at,
@@ -185,6 +187,30 @@ def apply_publication_policy(ad: Ad, model: Model, requested_status: str) -> str
     return "published"
 
 
+def apply_free_ad_expiry(ad: Ad, previous_status: str | None = None, now: datetime | None = None) -> None:
+    """Set the 3-day free-ad expiry when a free ad becomes/stays published."""
+    if ad.tier != "free" or ad.status != "published":
+        return
+    now = now or datetime.now(timezone.utc)
+    if previous_status != "published" or ad.expires_at is None:
+        ad.expires_at = now + timedelta(days=FREE_AD_TTL_DAYS)
+
+
+def expire_free_ads(now: datetime | None = None) -> int:
+    now = now or datetime.now(timezone.utc)
+    stmt = (
+        update(Ad)
+        .where(Ad.tier == "free")
+        .where(Ad.status == "published")
+        .where(Ad.expires_at.is_not(None))
+        .where(Ad.expires_at <= now)
+        .values(status="expired")
+    )
+    result = db.session.execute(stmt)
+    db.session.commit()
+    return int(result.rowcount or 0)
+
+
 def demote_expired_premium_ads(now: datetime | None = None) -> int:
     now = now or datetime.now(timezone.utc)
     stmt = (
@@ -192,7 +218,11 @@ def demote_expired_premium_ads(now: datetime | None = None) -> int:
         .where(Ad.tier != "free")
         .where(Ad.premium_expires_at.is_not(None))
         .where(Ad.premium_expires_at <= now)
-        .values(tier="free", premium_expires_at=None)
+        .values(
+            tier="free",
+            premium_expires_at=None,
+            expires_at=now + timedelta(days=FREE_AD_TTL_DAYS),
+        )
     )
     result = db.session.execute(stmt)
     db.session.commit()

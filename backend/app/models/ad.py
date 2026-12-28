@@ -19,6 +19,7 @@ class Ad(UUIDMixin, TimestampMixin, db.Model):
     services: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     tier: Mapped[str] = mapped_column(String(20), nullable=False, default="free", index=True)  # free|silver|gold|platinum
     premium_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft", index=True)  # draft|pending_review|published|paused|archived
     view_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     country_code: Mapped[str | None] = mapped_column(String(2), ForeignKey("countries.code"), nullable=True, index=True)

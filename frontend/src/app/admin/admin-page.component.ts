@@ -131,6 +131,21 @@ import { AdCategory, AdminAd, AdminModel, AdminVerificationRequest, Comment, Cur
                 </table>
               </div>
             }
+            @if (grantTotal() > 0) {
+              <div class="pager">
+                <span class="muted small"><span i18n="@@admin.pagerShowing">Showing</span> {{ grantRangeStart() }}–{{ grantRangeEnd() }} <span i18n="@@admin.pagerOf">of</span> {{ grantTotal() }}</span>
+                <div class="pager-controls">
+                  <select [value]="grantPageSize()" (change)="onGrantPageSizeChange($any($event.target).value)" aria-label="Page size" i18n-aria-label="@@admin.pageSizeLabel">
+                    @for (size of grantPageSizeOptions; track size) {
+                      <option [value]="size">{{ size }}</option>
+                    }
+                  </select>
+                  <button type="button" class="btn btn-secondary small-btn" [disabled]="grantPage() <= 1" (click)="goToGrantPage(grantPage() - 1)" i18n="@@admin.prevPage">Previous</button>
+                  <span class="muted small"><span i18n="@@admin.pageLabel">Page</span> {{ grantPage() }} <span i18n="@@admin.ofLabel">of</span> {{ grantTotalPages() }}</span>
+                  <button type="button" class="btn btn-secondary small-btn" [disabled]="grantPage() >= grantTotalPages()" (click)="goToGrantPage(grantPage() + 1)" i18n="@@admin.nextPage">Next</button>
+                </div>
+              </div>
+            }
           </div>
 
           <div class="card panel">
@@ -370,6 +385,10 @@ import { AdCategory, AdminAd, AdminModel, AdminVerificationRequest, Comment, Cur
     .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
     .filters-grid label { margin-top: 0; }
     .cell-action { white-space: nowrap; width: 1%; }
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.9rem; }
+    .pager-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .pager-controls select { width: auto; min-height: 36px; padding: 0.35rem 0.5rem; }
+    .pager-controls .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,10,0.82); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
     .modal { width: min(100%, 520px); max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
     .modal h2 { margin: 0 0 0.5rem; font-size: 1.3rem; }
@@ -401,6 +420,10 @@ export class AdminPageComponent {
   readonly profileLoading = signal(false);
   readonly ads = signal<AdminAd[]>([]);
   readonly grantAds = signal<AdminAd[]>([]);
+  readonly grantTotal = signal(0);
+  readonly grantPage = signal(1);
+  readonly grantPageSize = signal(10);
+  readonly grantPageSizeOptions = [10, 20, 50];
   readonly grantModalAd = signal<AdminAd | null>(null);
   readonly countries = signal<LocationCountry[]>([]);
   readonly filterCountry = signal('');
@@ -420,6 +443,9 @@ export class AdminPageComponent {
   readonly grantError = signal<string | null>(null);
 
   readonly pendingAds = computed(() => this.ads().filter((a) => a.status === 'pending_review'));
+  readonly grantTotalPages = computed(() => Math.max(1, Math.ceil(this.grantTotal() / this.grantPageSize())));
+  readonly grantRangeStart = computed(() => (this.grantTotal() === 0 ? 0 : (this.grantPage() - 1) * this.grantPageSize() + 1));
+  readonly grantRangeEnd = computed(() => Math.min(this.grantPage() * this.grantPageSize(), this.grantTotal()));
   readonly filterCities = computed<LocationCity[]>(() => {
     const country = this.countries().find((c) => c.code === this.filterCountry());
     return country ? country.cities : [];
@@ -483,24 +509,42 @@ export class AdminPageComponent {
   }
 
   private loadGrantAds(): void {
-    this.admin.listAds(this.buildGrantFilters()).subscribe({
-      next: (ads) => this.grantAds.set(ads),
+    const filters = {
+      ...this.buildGrantFilters(),
+      page: this.grantPage(),
+      pageSize: this.grantPageSize(),
+    };
+    this.admin.listAds(filters).subscribe({
+      next: (page) => {
+        this.grantAds.set(page.items);
+        this.grantTotal.set(page.total);
+        const maxPage = Math.max(1, Math.ceil(page.total / this.grantPageSize()));
+        if (this.grantPage() > maxPage) {
+          this.grantPage.set(maxPage);
+          this.loadGrantAds();
+        }
+      },
       error: () => this.error.set($localize`:@@admin.loadDataError:Could not load admin data.`),
     });
   }
 
   private loadAdminData(): void {
     forkJoin({
-      ads: this.admin.listAds(),
-      grantAds: this.admin.listAds(this.buildGrantFilters()),
+      ads: this.admin.listAds({ pageSize: 100 }),
+      grantAds: this.admin.listAds({
+        ...this.buildGrantFilters(),
+        page: this.grantPage(),
+        pageSize: this.grantPageSize(),
+      }),
       grants: this.admin.listGrants(),
       pending: this.admin.listComments('pending'),
       models: this.admin.listModels(),
       verification: this.admin.listVerificationRequests('pending'),
     }).subscribe({
       next: ({ ads, grantAds, grants, pending, models, verification }) => {
-        this.ads.set(ads);
-        this.grantAds.set(grantAds);
+        this.ads.set(ads.items);
+        this.grantAds.set(grantAds.items);
+        this.grantTotal.set(grantAds.total);
         this.grants.set(grants);
         this.pending.set(pending);
         this.models.set(models);
@@ -519,11 +563,13 @@ export class AdminPageComponent {
   onGrantFilterCountry(code: string): void {
     this.filterCountry.set(code);
     this.filterCity.set('');
+    this.grantPage.set(1);
     this.loadGrantAds();
   }
 
   onGrantFilterCity(slug: string): void {
     this.filterCity.set(slug);
+    this.grantPage.set(1);
     this.loadGrantAds();
   }
 
@@ -532,6 +578,22 @@ export class AdminPageComponent {
     if (kind === 'name') this.filterModelName.set(value);
     else if (kind === 'email') this.filterModelEmail.set(value);
     else this.filterModelPhone.set(value);
+    this.grantPage.set(1);
+    this.loadGrantAds();
+  }
+
+  goToGrantPage(page: number): void {
+    const clamped = Math.min(Math.max(1, page), this.grantTotalPages());
+    if (clamped === this.grantPage()) return;
+    this.grantPage.set(clamped);
+    this.loadGrantAds();
+  }
+
+  onGrantPageSizeChange(value: string): void {
+    const size = Number(value);
+    if (![10, 20, 50].includes(size)) return;
+    this.grantPageSize.set(size);
+    this.grantPage.set(1);
     this.loadGrantAds();
   }
 
@@ -552,7 +614,7 @@ export class AdminPageComponent {
   }
 
   adTitle(adId: string): string {
-    return this.ads().find((a) => a.id === adId)?.title ?? adId;
+    return this.ads().find((a) => a.id === adId)?.title ?? this.grantAds().find((a) => a.id === adId)?.title ?? adId;
   }
 
   submitGrant(): void {

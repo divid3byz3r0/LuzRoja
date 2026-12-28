@@ -287,7 +287,7 @@ def test_admin_lists_ads_and_grants(client, app):
     with app.app_context():
         _promote_admin("admin-11")
 
-    ads = client.get("/api/admin/ads", headers=admin).get_json()
+    ads = client.get("/api/admin/ads", headers=admin).get_json()["items"]
     assert any(a["id"] == ad["id"] for a in ads)
 
     client.post(
