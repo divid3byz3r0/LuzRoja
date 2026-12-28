@@ -2,6 +2,8 @@
 // Mounts each locale Angular Express app under its locale prefix, remembers locale and
 // last-browsed category via cookies, and redirects unprefixed paths.
 import express from 'express';
+import http from 'node:http';
+import https from 'node:https';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -23,6 +25,38 @@ for (const locale of locales) {
 }
 
 const app = express();
+const internalApiUrl = (process.env.INTERNAL_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+
+// Local/preview convenience: proxy /api to the backend when running the SSR wrapper
+// directly (in production Caddy routes /api/* to the backend before it reaches here).
+app.use('/api', (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'POST' && req.method !== 'PATCH' && req.method !== 'PUT' && req.method !== 'DELETE') {
+    return next();
+  }
+  let targetUrl;
+  try {
+    targetUrl = new URL(req.originalUrl, internalApiUrl);
+  } catch {
+    return res.status(502).json({ error: 'Invalid INTERNAL_API_URL' });
+  }
+  const client = targetUrl.protocol === 'https:' ? https : http;
+  const proxyReq = client.request(
+    targetUrl,
+    {
+      method: req.method,
+      headers: { ...req.headers, host: targetUrl.host },
+    },
+    (proxyRes) => {
+      res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
+      proxyRes.pipe(res);
+    }
+  );
+  proxyReq.on('error', () => {
+    if (!res.headersSent) res.status(502).json({ error: 'Backend unavailable' });
+    else res.end();
+  });
+  req.pipe(proxyReq);
+});
 
 function parseCookie(header) {
   const out = {};
