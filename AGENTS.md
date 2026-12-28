@@ -177,6 +177,7 @@ docker compose -f infra/docker-compose.prod.yml logs -f
 - Media belongs to the **model** (one gallery per model shared by all ads), not per ad.
 - Upload flow: `POST /api/media/sign` (presigned Bunny S3 PUT) → browser PUT directly to Bunny → `POST /api/media/` metadata; never proxy media bytes through the API.
 - Limits per model: 12 photos, 2 videos, 10 MB/image, 30s/video; enforce server + client.
+- Photos are client-processed (canvas) before direct upload: EXIF strip + "Luz Roja" watermark + 64-bit average-hash `perceptual_hash`; admin duplicate flags via `GET /api/admin/media/duplicates`. Videos remain unprocessed (Bunny Stream/worker deferred).
 
 ## Categories, Location, Verification & i18n
 

@@ -7,7 +7,7 @@ import { AdminService, PremiumGrantPayload } from '../core/services/admin.servic
 import { UserService } from '../core/services/user.service';
 import { LabelsService } from '../core/services/labels.service';
 import { LocationsService } from '../core/services/locations.service';
-import { AdCategory, AdminAd, AdminMedia, AdminModel, AdminVerificationRequest, AuditLogEntry, Comment, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
+import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, AdminVerificationRequest, AuditLogEntry, Comment, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
 
 @Component({
   selector: 'app-admin-page',
@@ -218,6 +218,41 @@ import { AdCategory, AdminAd, AdminMedia, AdminModel, AdminVerificationRequest, 
                   </li>
                 }
               </ul>
+            }
+          </div>
+
+          <div class="card panel">
+            <h2 i18n="@@admin.duplicateMedia">Duplicate media</h2>
+            @if (duplicateMedia().length === 0) {
+              <p class="muted" i18n="@@admin.noDuplicates">No duplicate media detected.</p>
+            } @else {
+              @for (group of duplicateMedia(); track group.perceptual_hash) {
+                <div class="duplicate-group">
+                  <p class="muted small"><span i18n="@@admin.perceptualHash">Perceptual hash:</span> {{ group.perceptual_hash }} · {{ group.count }}</p>
+                  <ul class="list">
+                    @for (media of group.items; track media.id) {
+                      <li class="row media-review-row">
+                        <div class="media-preview">
+                          @if (media.type === 'photo') {
+                            <img [src]="media.url" alt="" loading="lazy" />
+                          } @else {
+                            <video [src]="media.url" [poster]="media.thumbnail_url || undefined" preload="metadata" controls></video>
+                          }
+                        </div>
+                        <div class="media-meta">
+                          <strong>{{ media.model_display_name || '—' }} ({{ media.model_email || '—' }})</strong>
+                          <p class="muted small">{{ labels.mediaStatus(media.status) }} · {{ media.type }}</p>
+                          <div class="actions">
+                            @if (media.status !== 'rejected') {
+                              <button type="button" class="btn btn-secondary small-btn" (click)="moderateMedia(media.id, 'reject')" i18n="@@admin.reject">Reject</button>
+                            }
+                          </div>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
             }
           </div>
 
@@ -523,6 +558,8 @@ import { AdCategory, AdminAd, AdminMedia, AdminModel, AdminVerificationRequest, 
     .queue-filter label { margin: 0; }
     .queue-filter select { width: auto; min-height: 36px; padding: 0.35rem 0.5rem; }
     .audit-details { word-break: break-word; font-size: 0.78rem; color: var(--text-muted); max-width: 420px; }
+    .duplicate-group { margin-bottom: 1rem; }
+    .duplicate-group:last-child { margin-bottom: 0; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,10,0.82); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
     .modal { width: min(100%, 520px); max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
     .modal h2 { margin: 0 0 0.5rem; font-size: 1.3rem; }
@@ -571,6 +608,7 @@ export class AdminPageComponent {
   readonly verificationRequests = signal<AdminVerificationRequest[]>([]);
   readonly verificationStatus = signal<'pending' | 'approved' | 'rejected' | 'all'>('pending');
   readonly mediaQueue = signal<AdminMedia[]>([]);
+  readonly duplicateMedia = signal<AdminDuplicateMediaGroup[]>([]);
   readonly reports = signal<Report[]>([]);
   readonly resolutionNotes = signal<Record<string, string>>({});
   readonly auditLogs = signal<AuditLogEntry[]>([]);
@@ -616,6 +654,7 @@ export class AdminPageComponent {
         this.models.set([]);
         this.verificationRequests.set([]);
         this.mediaQueue.set([]);
+        this.duplicateMedia.set([]);
         this.reports.set([]);
         this.auditLogs.set([]);
         this.grantModalAd.set(null);
@@ -683,10 +722,11 @@ export class AdminPageComponent {
       models: this.admin.listModels(),
       verification: this.admin.listVerificationRequests(this.verificationStatus()),
       mediaQueue: this.admin.listMedia('pending'),
+      duplicateMedia: this.admin.listDuplicateMedia(),
       reports: this.admin.listReports('open'),
       auditLogs: this.admin.listAuditLog(),
     }).subscribe({
-      next: ({ ads, grantAds, grants, pending, models, verification, mediaQueue, reports, auditLogs }) => {
+      next: ({ ads, grantAds, grants, pending, models, verification, mediaQueue, duplicateMedia, reports, auditLogs }) => {
         this.ads.set(ads.items);
         this.grantAds.set(grantAds.items);
         this.grantTotal.set(grantAds.total);
@@ -695,6 +735,7 @@ export class AdminPageComponent {
         this.models.set(models);
         this.verificationRequests.set(verification);
         this.mediaQueue.set(mediaQueue);
+        this.duplicateMedia.set(duplicateMedia);
         this.reports.set(reports);
         this.auditLogs.set(auditLogs);
         this.documentUrls.set({});

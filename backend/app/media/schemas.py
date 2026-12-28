@@ -52,3 +52,9 @@ class AdminMediaModerationSchema(Schema):
 class AdminMediaSchema(MediaSchema):
     model_display_name = fields.String(allow_none=True)
     model_email = fields.String(allow_none=True)
+
+
+class AdminDuplicateMediaGroupSchema(Schema):
+    perceptual_hash = fields.String()
+    count = fields.Integer()
+    items = fields.List(fields.Nested(AdminMediaSchema))

@@ -222,6 +222,7 @@ Future (post-traction): a payment provider may be added, but premium activation 
 
 - **Media belongs to the model profile** (`media.model_id`), not individual ads — one gallery per model shared by all of that model's ads (and by the dashboard upload UI).
 - Dashboard **Gallery** panel lets models upload photos/videos and delete items; listing cards show the first photo as a 16:10 cover (no placeholder box when the gallery is empty).
+- Photos are processed client-side before upload: re-encoded through canvas (strips EXIF/GPS metadata), stamped with a subtle "Luz Roja" watermark, and assigned a 64-bit average-hash `perceptual_hash`. Admin **Duplicate media** panel groups identical hashes across models and allows rejecting them.
 - Client requests a **presigned upload URL** from `POST /api/media/sign`; the API uses Bunny Storage's **S3-compatible presigned PUT** (`BUNNY_STORAGE_ZONE` as access key, `BUNNY_STORAGE_PASSWORD` as secret, `BUNNY_STORAGE_REGION` `de`/`ny`/`sg`; zone must have S3 compatibility enabled). The API never proxies media bytes.
 - Client uploads directly to Bunny, then saves metadata via `POST /api/media/` (`GET /api/media/mine` lists the model's gallery).
 - Limits enforced server-side and client-side: **12 photos**, **2 videos**, **30s max video**, 10 MB max image

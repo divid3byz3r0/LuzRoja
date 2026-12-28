@@ -178,6 +178,18 @@
         <source>No pending media.</source>
         <target>No hay contenido multimedia pendiente.</target>
       </trans-unit>
+      <trans-unit id="admin.duplicateMedia" datatype="html">
+        <source>Duplicate media</source>
+        <target>Multimedia duplicada</target>
+      </trans-unit>
+      <trans-unit id="admin.noDuplicates" datatype="html">
+        <source>No duplicate media detected.</source>
+        <target>No se detectó contenido multimedia duplicado.</target>
+      </trans-unit>
+      <trans-unit id="admin.perceptualHash" datatype="html">
+        <source>Perceptual hash:</source>
+        <target>Hash perceptual:</target>
+      </trans-unit>
       <trans-unit id="admin.reportsQueue" datatype="html">
         <source>Reports (<x id="INTERPOLATION" equiv-text="{{ reports().length }}" />)</source>
         <target>Reportes (<x id="INTERPOLATION" equiv-text="{{ reports().length }}" />)</target>

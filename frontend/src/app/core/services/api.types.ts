@@ -193,3 +193,9 @@ export interface AuditLogEntry {
   details: Record<string, unknown>;
   created_at: string;
 }
+
+export interface AdminDuplicateMediaGroup {
+  perceptual_hash: string;
+  count: number;
+  items: AdminMedia[];
+}

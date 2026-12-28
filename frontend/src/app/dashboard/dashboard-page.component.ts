@@ -742,6 +742,87 @@ export class DashboardPageComponent {
     });
   }
 
+  private loadImageElement(file: File): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('INVALID_TYPE'));
+      };
+      img.src = url;
+    });
+  }
+
+  private averageHashHex(img: HTMLImageElement): string {
+    const hashCanvas = document.createElement('canvas');
+    hashCanvas.width = 8;
+    hashCanvas.height = 8;
+    const hctx = hashCanvas.getContext('2d', { willReadFrequently: true });
+    if (!hctx) return '';
+    hctx.drawImage(img, 0, 0, 8, 8);
+    const data = hctx.getImageData(0, 0, 8, 8).data;
+    const lums: number[] = [];
+    for (let i = 0; i < data.length; i += 4) {
+      lums.push(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+    }
+    const avg = lums.reduce((sum, value) => sum + value, 0) / lums.length;
+    let hex = '';
+    for (let i = 0; i < 64; i += 4) {
+      let nibble = 0;
+      for (let b = 0; b < 4; b++) {
+        nibble = (nibble << 1) | (lums[i + b] >= avg ? 1 : 0);
+      }
+      hex += nibble.toString(16);
+    }
+    return hex;
+  }
+
+  private async processPhoto(file: File): Promise<{ file: File; perceptualHash: string }> {
+    const img = await this.loadImageElement(file);
+    const perceptualHash = this.averageHashHex(img);
+
+    const naturalWidth = img.naturalWidth || img.width;
+    const naturalHeight = img.naturalHeight || img.height;
+    const maxDimension = 2048;
+    const scale = Math.min(1, maxDimension / Math.max(naturalWidth, naturalHeight));
+    const width = Math.max(1, Math.round(naturalWidth * scale));
+    const height = Math.max(1, Math.round(naturalHeight * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('PROCESS_FAILED');
+    // Re-encoding through canvas strips EXIF/GPS metadata from the uploaded image.
+    ctx.drawImage(img, 0, 0, width, height);
+
+    // Subtle brand watermark in the bottom-right corner.
+    const fontSize = Math.max(14, Math.round(width * 0.028));
+    const margin = Math.max(10, Math.round(width * 0.025));
+    ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.lineWidth = Math.max(2, fontSize * 0.14);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.strokeText('Luz Roja', width - margin, height - margin);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fillText('Luz Roja', width - margin, height - margin);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((result) => (result ? resolve(result) : reject(new Error('PROCESS_FAILED'))), 'image/webp', 0.88);
+    });
+    const baseName = (file.name.replace(/\.[^.]+$/, '') || 'photo').replace(/[^A-Za-z0-9._-]+/g, '_');
+    return {
+      file: new File([blob], `${baseName}.webp`, { type: 'image/webp' }),
+      perceptualHash,
+    };
+  }
+
   private async uploadMediaFiles(files: File[], type: 'photo' | 'video'): Promise<void> {
     if (!files.length) return;
     this.mediaError.set(null);
@@ -760,15 +841,21 @@ export class DashboardPageComponent {
     let uploaded = 0;
     let errorMessage: string | null = null;
 
-    for (const file of files) {
+    for (const sourceFile of files) {
       try {
+        let uploadFile = sourceFile;
         let durationSeconds: number | null = null;
+        let perceptualHash: string | null = null;
         if (type === 'photo') {
-          if (!file.type.startsWith('image/')) throw new Error('INVALID_TYPE');
-          if (file.size > 10 * 1024 * 1024) throw new Error('PHOTO_TOO_LARGE');
+          if (!sourceFile.type.startsWith('image/')) throw new Error('INVALID_TYPE');
+          if (sourceFile.size > 10 * 1024 * 1024) throw new Error('PHOTO_TOO_LARGE');
+          const processed = await this.processPhoto(sourceFile);
+          uploadFile = processed.file;
+          perceptualHash = processed.perceptualHash || null;
+          if (uploadFile.size > 10 * 1024 * 1024) throw new Error('PHOTO_TOO_LARGE');
         } else {
-          if (!file.type.startsWith('video/')) throw new Error('INVALID_TYPE');
-          const duration = await this.getVideoDuration(file);
+          if (!sourceFile.type.startsWith('video/')) throw new Error('INVALID_TYPE');
+          const duration = await this.getVideoDuration(sourceFile);
           if (duration === null) throw new Error('DURATION_ERROR');
           if (duration > 30) throw new Error('VIDEO_TOO_LONG');
           durationSeconds = Math.ceil(duration);
@@ -777,14 +864,16 @@ export class DashboardPageComponent {
         const signed = await firstValueFrom(
           this.mediaService.sign({
             type,
-            filename: file.name,
-            content_type: file.type || 'application/octet-stream',
-            size_bytes: file.size,
+            filename: uploadFile.name,
+            content_type: uploadFile.type || 'application/octet-stream',
+            size_bytes: uploadFile.size,
             duration_seconds: durationSeconds,
           })
         );
-        await firstValueFrom(this.mediaService.uploadToSignedUrl(signed, file));
-        await firstValueFrom(this.mediaService.create({ type, url: signed.public_url }));
+        await firstValueFrom(this.mediaService.uploadToSignedUrl(signed, uploadFile));
+        await firstValueFrom(
+          this.mediaService.create({ type, url: signed.public_url, perceptual_hash: perceptualHash })
+        );
         uploaded++;
       } catch (err) {
         const code = err instanceof Error ? err.message : '';

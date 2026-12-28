@@ -32,7 +32,7 @@ from app.admin.schemas import (
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
 from app.verification import service as verification_service
 from app.verification.retention import purge_request_documents
-from app.media.schemas import AdminMediaModerationSchema, AdminMediaQuerySchema, AdminMediaSchema
+from app.media.schemas import AdminDuplicateMediaGroupSchema, AdminMediaModerationSchema, AdminMediaQuerySchema, AdminMediaSchema
 from app.ads.schemas import AdSchema
 from app.ads.service import apply_free_ad_expiry, serialize_ad
 from app.auth.firebase import admin_required
@@ -481,6 +481,35 @@ class AdminMediaResource(MethodView):
             stmt = stmt.where(Media.status == args["status"])
         media = db.session.scalars(stmt).all()
         return [_admin_media_dict(m) for m in media]
+
+
+@blp.route("/media/duplicates")
+class AdminDuplicateMediaResource(MethodView):
+    @admin_required
+    @blp.response(200, AdminDuplicateMediaGroupSchema(many=True))
+    def get(self):
+        groups = db.session.execute(
+            db.select(Media.perceptual_hash, func.count(Media.id))
+            .where(Media.perceptual_hash.is_not(None), Media.perceptual_hash != "")
+            .group_by(Media.perceptual_hash)
+            .having(func.count(Media.id) > 1)
+        ).all()
+        result = []
+        for hash_value, _count in groups:
+            items = db.session.scalars(
+                db.select(Media)
+                .options(selectinload(Media.model))
+                .where(Media.perceptual_hash == hash_value)
+                .order_by(Media.created_at.desc())
+            ).all()
+            result.append(
+                {
+                    "perceptual_hash": hash_value,
+                    "count": len(items),
+                    "items": [_admin_media_dict(item) for item in items],
+                }
+            )
+        return result
 
 
 @blp.route("/media/<uuid:media_id>")

@@ -6,6 +6,7 @@ import {
   Ad,
   AdCategory,
   AdminAd,
+  AdminDuplicateMediaGroup,
   AdminMedia,
   AdStatus,
   AdminModel,
@@ -134,6 +135,10 @@ export class AdminService {
 
   moderateMedia(mediaId: string, action: 'approve' | 'reject'): Observable<AdminMedia> {
     return this.http.patch<AdminMedia>(`${environment.apiUrl}/admin/media/${mediaId}`, { action });
+  }
+
+  listDuplicateMedia(): Observable<AdminDuplicateMediaGroup[]> {
+    return this.http.get<AdminDuplicateMediaGroup[]>(`${environment.apiUrl}/admin/media/duplicates`);
   }
 
   listReports(status: ReportStatus | 'all' = 'open'): Observable<Report[]> {

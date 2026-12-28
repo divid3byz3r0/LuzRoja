@@ -25,6 +25,7 @@ export interface MediaCreatePayload {
   url: string;
   thumbnail_url?: string | null;
   position?: number;
+  perceptual_hash?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
