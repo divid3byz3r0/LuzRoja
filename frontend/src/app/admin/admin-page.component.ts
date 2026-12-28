@@ -1,12 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { AdminService, PremiumGrantPayload } from '../core/services/admin.service';
 import { UserService } from '../core/services/user.service';
 import { LabelsService } from '../core/services/labels.service';
-import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentUser, PremiumGrant } from '../core/services/api.types';
+import { LocationsService } from '../core/services/locations.service';
+import { AdCategory, AdminAd, AdminModel, AdminVerificationRequest, Comment, CurrentUser, LocationCity, LocationCountry, PremiumGrant } from '../core/services/api.types';
 
 @Component({
   selector: 'app-admin-page',
@@ -63,42 +64,73 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
         <div class="stack">
           <div class="card panel">
             <h2 i18n="@@admin.grantPremium">Grant premium</h2>
-            <form [formGroup]="grantForm" (ngSubmit)="submitGrant()" novalidate>
-              <label for="grant-ad" i18n="@@admin.ad">Ad</label>
-              <select id="grant-ad" formControlName="adId">
-                <option value="" disabled i18n="@@admin.selectAd">Select an ad...</option>
-                @for (ad of ads(); track ad.id) {
-                  <option [value]="ad.id">{{ ad.title }} ({{ labels.tier(ad.tier) }}, {{ labels.adStatus(ad.status) }})</option>
-                }
-              </select>
+            <div class="filters-grid">
+              <div>
+                <label for="grant-filter-country" i18n="@@filters.country">Country</label>
+                <select id="grant-filter-country" [value]="filterCountry()" (change)="onGrantFilterCountry($any($event.target).value)">
+                  <option value="" i18n="@@filters.allCountries">All countries</option>
+                  @for (c of countries(); track c.code) {
+                    <option [value]="c.code">{{ localized(c) }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label for="grant-filter-city" i18n="@@filters.city">City</label>
+                <select id="grant-filter-city" [value]="filterCity()" (change)="onGrantFilterCity($any($event.target).value)">
+                  <option value="" i18n="@@filters.allCities">All cities</option>
+                  @for (ct of filterCities(); track ct.slug) {
+                    <option [value]="ct.slug">{{ localized(ct) }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label for="grant-filter-name" i18n="@@admin.filterModelName">Model name</label>
+                <input id="grant-filter-name" type="text" [value]="filterModelName()" (input)="onGrantFilterInput('name', $event)" />
+              </div>
+              <div>
+                <label for="grant-filter-email" i18n="@@admin.filterModelEmail">Model email</label>
+                <input id="grant-filter-email" type="email" [value]="filterModelEmail()" (input)="onGrantFilterInput('email', $event)" />
+              </div>
+              <div>
+                <label for="grant-filter-phone" i18n="@@admin.filterPhone">Phone number</label>
+                <input id="grant-filter-phone" type="tel" [value]="filterModelPhone()" (input)="onGrantFilterInput('phone', $event)" />
+              </div>
+            </div>
 
-              <label for="grant-tier" i18n="@@admin.tier">Tier</label>
-              <select id="grant-tier" formControlName="tier">
-                <option value="silver" i18n="@@tier.silver">Silver</option>
-                <option value="gold" i18n="@@tier.gold">Gold</option>
-                <option value="platinum" i18n="@@tier.platinum">Platinum</option>
-              </select>
-
-              <label for="grant-days" i18n="@@admin.duration">Duration</label>
-              <select id="grant-days" formControlName="duration_days">
-                <option [ngValue]="7" i18n="@@admin.days7">7 days</option>
-                <option [ngValue]="15" i18n="@@admin.days15">15 days</option>
-                <option [ngValue]="30" i18n="@@admin.days30">30 days</option>
-              </select>
-
-              <label for="grant-proof" i18n="@@admin.proofRef">Proof reference</label>
-              <input id="grant-proof" type="text" formControlName="proof_reference" />
-
-              <label for="grant-notes" i18n="@@admin.notes">Notes</label>
-              <textarea id="grant-notes" rows="2" formControlName="notes"></textarea>
-
-              @if (grantError()) {
-                <p class="error-text">{{ grantError() }}</p>
-              }
-              <button type="submit" class="btn" [disabled]="grantSaving()">
-                @if (grantSaving()) {<span i18n="@@admin.granting">Granting...</span>} @else {<span i18n="@@admin.grantPremium">Grant premium</span>}
-              </button>
-            </form>
+            @if (grantAds().length === 0) {
+              <p class="muted" i18n="@@admin.noPublishedAds">No published ads match these filters.</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th i18n="@@admin.ad">Ad</th>
+                      <th i18n="@@admin.model">Model</th>
+                      <th i18n="@@admin.email">Email</th>
+                      <th i18n="@@admin.filterPhone">Phone number</th>
+                      <th i18n="@@admin.location">Location</th>
+                      <th i18n="@@admin.created">Created</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (ad of grantAds(); track ad.id) {
+                      <tr>
+                        <td>{{ ad.title }}</td>
+                        <td>{{ ad.model_display_name || '—' }}</td>
+                        <td>{{ ad.model_email || '—' }}</td>
+                        <td>{{ ad.model_phone_number || '—' }}</td>
+                        <td>{{ ad.city_name || '—' }}@if (ad.country_name) {, {{ ad.country_name }}}</td>
+                        <td>{{ ad.created_at | date: 'mediumDate' }}</td>
+                        <td class="cell-action">
+                          <button type="button" class="btn small-btn" (click)="openGrantModal(ad)" i18n="@@admin.grantPremium">Grant premium</button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
           </div>
 
           <div class="card panel">
@@ -265,6 +297,47 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
             }
           </div>
         </div>
+
+        @if (grantModalAd(); as ad) {
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="grant-modal-title" (click)="onGrantBackdropClick($event)">
+            <div class="modal card">
+              <h2 id="grant-modal-title" i18n="@@admin.grantPremium">Grant premium</h2>
+              <p class="modal-ad-title"><strong>{{ ad.title }}</strong></p>
+              <p class="muted small">{{ ad.model_display_name || '—' }} · {{ ad.model_email || '—' }} · {{ ad.model_phone_number || '—' }}</p>
+              <form [formGroup]="grantForm" (ngSubmit)="submitGrant()" novalidate>
+                <label for="grant-tier" i18n="@@admin.tier">Tier</label>
+                <select id="grant-tier" formControlName="tier">
+                  <option value="silver" i18n="@@tier.silver">Silver</option>
+                  <option value="gold" i18n="@@tier.gold">Gold</option>
+                  <option value="platinum" i18n="@@tier.platinum">Platinum</option>
+                </select>
+
+                <label for="grant-days" i18n="@@admin.duration">Duration</label>
+                <select id="grant-days" formControlName="duration_days">
+                  <option [ngValue]="7" i18n="@@admin.days7">7 days</option>
+                  <option [ngValue]="15" i18n="@@admin.days15">15 days</option>
+                  <option [ngValue]="30" i18n="@@admin.days30">30 days</option>
+                </select>
+
+                <label for="grant-proof" i18n="@@admin.proofRef">Proof reference</label>
+                <input id="grant-proof" type="text" formControlName="proof_reference" />
+
+                <label for="grant-notes" i18n="@@admin.notes">Notes</label>
+                <textarea id="grant-notes" rows="2" formControlName="notes"></textarea>
+
+                @if (grantError()) {
+                  <p class="error-text">{{ grantError() }}</p>
+                }
+                <div class="actions modal-actions">
+                  <button type="button" class="btn btn-secondary" (click)="closeGrantModal()" i18n="@@admin.cancel">Cancel</button>
+                  <button type="submit" class="btn" [disabled]="grantSaving()">
+                    @if (grantSaving()) {<span i18n="@@admin.granting">Granting...</span>} @else {<span i18n="@@admin.grantPremium">Grant premium</span>}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        }
       }
     </section>
   `,
@@ -294,6 +367,16 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
     .link-btn { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 4px; padding: 0.25rem 0.5rem; cursor: pointer; font-size: 0.78rem; }
     .link-btn:hover { border-color: var(--accent); }
     .decision-note { margin-top: 0.4rem; }
+    .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .filters-grid label { margin-top: 0; }
+    .cell-action { white-space: nowrap; width: 1%; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,10,0.82); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+    .modal { width: min(100%, 520px); max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
+    .modal h2 { margin: 0 0 0.5rem; font-size: 1.3rem; }
+    .modal-ad-title { margin: 0 0 0.25rem; }
+    .modal .small { margin: 0 0 0.5rem; }
+    .modal-actions { justify-content: flex-end; margin-top: 1.1rem; }
+    .modal-actions .btn { margin-top: 0; }
     .sr-only-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     .small-btn { padding: 0.5rem 0.75rem; min-height: 36px; font-size: 0.85rem; }
     .table-wrap { overflow-x: auto; }
@@ -309,12 +392,22 @@ export class AdminPageComponent {
   readonly auth = inject(AuthService);
   private readonly admin = inject(AdminService);
   private readonly users = inject(UserService);
+  private readonly locationsService = inject(LocationsService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly locale = inject(LOCALE_ID);
   readonly labels = inject(LabelsService);
 
   readonly profile = signal<CurrentUser | null>(null);
   readonly profileLoading = signal(false);
-  readonly ads = signal<Ad[]>([]);
+  readonly ads = signal<AdminAd[]>([]);
+  readonly grantAds = signal<AdminAd[]>([]);
+  readonly grantModalAd = signal<AdminAd | null>(null);
+  readonly countries = signal<LocationCountry[]>([]);
+  readonly filterCountry = signal('');
+  readonly filterCity = signal('');
+  readonly filterModelName = signal('');
+  readonly filterModelEmail = signal('');
+  readonly filterModelPhone = signal('');
   readonly grants = signal<PremiumGrant[]>([]);
   readonly pending = signal<Comment[]>([]);
   readonly models = signal<AdminModel[]>([]);
@@ -327,9 +420,12 @@ export class AdminPageComponent {
   readonly grantError = signal<string | null>(null);
 
   readonly pendingAds = computed(() => this.ads().filter((a) => a.status === 'pending_review'));
+  readonly filterCities = computed<LocationCity[]>(() => {
+    const country = this.countries().find((c) => c.code === this.filterCountry());
+    return country ? country.cities : [];
+  });
 
   readonly grantForm = this.fb.group({
-    adId: ['', Validators.required],
     tier: this.fb.control<'silver' | 'gold' | 'platinum'>('gold'),
     duration_days: this.fb.control<7 | 15 | 30>(7),
     proof_reference: [''],
@@ -337,6 +433,11 @@ export class AdminPageComponent {
   });
 
   constructor() {
+    this.locationsService.getLocations().subscribe({
+      next: (countries) => this.countries.set(countries),
+      error: () => this.countries.set([]),
+    });
+
     effect(() => {
       const user = this.auth.user();
       if (user) {
@@ -344,10 +445,12 @@ export class AdminPageComponent {
       } else {
         this.profile.set(null);
         this.ads.set([]);
+        this.grantAds.set([]);
         this.grants.set([]);
         this.pending.set([]);
         this.models.set([]);
         this.verificationRequests.set([]);
+        this.grantModalAd.set(null);
       }
     });
   }
@@ -368,16 +471,36 @@ export class AdminPageComponent {
     });
   }
 
+  private buildGrantFilters() {
+    return {
+      status: 'published' as const,
+      country: this.filterCountry() || undefined,
+      city: this.filterCity() || undefined,
+      model_name: this.filterModelName().trim() || undefined,
+      model_email: this.filterModelEmail().trim() || undefined,
+      model_phone: this.filterModelPhone().trim() || undefined,
+    };
+  }
+
+  private loadGrantAds(): void {
+    this.admin.listAds(this.buildGrantFilters()).subscribe({
+      next: (ads) => this.grantAds.set(ads),
+      error: () => this.error.set($localize`:@@admin.loadDataError:Could not load admin data.`),
+    });
+  }
+
   private loadAdminData(): void {
     forkJoin({
       ads: this.admin.listAds(),
+      grantAds: this.admin.listAds(this.buildGrantFilters()),
       grants: this.admin.listGrants(),
       pending: this.admin.listComments('pending'),
       models: this.admin.listModels(),
       verification: this.admin.listVerificationRequests('pending'),
     }).subscribe({
-      next: ({ ads, grants, pending, models, verification }) => {
+      next: ({ ads, grantAds, grants, pending, models, verification }) => {
         this.ads.set(ads);
+        this.grantAds.set(grantAds);
         this.grants.set(grants);
         this.pending.set(pending);
         this.models.set(models);
@@ -389,11 +512,52 @@ export class AdminPageComponent {
     });
   }
 
+  localized(item: LocationCountry | LocationCity): string {
+    return this.locale.startsWith('es') ? item.name_es : item.name_en;
+  }
+
+  onGrantFilterCountry(code: string): void {
+    this.filterCountry.set(code);
+    this.filterCity.set('');
+    this.loadGrantAds();
+  }
+
+  onGrantFilterCity(slug: string): void {
+    this.filterCity.set(slug);
+    this.loadGrantAds();
+  }
+
+  onGrantFilterInput(kind: 'name' | 'email' | 'phone', event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    if (kind === 'name') this.filterModelName.set(value);
+    else if (kind === 'email') this.filterModelEmail.set(value);
+    else this.filterModelPhone.set(value);
+    this.loadGrantAds();
+  }
+
+  openGrantModal(ad: AdminAd): void {
+    this.grantError.set(null);
+    this.actionMsg.set(null);
+    this.grantModalAd.set(ad);
+    this.grantForm.reset({ tier: 'gold', duration_days: 7, proof_reference: '', notes: '' });
+  }
+
+  closeGrantModal(): void {
+    this.grantModalAd.set(null);
+    this.grantError.set(null);
+  }
+
+  onGrantBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closeGrantModal();
+  }
+
   adTitle(adId: string): string {
     return this.ads().find((a) => a.id === adId)?.title ?? adId;
   }
 
   submitGrant(): void {
+    const ad = this.grantModalAd();
+    if (!ad) return;
     if (this.grantForm.invalid) {
       this.grantForm.markAllAsTouched();
       return;
@@ -408,11 +572,11 @@ export class AdminPageComponent {
       proof_reference: value.proof_reference || null,
       notes: value.notes || null,
     };
-    this.admin.createGrant(value.adId, payload).subscribe({
+    this.admin.createGrant(ad.id, payload).subscribe({
       next: () => {
         this.grantSaving.set(false);
         this.actionMsg.set($localize`:@@admin.grantSuccess:Premium granted and audited.`);
-        this.grantForm.reset({ adId: '', tier: 'gold', duration_days: 7, proof_reference: '', notes: '' });
+        this.closeGrantModal();
         this.loadAdminData();
       },
       error: () => {

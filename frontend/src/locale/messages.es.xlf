@@ -54,57 +54,57 @@
         <source>Grant premium</source>
         <target>Conceder premium</target>
       </trans-unit>
+      <trans-unit id="filters.country" datatype="html">
+        <source>Country</source>
+        <target>País</target>
+      </trans-unit>
+      <trans-unit id="filters.allCountries" datatype="html">
+        <source>All countries</source>
+        <target>Todos los países</target>
+      </trans-unit>
+      <trans-unit id="filters.city" datatype="html">
+        <source>City</source>
+        <target>Ciudad</target>
+      </trans-unit>
+      <trans-unit id="filters.allCities" datatype="html">
+        <source>All cities</source>
+        <target>Todas las ciudades</target>
+      </trans-unit>
+      <trans-unit id="admin.filterModelName" datatype="html">
+        <source>Model name</source>
+        <target>Nombre del modelo</target>
+      </trans-unit>
+      <trans-unit id="admin.filterModelEmail" datatype="html">
+        <source>Model email</source>
+        <target>Correo del modelo</target>
+      </trans-unit>
+      <trans-unit id="admin.filterPhone" datatype="html">
+        <source>Phone number</source>
+        <target>Número de teléfono</target>
+      </trans-unit>
+      <trans-unit id="admin.noPublishedAds" datatype="html">
+        <source>No published ads match these filters.</source>
+        <target>Ningún anuncio publicado coincide con estos filtros.</target>
+      </trans-unit>
       <trans-unit id="admin.ad" datatype="html">
         <source>Ad</source>
         <target>Anuncio</target>
       </trans-unit>
-      <trans-unit id="admin.selectAd" datatype="html">
-        <source>Select an ad...</source>
-        <target>Selecciona un anuncio...</target>
+      <trans-unit id="admin.model" datatype="html">
+        <source>Model</source>
+        <target>Modelo</target>
       </trans-unit>
-      <trans-unit id="admin.tier" datatype="html">
-        <source>Tier</source>
-        <target>Nivel</target>
+      <trans-unit id="admin.email" datatype="html">
+        <source>Email</source>
+        <target>Correo</target>
       </trans-unit>
-      <trans-unit id="tier.silver" datatype="html">
-        <source>Silver</source>
-        <target>Plata</target>
+      <trans-unit id="admin.location" datatype="html">
+        <source>Location</source>
+        <target>Ubicación</target>
       </trans-unit>
-      <trans-unit id="tier.gold" datatype="html">
-        <source>Gold</source>
-        <target>Oro</target>
-      </trans-unit>
-      <trans-unit id="tier.platinum" datatype="html">
-        <source>Platinum</source>
-        <target>Platino</target>
-      </trans-unit>
-      <trans-unit id="admin.duration" datatype="html">
-        <source>Duration</source>
-        <target>Duración</target>
-      </trans-unit>
-      <trans-unit id="admin.days7" datatype="html">
-        <source>7 days</source>
-        <target>7 días</target>
-      </trans-unit>
-      <trans-unit id="admin.days15" datatype="html">
-        <source>15 days</source>
-        <target>15 días</target>
-      </trans-unit>
-      <trans-unit id="admin.days30" datatype="html">
-        <source>30 days</source>
-        <target>30 días</target>
-      </trans-unit>
-      <trans-unit id="admin.proofRef" datatype="html">
-        <source>Proof reference</source>
-        <target>Referencia del comprobante</target>
-      </trans-unit>
-      <trans-unit id="admin.notes" datatype="html">
-        <source>Notes</source>
-        <target>Notas</target>
-      </trans-unit>
-      <trans-unit id="admin.granting" datatype="html">
-        <source>Granting...</source>
-        <target>Concediendo...</target>
+      <trans-unit id="admin.created" datatype="html">
+        <source>Created</source>
+        <target>Creado</target>
       </trans-unit>
       <trans-unit id="admin.pendingComments" datatype="html">
         <source>Moderation queue (<x id="INTERPOLATION" equiv-text="{{ pending().length }}" />)</source>
@@ -194,10 +194,6 @@
         <source>Name</source>
         <target>Nombre</target>
       </trans-unit>
-      <trans-unit id="admin.email" datatype="html">
-        <source>Email</source>
-        <target>Correo</target>
-      </trans-unit>
       <trans-unit id="admin.category" datatype="html">
         <source>Gender</source>
         <target>Género</target>
@@ -226,6 +222,18 @@
         <source>No premium grants yet.</source>
         <target>Aún no hay concesiones premium.</target>
       </trans-unit>
+      <trans-unit id="admin.tier" datatype="html">
+        <source>Tier</source>
+        <target>Nivel</target>
+      </trans-unit>
+      <trans-unit id="admin.duration" datatype="html">
+        <source>Duration</source>
+        <target>Duración</target>
+      </trans-unit>
+      <trans-unit id="admin.proofRef" datatype="html">
+        <source>Proof reference</source>
+        <target>Referencia del comprobante</target>
+      </trans-unit>
       <trans-unit id="admin.expires" datatype="html">
         <source>Expires</source>
         <target>Caduca</target>
@@ -233,6 +241,42 @@
       <trans-unit id="admin.granted" datatype="html">
         <source>Granted</source>
         <target>Concedido</target>
+      </trans-unit>
+      <trans-unit id="tier.silver" datatype="html">
+        <source>Silver</source>
+        <target>Plata</target>
+      </trans-unit>
+      <trans-unit id="tier.gold" datatype="html">
+        <source>Gold</source>
+        <target>Oro</target>
+      </trans-unit>
+      <trans-unit id="tier.platinum" datatype="html">
+        <source>Platinum</source>
+        <target>Platino</target>
+      </trans-unit>
+      <trans-unit id="admin.days7" datatype="html">
+        <source>7 days</source>
+        <target>7 días</target>
+      </trans-unit>
+      <trans-unit id="admin.days15" datatype="html">
+        <source>15 days</source>
+        <target>15 días</target>
+      </trans-unit>
+      <trans-unit id="admin.days30" datatype="html">
+        <source>30 days</source>
+        <target>30 días</target>
+      </trans-unit>
+      <trans-unit id="admin.notes" datatype="html">
+        <source>Notes</source>
+        <target>Notas</target>
+      </trans-unit>
+      <trans-unit id="admin.cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Cancelar</target>
+      </trans-unit>
+      <trans-unit id="admin.granting" datatype="html">
+        <source>Granting...</source>
+        <target>Concediendo...</target>
       </trans-unit>
       <trans-unit id="admin.loadProfileError" datatype="html">
         <source>Could not load your profile.</source>
@@ -993,22 +1037,6 @@
       <trans-unit id="listings.categoryTabs" datatype="html">
         <source>Category</source>
         <target>Categoría</target>
-      </trans-unit>
-      <trans-unit id="filters.country" datatype="html">
-        <source>Country</source>
-        <target>País</target>
-      </trans-unit>
-      <trans-unit id="filters.allCountries" datatype="html">
-        <source>All countries</source>
-        <target>Todos los países</target>
-      </trans-unit>
-      <trans-unit id="filters.city" datatype="html">
-        <source>City</source>
-        <target>Ciudad</target>
-      </trans-unit>
-      <trans-unit id="filters.allCities" datatype="html">
-        <source>All cities</source>
-        <target>Todas las ciudades</target>
       </trans-unit>
       <trans-unit id="listings.loading" datatype="html">
         <source>Loading listings...</source>

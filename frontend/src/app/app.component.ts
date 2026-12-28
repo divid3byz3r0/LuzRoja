@@ -1,7 +1,9 @@
-import { Component, LOCALE_ID, PLATFORM_ID, inject } from '@angular/core';
+import { Component, LOCALE_ID, PLATFORM_ID, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { setCookie } from './core/services/cookie.util';
+import { AuthService } from './core/services/auth.service';
+import { UserService } from './core/services/user.service';
 
 @Component({
   selector: 'app-root',
@@ -17,7 +19,9 @@ import { setCookie } from './core/services/cookie.util';
           <nav class="main-nav" aria-label="Primary" i18n-aria-label="@@nav.primaryAria">
             <a href="/" class="nav-link" i18n="@@nav.listings">Listings</a>
             <a routerLink="/dashboard" class="nav-link" i18n="@@nav.dashboard">My Profile</a>
-            <a routerLink="/admin" class="nav-link" i18n="@@nav.admin">Admin</a>
+            @if (isAdmin()) {
+              <a routerLink="/admin" class="nav-link" i18n="@@nav.admin">Admin</a>
+            }
             <button type="button" class="locale-btn" (click)="switchLocale()" [attr.aria-label]="locale.startsWith('es') ? switchToEnglishLabel : switchToSpanishLabel">
               {{ locale.startsWith('es') ? 'EN' : 'ES' }}
             </button>
@@ -59,8 +63,28 @@ import { setCookie } from './core/services/cookie.util';
 export class AppComponent {
   readonly locale = inject(LOCALE_ID);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly auth = inject(AuthService);
+  private readonly users = inject(UserService);
+  readonly isAdmin = signal(false);
   readonly switchToEnglishLabel = $localize`:@@locale.switchToEnglish:Switch to English`;
   readonly switchToSpanishLabel = $localize`:@@locale.switchToSpanish:Switch to Spanish`;
+
+  constructor() {
+    effect(() => {
+      const user = this.auth.user();
+      if (!user) {
+        this.isAdmin.set(false);
+        return;
+      }
+      const uid = user.uid;
+      this.users.getMe().subscribe({
+        next: (profile) => {
+          if (this.auth.user()?.uid === uid) this.isAdmin.set(profile.is_admin);
+        },
+        error: () => this.isAdmin.set(false),
+      });
+    });
+  }
 
   switchLocale(): void {
     if (!isPlatformBrowser(this.platformId)) return;

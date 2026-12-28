@@ -27,6 +27,12 @@ export interface Ad {
   cover_image_url: string | null;
 }
 
+export interface AdminAd extends Ad {
+  model_email: string | null;
+  model_contact_email: string | null;
+  model_phone_number: string | null;
+}
+
 export interface RankedAdsResponse {
   items: Ad[];
   total: number;

@@ -1,6 +1,7 @@
 from marshmallow import Schema, fields, validate
 
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
+from app.ads.schemas import AdSchema
 from app.models.constants import AD_STATUSES, CATEGORIES, VERIFICATION_STATUSES
 
 
@@ -56,6 +57,17 @@ class AdminModelUpdateSchema(Schema):
 
 class AdminAdQuerySchema(Schema):
     status = fields.String(validate=validate.OneOf(list(AD_STATUSES)))
+    country = fields.String(validate=validate.Regexp(r"^[A-Za-z]{2}$"))
+    city = fields.String(validate=validate.Length(min=1, max=80))
+    model_name = fields.String(validate=validate.Length(max=120))
+    model_email = fields.String(validate=validate.Length(max=320))
+    model_phone = fields.String(validate=validate.Length(max=32))
+
+
+class AdminAdSchema(AdSchema):
+    model_email = fields.String(allow_none=True)
+    model_contact_email = fields.String(allow_none=True)
+    model_phone_number = fields.String(allow_none=True)
 
 
 class AdminAdModerationSchema(Schema):

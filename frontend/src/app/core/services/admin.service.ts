@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import {
   Ad,
   AdCategory,
+  AdminAd,
   AdStatus,
   AdminModel,
   AdminVerificationRequest,
@@ -12,6 +13,15 @@ import {
   CommentStatus,
   PremiumGrant,
 } from './api.types';
+
+export interface AdminAdFilters {
+  status?: AdStatus;
+  country?: string;
+  city?: string;
+  model_name?: string;
+  model_email?: string;
+  model_phone?: string;
+}
 
 export interface PremiumGrantPayload {
   tier: 'silver' | 'gold' | 'platinum';
@@ -24,10 +34,19 @@ export interface PremiumGrantPayload {
 export class AdminService {
   private readonly http = inject(HttpClient);
 
-  listAds(status?: AdStatus): Observable<Ad[]> {
+  listAds(filters?: AdminAdFilters | AdStatus): Observable<AdminAd[]> {
     let params = new HttpParams();
-    if (status) params = params.set('status', status);
-    return this.http.get<Ad[]>(`${environment.apiUrl}/admin/ads`, { params });
+    if (typeof filters === 'string') {
+      params = params.set('status', filters);
+    } else if (filters) {
+      if (filters.status) params = params.set('status', filters.status);
+      if (filters.country) params = params.set('country', filters.country);
+      if (filters.city) params = params.set('city', filters.city);
+      if (filters.model_name) params = params.set('model_name', filters.model_name);
+      if (filters.model_email) params = params.set('model_email', filters.model_email);
+      if (filters.model_phone) params = params.set('model_phone', filters.model_phone);
+    }
+    return this.http.get<AdminAd[]>(`${environment.apiUrl}/admin/ads`, { params });
   }
 
   moderateAd(adId: string, status: AdStatus, note?: string): Observable<Ad> {

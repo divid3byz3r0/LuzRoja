@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timedelta, timezone
 
 from flask import current_app, g
@@ -8,6 +9,7 @@ from werkzeug.exceptions import BadRequest, NotFound, ServiceUnavailable
 
 from app.admin.schemas import (
     AdminAdModerationSchema,
+    AdminAdSchema,
     AdminAdQuerySchema,
     AdminAuditLogSchema,
     AdminDocumentUrlSchema,
@@ -31,6 +33,7 @@ from app.extensions import db
 from app.i18n import request_lang
 from app.models.ad import Ad
 from app.models.admin_audit_log import AdminAuditLog
+from app.models.city import City
 from app.models.comment import Comment
 from app.models.model import Model
 from app.models.premium_grant import PremiumGrant
@@ -55,18 +58,39 @@ def _audit(admin_id, action: str, entity_type: str, entity_id: str, details: dic
 class AdminAdsResource(MethodView):
     @admin_required
     @blp.arguments(AdminAdQuerySchema, location="query")
-    @blp.response(200, AdSchema(many=True))
+    @blp.response(200, AdminAdSchema(many=True))
     def get(self, args):
         stmt = (
             db.select(Ad)
+            .join(Model, Model.id == Ad.model_id)
             .options(selectinload(Ad.model).selectinload(Model.media), selectinload(Ad.city), selectinload(Ad.country))
             .order_by(Ad.created_at.desc())
         )
         if args.get("status"):
             stmt = stmt.where(Ad.status == args["status"])
+        if args.get("country"):
+            stmt = stmt.where(Ad.country_code == args["country"].strip().upper())
+        if args.get("city"):
+            stmt = stmt.join(City, City.id == Ad.city_id).where(City.slug == args["city"].strip().lower())
+        if args.get("model_name"):
+            stmt = stmt.where(Model.display_name.ilike(f"%{args['model_name'].strip()}%"))
+        if args.get("model_email"):
+            pattern = f"%{args['model_email'].strip()}%"
+            stmt = stmt.where((Model.email.ilike(pattern)) | (Model.contact_email.ilike(pattern)))
+        if args.get("model_phone"):
+            cleaned = re.sub(r"[^\d+]", "", args["model_phone"])
+            if cleaned:
+                stmt = stmt.where(Model.phone_number.ilike(f"%{cleaned}%"))
         ads = db.session.scalars(stmt).all()
         lang = request_lang()
-        return [serialize_ad(ad, lang=lang) for ad in ads]
+        result = []
+        for ad in ads:
+            data = serialize_ad(ad, lang=lang)
+            data["model_email"] = ad.model.email if ad.model else None
+            data["model_contact_email"] = ad.model.contact_email if ad.model else None
+            data["model_phone_number"] = ad.model.phone_number if ad.model else None
+            result.append(data)
+        return result
 
 
 @blp.route("/ads/<uuid:ad_id>")
