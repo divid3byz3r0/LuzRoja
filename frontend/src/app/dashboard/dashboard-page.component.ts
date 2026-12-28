@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -267,13 +267,15 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
               <p class="muted" i18n="@@media.none">No media uploaded yet.</p>
             } @else {
               <div class="media-grid">
-                @for (item of media(); track item.id) {
+                @for (item of media(); track item.id; let i = $index) {
                   <figure class="media-item card">
-                    @if (item.type === 'photo') {
-                      <img [src]="item.url" alt="" loading="lazy" />
-                    } @else {
-                      <video [src]="item.url" [poster]="item.thumbnail_url || undefined" controls preload="metadata"></video>
-                    }
+                    <button type="button" class="media-open" (click)="openLightbox(i)" aria-label="View larger" i18n-aria-label="@@gallery.open">
+                      @if (item.type === 'photo') {
+                        <img [src]="item.url" alt="" loading="lazy" />
+                      } @else {
+                        <video [src]="item.url" [poster]="item.thumbnail_url || undefined" preload="metadata"></video>
+                      }
+                    </button>
                     <span class="media-status" [class.approved]="item.status === 'approved'" [class.rejected]="item.status === 'rejected'">{{ labels.mediaStatus(item.status) }}</span>
                     <button type="button" class="media-delete" (click)="deleteMedia(item)" aria-label="Delete media" i18n-aria-label="@@media.deleteAria">✕</button>
                   </figure>
@@ -391,6 +393,26 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
           </div>
         </div>
       }
+
+      @if (lightboxOpen()) {
+        <div class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Gallery viewer" i18n-aria-label="@@gallery.viewer" (click)="onLightboxBackdrop($event)">
+          <div class="lightbox" (click)="$event.stopPropagation()">
+            <button type="button" class="lightbox-close" (click)="closeLightbox()" aria-label="Close gallery" i18n-aria-label="@@gallery.close">✕</button>
+            @if (currentMedia(); as item) {
+              <div class="lightbox-stage">
+                <button type="button" class="lightbox-nav prev" (click)="prevLightbox()" [disabled]="media().length <= 1" aria-label="Previous media" i18n-aria-label="@@gallery.prev">‹</button>
+                @if (item.type === 'photo') {
+                  <img [src]="item.url" alt="" />
+                } @else {
+                  <video [src]="item.url" [poster]="item.thumbnail_url || undefined" controls autoplay preload="metadata"></video>
+                }
+                <button type="button" class="lightbox-nav next" (click)="nextLightbox()" [disabled]="media().length <= 1" aria-label="Next media" i18n-aria-label="@@gallery.next">›</button>
+              </div>
+              <p class="lightbox-counter">{{ lightboxIndex() + 1 }} / {{ media().length }} · {{ labels.mediaStatus(item.status) }}</p>
+            }
+          </div>
+        </div>
+      }
     </section>
   `,
   styles: `
@@ -434,10 +456,12 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
     .btn.btn-dirty:hover { filter: brightness(1.08); }
     .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
     .media-item { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1 / 1; background: #111; }
-    .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; }
-    .media-delete { position: absolute; top: 0.35rem; right: 0.35rem; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border); background: rgba(10,10,10,0.85); color: #fff; cursor: pointer; font-size: 0.8rem; line-height: 1; }
+    .media-open { display: block; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: zoom-in; }
+    .media-open img, .media-open video { width: 100%; height: 100%; object-fit: cover; }
+    .media-open video { pointer-events: none; }
+    .media-delete { position: absolute; top: 0.35rem; right: 0.35rem; z-index: 2; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border); background: rgba(10,10,10,0.85); color: #fff; cursor: pointer; font-size: 0.8rem; line-height: 1; }
     .media-delete:hover { border-color: var(--accent); background: var(--accent); }
-    .media-status { position: absolute; left: 0.35rem; bottom: 0.35rem; padding: 0.2rem 0.4rem; border-radius: 3px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(10,10,10,0.85); border: 1px solid var(--border); color: var(--text-muted); }
+    .media-status { position: absolute; left: 0.35rem; bottom: 0.35rem; z-index: 2; padding: 0.2rem 0.4rem; border-radius: 3px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(10,10,10,0.85); border: 1px solid var(--border); color: var(--text-muted); pointer-events: none; }
     .media-status.approved { color: #8affb0; border-color: rgba(138,255,176,0.5); }
     .media-status.rejected { color: #ff8a8a; border-color: rgba(255,138,138,0.5); }
     .danger-btn:hover { border-color: var(--accent); color: #fff; background: rgba(215,38,45,0.25); }
@@ -497,6 +521,8 @@ export class DashboardPageComponent {
   readonly editingAdId = signal<string | null>(null);
   readonly countries = signal<LocationCountry[]>([]);
   readonly media = signal<MediaItem[]>([]);
+  readonly lightboxOpen = signal(false);
+  readonly lightboxIndex = signal(0);
   readonly mediaUploading = signal(false);
   readonly mediaError = signal<string | null>(null);
   readonly mediaOk = signal<string | null>(null);
@@ -525,6 +551,7 @@ export class DashboardPageComponent {
   readonly videos = computed(() => this.media().filter((m) => m.type === 'video'));
   readonly activeVerification = computed(() => this.verificationRequests().find((r) => r.status === 'pending') ?? null);
   readonly latestVerification = computed(() => this.verificationRequests()[0] ?? null);
+  readonly currentMedia = computed(() => this.media()[this.lightboxIndex()] ?? null);
   readonly uploadingMessage = computed(() => {
     if (this.verificationUploading()) {
       return $localize`:@@verification.uploadingOverlay:Uploading verification document, please wait...`;
@@ -980,12 +1007,53 @@ export class DashboardPageComponent {
     }
   }
 
+  openLightbox(index: number): void {
+    if (!this.media().length) return;
+    this.lightboxIndex.set(Math.max(0, Math.min(index, this.media().length - 1)));
+    this.lightboxOpen.set(true);
+  }
+
+  closeLightbox(): void {
+    this.lightboxOpen.set(false);
+  }
+
+  prevLightbox(): void {
+    const length = this.media().length;
+    if (length <= 1) return;
+    this.lightboxIndex.update((index) => (index - 1 + length) % length);
+  }
+
+  nextLightbox(): void {
+    const length = this.media().length;
+    if (length <= 1) return;
+    this.lightboxIndex.update((index) => (index + 1) % length);
+  }
+
+  onLightboxBackdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closeLightbox();
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.lightboxOpen()) return;
+    if (event.key === 'Escape') {
+      this.closeLightbox();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.prevLightbox();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.nextLightbox();
+    }
+  }
+
   deleteMedia(item: MediaItem): void {
     this.mediaError.set(null);
     this.mediaOk.set(null);
     this.mediaService.delete(item.id).subscribe({
       next: () => {
         this.media.update((list) => list.filter((m) => m.id !== item.id));
+        if (!this.media().length) this.closeLightbox();
         this.mediaOk.set($localize`:@@media.deleted:Media deleted.`);
       },
       error: () => this.mediaError.set($localize`:@@media.deleteError:Could not delete media.`),

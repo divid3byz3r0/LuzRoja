@@ -299,22 +299,6 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .media-card img, .media-card video { width: 100%; height: 100%; object-fit: cover; }
     .media-open { display: block; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: zoom-in; }
     .media-open video { pointer-events: none; }
-    .lightbox-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(5,5,5,0.94); display: flex; align-items: center; justify-content: center; padding: 1rem; }
-    .lightbox { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; max-width: 94vw; max-height: 94vh; }
-    .lightbox-stage { display: flex; align-items: center; gap: 0.75rem; max-width: 92vw; max-height: 84vh; }
-    .lightbox-stage img, .lightbox-stage video { max-width: min(84vw, 1200px); max-height: 80vh; width: auto; height: auto; object-fit: contain; border-radius: 6px; background: #000; }
-    .lightbox-close { position: absolute; top: -0.5rem; right: -0.5rem; z-index: 2; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: #111; color: #fff; cursor: pointer; font-size: 1rem; }
-    .lightbox-close:hover { border-color: var(--accent); background: var(--accent); }
-    .lightbox-nav { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--border); background: rgba(17,17,17,0.9); color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .lightbox-nav:hover:not(:disabled) { border-color: var(--accent); background: var(--accent); }
-    .lightbox-nav:disabled { opacity: 0.35; cursor: default; }
-    .lightbox-counter { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
-    @media (max-width: 640px) {
-      .lightbox-stage { gap: 0.35rem; }
-      .lightbox-nav { width: 34px; height: 34px; font-size: 1.4rem; }
-      .lightbox-stage img, .lightbox-stage video { max-width: 72vw; max-height: 74vh; }
-      .lightbox-close { top: 0.25rem; right: 0.25rem; }
-    }
     .comment-list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
     .comment { padding: 0.9rem 1rem; }
     .comment-meta { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.35rem; }
