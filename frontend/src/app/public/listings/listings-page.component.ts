@@ -186,9 +186,9 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .state { padding: 1.25rem; }
     .state p { margin: 0.5rem 0 0; }
     .error { border-color: rgba(215,38,45,0.5); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-    .listing-card { overflow: hidden; display: flex; flex-direction: column; }
-    .listing-media { height: 180px; position: relative; overflow: hidden; background: #0d0d0d; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; }
+    .listing-card { overflow: hidden; display: flex; flex-direction: row; align-items: stretch; }
+    .listing-media { width: 210px; flex: 0 0 210px; min-height: 210px; position: relative; overflow: hidden; background: #0d0d0d; border-right: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
     .listing-media img { width: 100%; height: 100%; object-fit: contain; }
     .tier { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: rgba(10,10,10,0.82); border: 1px solid var(--border); color: var(--text-muted); }
     .tier.premium { color: #fff; border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.55); }
@@ -197,13 +197,18 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .verified-badge { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
     .verified-inline { padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
     .card-badges { display: flex; gap: 0.4rem; align-items: center; }
-    .listing-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .listing-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; min-width: 0; }
     .listing-body h3 { margin: 0; font-size: 1.1rem; }
     .desc { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.2em; }
     .location { margin: 0; font-size: 0.88rem; color: var(--text); }
     .meta { display: flex; gap: 0.75rem; color: var(--text-dim); font-size: 0.85rem; text-transform: capitalize; }
     .view-btn { margin-top: auto; width: 100%; }
     @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero-media { min-height: 240px; } }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .listing-card { flex-direction: column; }
+      .listing-media { width: 100%; flex-basis: auto; min-height: 0; height: 180px; border-right: none; border-bottom: 1px solid var(--border); }
+    }
   `,
 })
 export class ListingsPageComponent {
