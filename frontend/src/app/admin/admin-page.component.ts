@@ -192,6 +192,19 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                     <div>
                       <strong>{{ ad.title }}</strong>
                       <p class="muted">{{ ad.city_name }}, {{ ad.country_name }} · {{ ad.category ? labels.category(ad.category) : '' }}</p>
+                      @if (ad.description) {
+                        <p class="ad-full-text">{{ ad.description }}</p>
+                      }
+                      @if (serviceTags(ad).length) {
+                        <div class="ad-services">
+                          <span class="muted small" i18n="@@admin.servicesLabel">Services:</span>
+                          <div class="ad-service-tags">
+                            @for (tag of serviceTags(ad); track tag) {
+                              <span class="ad-service-tag">{{ tag }}</span>
+                            }
+                          </div>
+                        </div>
+                      }
                     </div>
                     <div class="actions">
                       <button type="button" class="btn small-btn" (click)="moderateAd(ad.id, 'published')" i18n="@@admin.publish">Publish</button>
@@ -595,6 +608,10 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
     .plan-cell .badge { display: inline-flex; }
     .badge.premium { border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); color: #fff; }
     .doc-links { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.35rem 0 0; font-size: 0.82rem; }
+    .ad-full-text { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); font-size: 0.92rem; line-height: 1.5; margin: 0.45rem 0 0; max-width: 75ch; }
+    .ad-services { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.5rem; }
+    .ad-service-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .ad-service-tag { font-size: 0.75rem; padding: 0.15rem 0.45rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); background: #111; }
     .doc-link { display: inline-flex; gap: 0.35rem; align-items: center; }
     .doc-link a { color: #fff; text-decoration: underline; }
     .link-btn { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 4px; padding: 0.25rem 0.5rem; cursor: pointer; font-size: 0.78rem; }
@@ -944,6 +961,17 @@ export class AdminPageComponent {
       },
       error: () => this.error.set($localize`:@@admin.contactMessageError:Could not update contact message.`),
     });
+  }
+
+  serviceTags(ad: AdminAd): string[] {
+    const services = ad.services ?? {};
+    const tags = services['tags'];
+    if (Array.isArray(tags)) {
+      return tags.filter((tag): tag is string => typeof tag === 'string' && tag.trim().length > 0);
+    }
+    return Object.entries(services)
+      .filter(([, value]) => value === true)
+      .map(([key]) => key);
   }
 
   categoryLabel(category: ContactCategory): string {

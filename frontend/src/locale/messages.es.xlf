@@ -170,6 +170,10 @@
         <source>No ads awaiting review.</source>
         <target>No hay anuncios en revisión.</target>
       </trans-unit>
+      <trans-unit id="admin.servicesLabel" datatype="html">
+        <source>Services:</source>
+        <target>Servicios:</target>
+      </trans-unit>
       <trans-unit id="admin.publish" datatype="html">
         <source>Publish</source>
         <target>Publicar</target>
