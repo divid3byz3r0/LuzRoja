@@ -7,7 +7,7 @@ USER_STATUSES = ["draft", "published", "paused", "archived"]
 
 class AdCreateSchema(Schema):
     title = fields.String(required=True, validate=validate.Length(min=3, max=160))
-    description = fields.String(load_default="")
+    description = fields.String(load_default="", validate=validate.Length(max=5000))
     services = fields.Dict(load_default=dict)
     status = fields.String(load_default="draft", validate=validate.OneOf(USER_STATUSES))
     country_code = fields.String(load_default=None, allow_none=True, validate=validate.Regexp(r"^[A-Za-z]{2}$"))
@@ -16,7 +16,7 @@ class AdCreateSchema(Schema):
 
 class AdUpdateSchema(Schema):
     title = fields.String(validate=validate.Length(min=3, max=160))
-    description = fields.String()
+    description = fields.String(validate=validate.Length(max=5000))
     services = fields.Dict()
     status = fields.String(validate=validate.OneOf(USER_STATUSES))
     country_code = fields.String(allow_none=True, validate=validate.Regexp(r"^[A-Za-z]{2}$"))
@@ -38,7 +38,7 @@ class AdSchema(Schema):
     model_id = fields.String()
     model_display_name = fields.String(allow_none=True)
     title = fields.String()
-    description = fields.String()
+    description = fields.String(validate=validate.Length(max=5000))
     services = fields.Dict()
     tier = fields.String()
     premium_expires_at = fields.DateTime(allow_none=True)

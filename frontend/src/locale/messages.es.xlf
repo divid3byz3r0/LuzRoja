@@ -564,6 +564,10 @@
         <source>Description</source>
         <target>Descripción</target>
       </trans-unit>
+      <trans-unit id="form.descriptionError" datatype="html">
+        <source>Description must be 5000 characters or fewer.</source>
+        <target>La descripción debe tener 5000 caracteres o menos.</target>
+      </trans-unit>
       <trans-unit id="form.country" datatype="html">
         <source>Country</source>
         <target>País</target>

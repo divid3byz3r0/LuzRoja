@@ -187,7 +187,10 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
               }
 
               <label for="ad-description" i18n="@@form.description">Description</label>
-              <textarea id="ad-description" rows="3" formControlName="description"></textarea>
+              <textarea id="ad-description" rows="3" maxlength="5000" formControlName="description"></textarea>
+              @if (adForm.controls.description.invalid && adForm.controls.description.touched) {
+                <p class="error-text" i18n="@@form.descriptionError">Description must be 5000 characters or fewer.</p>
+              }
 
               <div class="row">
                 <div>
@@ -349,7 +352,7 @@ export class DashboardPageComponent {
 
   readonly adForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
-    description: [''],
+    description: ['', [Validators.maxLength(5000)]],
     country_code: [''],
     city_id: [''],
     status: this.fb.control<AdStatus>('draft'),

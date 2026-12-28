@@ -325,3 +325,22 @@ def test_owner_reply_is_approved_immediately(client):
     public = client.get(f"/api/comments/ads/{ad['id']}").get_json()
     assert len(public) == 1
     assert public[0]["body"] == "Thanks for visiting"
+
+
+def test_ad_description_max_length(client):
+    owner = auth_headers("desc-owner")
+    client.get("/api/auth/me", headers=owner)
+
+    ok = client.post("/api/ads/", json={"title": "Long but ok", "description": "a" * 5000}, headers=owner)
+    assert ok.status_code == 201, ok.get_json()
+
+    too_long = client.post(
+        "/api/ads/",
+        json={"title": "Too long", "description": "a" * 5001},
+        headers=owner,
+    )
+    assert too_long.status_code in (400, 422)
+
+    ad_id = ok.get_json()["id"]
+    bad_update = client.patch(f"/api/ads/{ad_id}", json={"description": "b" * 5001}, headers=owner)
+    assert bad_update.status_code in (400, 422)
