@@ -154,9 +154,33 @@
         <source>ID:</source>
         <target>ID:</target>
       </trans-unit>
+      <trans-unit id="admin.openId" datatype="html">
+        <source>Open ID document</source>
+        <target>Abrir documento de identidad</target>
+      </trans-unit>
+      <trans-unit id="admin.loadId" datatype="html">
+        <source>Load ID link</source>
+        <target>Cargar enlace de ID</target>
+      </trans-unit>
       <trans-unit id="admin.selfieLabel" datatype="html">
         <source>Selfie:</source>
         <target>Selfie:</target>
+      </trans-unit>
+      <trans-unit id="admin.openSelfie" datatype="html">
+        <source>Open selfie</source>
+        <target>Abrir selfie</target>
+      </trans-unit>
+      <trans-unit id="admin.loadSelfie" datatype="html">
+        <source>Load selfie link</source>
+        <target>Cargar enlace de selfie</target>
+      </trans-unit>
+      <trans-unit id="admin.decisionNote" datatype="html">
+        <source>Decision note</source>
+        <target>Nota de decisión</target>
+      </trans-unit>
+      <trans-unit id="admin.decisionNotePlaceholder" datatype="html">
+        <source>Optional note for the model</source>
+        <target>Nota opcional para el modelo</target>
       </trans-unit>
       <trans-unit id="admin.models" datatype="html">
         <source>Models</source>
@@ -241,6 +265,10 @@
       <trans-unit id="admin.adModerateError" datatype="html">
         <source>Could not moderate ad.</source>
         <target>No se pudo moderar el anuncio.</target>
+      </trans-unit>
+      <trans-unit id="admin.documentLinkError" datatype="html">
+        <source>Could not load document link.</source>
+        <target>No se pudo cargar el enlace del documento.</target>
       </trans-unit>
       <trans-unit id="admin.verificationApproved" datatype="html">
         <source>Verification approved.</source>
@@ -478,19 +506,39 @@
         <source>Verification</source>
         <target>Verificación</target>
       </trans-unit>
-      <trans-unit id="verification.noRequest" datatype="html">
-        <source> Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private. </source>
-        <target>La verificación requiere una foto con tu identificación legal y una selfie sosteniendo el código de referencia. Tus documentos permanecen privados.</target>
+      <trans-unit id="verification.verified" datatype="html">
+        <source>Your profile is verified.</source>
+        <target>Tu perfil está verificado.</target>
       </trans-unit>
       <trans-unit id="verification.reference" datatype="html">
-        <source>Reference code: <x id="INTERPOLATION" equiv-text="{{ verificationRequests()[0].reference_code }}" />
+        <source>Reference code: <x id="INTERPOLATION" equiv-text="{{ req.reference_code }}" />
         </source>
         <target>Código de referencia: <x id="INTERPOLATION" equiv-text="{{ verificationRequests()[0].reference_code }}" />
         </target>
       </trans-unit>
-      <trans-unit id="verification.verified" datatype="html">
-        <source>Your profile is verified.</source>
-        <target>Tu perfil está verificado.</target>
+      <trans-unit id="verification.uploadInstructions" datatype="html">
+        <source> Upload a photo of your legal ID and a selfie holding a handwritten sign with the reference code above. Documents stay private. </source>
+        <target>Sube una foto de tu identificación legal y una selfie sosteniendo un letrero manuscrito con el código de referencia de arriba. Los documentos permanecen privados.</target>
+      </trans-unit>
+      <trans-unit id="verification.uploadId" datatype="html">
+        <source>Upload legal ID</source>
+        <target>Subir identificación legal</target>
+      </trans-unit>
+      <trans-unit id="verification.idUploaded" datatype="html">
+        <source>ID document uploaded</source>
+        <target>Documento de identidad subido</target>
+      </trans-unit>
+      <trans-unit id="verification.uploadSelfie" datatype="html">
+        <source>Upload selfie with code</source>
+        <target>Subir selfie con el código</target>
+      </trans-unit>
+      <trans-unit id="verification.selfieUploaded" datatype="html">
+        <source>Selfie uploaded</source>
+        <target>Selfie subida</target>
+      </trans-unit>
+      <trans-unit id="verification.noRequest" datatype="html">
+        <source> Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private. </source>
+        <target>La verificación requiere una foto con tu identificación legal y una selfie sosteniendo el código de referencia. Tus documentos permanecen privados.</target>
       </trans-unit>
       <trans-unit id="verification.attestation" datatype="html">
         <source>I confirm I am 18+ and consent to identity/age verification and record keeping.</source>
@@ -634,6 +682,10 @@
         <source>Edit</source>
         <target>Editar</target>
       </trans-unit>
+      <trans-unit id="verification.uploadingOverlay" datatype="html">
+        <source>Uploading verification document, please wait...</source>
+        <target>Subiendo documento de verificación, espera por favor...</target>
+      </trans-unit>
       <trans-unit id="media.uploadingOverlay" datatype="html">
         <source>Uploading media, please wait...</source>
         <target>Subiendo contenido multimedia, espera por favor...</target>
@@ -649,6 +701,30 @@
       <trans-unit id="dashboard.profileSaveError" datatype="html">
         <source>Could not save profile.</source>
         <target>No se pudo guardar el perfil.</target>
+      </trans-unit>
+      <trans-unit id="verification.invalidImage" datatype="html">
+        <source>Please select an image file.</source>
+        <target>Selecciona un archivo de imagen.</target>
+      </trans-unit>
+      <trans-unit id="verification.fileTooLarge" datatype="html">
+        <source>Image must be 10 MB or smaller.</source>
+        <target>La imagen debe pesar 10 MB o menos.</target>
+      </trans-unit>
+      <trans-unit id="verification.idUploadedOk" datatype="html">
+        <source>ID document uploaded.</source>
+        <target>Documento de identidad subido.</target>
+      </trans-unit>
+      <trans-unit id="verification.selfieUploadedOk" datatype="html">
+        <source>Selfie uploaded.</source>
+        <target>Selfie subida.</target>
+      </trans-unit>
+      <trans-unit id="verification.storageNotConfigured" datatype="html">
+        <source>Private verification storage is not configured.</source>
+        <target>El almacenamiento privado de verificación no está configurado.</target>
+      </trans-unit>
+      <trans-unit id="verification.uploadError" datatype="html">
+        <source>Could not upload verification document. Check the file and storage configuration.</source>
+        <target>No se pudo subir el documento de verificación. Comprueba el archivo y la configuración de almacenamiento.</target>
       </trans-unit>
       <trans-unit id="verification.createError" datatype="html">
         <source>Could not create verification request.</source>

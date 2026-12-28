@@ -109,6 +109,8 @@ BUNNY_STORAGE_ZONE=your-zone
 BUNNY_API_KEY=your-key
 BUNNY_PULL_ZONE_URL=https://your-pull-zone.b-cdn.net
 BUNNY_PRIVATE_STORAGE_ZONE=your-private-zone
+BUNNY_PRIVATE_STORAGE_PASSWORD=your-private-zone-password
+BUNNY_PRIVATE_STORAGE_REGION=ny
 BUNNY_STORAGE_PASSWORD=your-storage-zone-password
 BUNNY_STORAGE_REGION=de
 FRONTEND_URL=http://localhost:4200
@@ -257,8 +259,11 @@ Minimum backend coverage: ranking contract/order, premium grant authorization, p
 ## Verification (MVP: manual admin review)
 
 - Models request verification via `POST /api/verification/requests` (attestation 18+/record-keeping required) and receive a one-time `reference_code`.
-- Verification flow requires a legal ID photo and a selfie holding the reference code, uploaded to a **private** storage zone (never the public Bunny pull zone). `BUNNY_PRIVATE_STORAGE_ZONE` is configured separately.
-- Admins review requests: `GET /api/admin/verification-requests?status=pending`, then `PATCH /api/admin/verification-requests/{id}` with `{ "action": "approve" | "reject", "decision_note": "..." }`.
+- Verification flow requires a legal ID photo and a selfie holding the reference code, uploaded to a **private** storage zone (never the public Bunny pull zone).
+  - Private storage needs its own Bunny Storage Zone with S3 compatibility enabled: set `BUNNY_PRIVATE_STORAGE_ZONE`, `BUNNY_PRIVATE_STORAGE_PASSWORD`, `BUNNY_PRIVATE_STORAGE_REGION` (`de`/`ny`/`sg`).
+  - `POST /api/verification/upload-sign` returns a presigned PUT URL for `verification/<model_id>/<uuid>-<filename>`; the browser uploads directly and calls `PATCH /api/verification/requests/{id}` with `id_document_ref` / `selfie_ref`.
+  - Dashboard shows upload controls for legal ID and selfie-with-code after a request is created (with blocking upload overlay).
+- Admins review requests: `GET /api/admin/verification-requests?status=pending`, can load short-lived presigned document links via `GET /api/admin/verification-requests/{id}/documents/{id_document|selfie}`, and decide via `PATCH /api/admin/verification-requests/{id}` with `{ "action": "approve" | "reject", "decision_note": "..." }`.
 - Approval sets `verification_status = verified`, `verified_at`, `age_verified_at` and records an `admin_audit_log` entry. Public ad responses include a `verified` badge flag (no private document data is exposed).
 - Publish policy: unverified models' ads are stored as `pending_review` until an admin publishes them (`PATCH /api/admin/ads/{id}`); verified models publish directly. All admin actions are audited.
 - Re-verification is planned: `verification_requests.kind` supports `reverification` and `expires_at` is available for scheduled expiry checks.

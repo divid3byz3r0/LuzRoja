@@ -1,15 +1,16 @@
 from datetime import datetime, timedelta, timezone
 
-from flask import g
+from flask import current_app, g
 from flask.views import MethodView
 from flask_smorest import Blueprint
 from sqlalchemy.orm import selectinload
-from werkzeug.exceptions import BadRequest, NotFound
+from werkzeug.exceptions import BadRequest, NotFound, ServiceUnavailable
 
 from app.admin.schemas import (
     AdminAdModerationSchema,
     AdminAdQuerySchema,
     AdminAuditLogSchema,
+    AdminDocumentUrlSchema,
     AdminModelSchema,
     AdminModelUpdateSchema,
     AdminVerificationDecisionSchema,
@@ -21,6 +22,7 @@ from app.admin.schemas import (
     PremiumGrantSchema,
 )
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
+from app.verification import service as verification_service
 from app.ads.schemas import AdSchema
 from app.ads.service import serialize_ad
 from app.auth.firebase import admin_required
@@ -251,6 +253,31 @@ class AdminVerificationRequestResource(MethodView):
             )
         db.session.commit()
         return request
+
+
+@blp.route("/verification-requests/<uuid:request_id>/documents/<string:kind>")
+class AdminVerificationDocumentResource(MethodView):
+    @admin_required
+    @blp.response(200, AdminDocumentUrlSchema)
+    def get(self, request_id, kind):
+        if kind not in ("id_document", "selfie"):
+            raise BadRequest("kind must be id_document or selfie")
+        request = db.session.get(VerificationRequest, request_id)
+        if not request:
+            raise NotFound("Verification request not found")
+        storage_key = request.id_document_ref if kind == "id_document" else request.selfie_ref
+        if not storage_key:
+            raise NotFound("Document not uploaded")
+        try:
+            url = verification_service.create_private_download_url(
+                storage_key=storage_key,
+                storage_zone=current_app.config.get("BUNNY_PRIVATE_STORAGE_ZONE"),
+                storage_password=current_app.config.get("BUNNY_PRIVATE_STORAGE_PASSWORD"),
+                storage_region=current_app.config.get("BUNNY_PRIVATE_STORAGE_REGION", "de"),
+            )
+        except RuntimeError as exc:
+            raise ServiceUnavailable(str(exc)) from exc
+        return {"url": url, "expires_in": 300}
 
 
 @blp.route("/audit-log")

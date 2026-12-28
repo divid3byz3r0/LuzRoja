@@ -150,12 +150,38 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
                     <div>
                       <strong>{{ req.model_display_name }} ({{ req.model_email }})</strong>
                       <p class="muted"><span i18n="@@admin.codeLabel">Code:</span> {{ req.reference_code }}</p>
-                      @if (req.id_document_ref) {
-                        <p class="muted small"><span i18n="@@admin.idLabel">ID:</span> {{ req.id_document_ref }}</p>
-                      }
-                      @if (req.selfie_ref) {
-                        <p class="muted small"><span i18n="@@admin.selfieLabel">Selfie:</span> {{ req.selfie_ref }}</p>
-                      }
+                      <p class="doc-links">
+                        @if (req.id_document_ref) {
+                          <span class="doc-link">
+                            <span i18n="@@admin.idLabel">ID:</span>
+                            @if (documentUrls()[req.id + ':id_document']; as url) {
+                              <a [href]="url" target="_blank" rel="noopener" i18n="@@admin.openId">Open ID document</a>
+                            } @else {
+                              <button type="button" class="link-btn" (click)="loadDocumentUrl(req.id, 'id_document')" i18n="@@admin.loadId">Load ID link</button>
+                            }
+                          </span>
+                        }
+                        @if (req.selfie_ref) {
+                          <span class="doc-link">
+                            <span i18n="@@admin.selfieLabel">Selfie:</span>
+                            @if (documentUrls()[req.id + ':selfie']; as url) {
+                              <a [href]="url" target="_blank" rel="noopener" i18n="@@admin.openSelfie">Open selfie</a>
+                            } @else {
+                              <button type="button" class="link-btn" (click)="loadDocumentUrl(req.id, 'selfie')" i18n="@@admin.loadSelfie">Load selfie link</button>
+                            }
+                          </span>
+                        }
+                      </p>
+                      <label class="sr-only-label" [attr.for]="'decision-note-' + req.id" i18n="@@admin.decisionNote">Decision note</label>
+                      <input
+                        [id]="'decision-note-' + req.id"
+                        type="text"
+                        class="decision-note"
+                        placeholder="Optional note for the model"
+                        i18n-placeholder="@@admin.decisionNotePlaceholder"
+                        [value]="decisionNotes()[req.id] || ''"
+                        (input)="setDecisionNote(req.id, $any($event.target).value)"
+                      />
                     </div>
                     <div class="actions">
                       <button type="button" class="btn small-btn" (click)="decideVerification(req.id, 'approve')" i18n="@@admin.approve">Approve</button>
@@ -256,6 +282,13 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
     .row { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
     .row p { margin: 0.25rem 0 0; }
     .actions { display: flex; gap: 0.5rem; }
+    .doc-links { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.35rem 0 0; font-size: 0.82rem; }
+    .doc-link { display: inline-flex; gap: 0.35rem; align-items: center; }
+    .doc-link a { color: #fff; text-decoration: underline; }
+    .link-btn { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 4px; padding: 0.25rem 0.5rem; cursor: pointer; font-size: 0.78rem; }
+    .link-btn:hover { border-color: var(--accent); }
+    .decision-note { margin-top: 0.4rem; }
+    .sr-only-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     .small-btn { padding: 0.5rem 0.75rem; min-height: 36px; font-size: 0.85rem; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -280,6 +313,8 @@ export class AdminPageComponent {
   readonly pending = signal<Comment[]>([]);
   readonly models = signal<AdminModel[]>([]);
   readonly verificationRequests = signal<AdminVerificationRequest[]>([]);
+  readonly documentUrls = signal<Record<string, string>>({});
+  readonly decisionNotes = signal<Record<string, string>>({});
   readonly error = signal<string | null>(null);
   readonly actionMsg = signal<string | null>(null);
   readonly grantSaving = signal(false);
@@ -341,6 +376,8 @@ export class AdminPageComponent {
         this.pending.set(pending);
         this.models.set(models);
         this.verificationRequests.set(verification);
+        this.documentUrls.set({});
+        this.decisionNotes.set({});
       },
       error: () => this.error.set($localize`:@@admin.loadDataError:Could not load admin data.`),
     });
@@ -401,9 +438,22 @@ export class AdminPageComponent {
     });
   }
 
+  setDecisionNote(requestId: string, value: string): void {
+    this.decisionNotes.update((notes) => ({ ...notes, [requestId]: value }));
+  }
+
+  loadDocumentUrl(requestId: string, kind: 'id_document' | 'selfie'): void {
+    this.error.set(null);
+    this.admin.getVerificationDocumentUrl(requestId, kind).subscribe({
+      next: ({ url }) => this.documentUrls.update((urls) => ({ ...urls, [`${requestId}:${kind}`]: url })),
+      error: () => this.error.set($localize`:@@admin.documentLinkError:Could not load document link.`),
+    });
+  }
+
   decideVerification(requestId: string, action: 'approve' | 'reject'): void {
     this.actionMsg.set(null);
-    this.admin.decideVerification(requestId, action).subscribe({
+    const decisionNote = this.decisionNotes()[requestId] || undefined;
+    this.admin.decideVerification(requestId, action, decisionNote).subscribe({
       next: () => {
         this.actionMsg.set(action === 'approve' ? $localize`:@@admin.verificationApproved:Verification approved.` : $localize`:@@admin.verificationRejected:Verification rejected.`);
         this.loadAdminData();

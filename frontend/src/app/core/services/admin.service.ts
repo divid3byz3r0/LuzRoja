@@ -70,4 +70,10 @@ export class AdminService {
       decision_note: decisionNote || null,
     });
   }
+
+  getVerificationDocumentUrl(requestId: string, kind: 'id_document' | 'selfie'): Observable<{ url: string; expires_in: number }> {
+    return this.http.get<{ url: string; expires_in: number }>(
+      `${environment.apiUrl}/admin/verification-requests/${requestId}/documents/${kind}`
+    );
+  }
 }

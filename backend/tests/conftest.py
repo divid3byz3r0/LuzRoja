@@ -29,6 +29,9 @@ def flask_app():
     class TestConfig(Config):
         TESTING = True
         SQLALCHEMY_DATABASE_URI = url_str
+        BUNNY_PRIVATE_STORAGE_ZONE = "test-private"
+        BUNNY_PRIVATE_STORAGE_PASSWORD = "test-private-password"
+        BUNNY_PRIVATE_STORAGE_REGION = "ny"
 
     from app import create_app
     from app.extensions import db

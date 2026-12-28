@@ -108,3 +108,8 @@ class AdminAuditLogSchema(Schema):
     entity_id = fields.String()
     details = fields.Dict()
     created_at = fields.DateTime()
+
+
+class AdminDocumentUrlSchema(Schema):
+    url = fields.String()
+    expires_in = fields.Integer()

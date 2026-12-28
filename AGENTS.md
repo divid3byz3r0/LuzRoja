@@ -165,7 +165,7 @@ docker compose -f infra/docker-compose.prod.yml logs -f
 - Category is a **model** attribute (self-identified: Female/Male/Trans); admin changes are audit-logged.
 - Location is an **ad** attribute (`country_code` + `city_id`), required when `status = published`.
 - Unverified models' published ads become `pending_review`; verified models publish directly.
-- Verification documents/selfies are private (never public pull zone); admin decisions are audited.
+- Verification documents/selfies are private (Bunny private storage zone with S3 presigned PUT/GET, never public pull zone); admin decisions are audited.
 - Frontend i18n uses Angular built-in i18n (`src/locale/messages.xlf`, `messages.es.xlf`) with `/en/` and `/es/` builds served by `frontend/server-wrapper.mjs`.
 - Frontend renders SSG/dynamic pages via SSR; do not re-enable blanket prerender for pages that depend on live API data.
 - `preferred_category` and `locale` cookies drive root redirects in the SSR wrapper.

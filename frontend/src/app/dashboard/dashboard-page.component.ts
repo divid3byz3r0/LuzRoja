@@ -9,6 +9,7 @@ import { LocationsService } from '../core/services/locations.service';
 import { UserService } from '../core/services/user.service';
 import { VerificationService } from '../core/services/verification.service';
 import { LabelsService } from '../core/services/labels.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MediaService } from '../core/services/media.service';
 import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, MediaItem, VerificationRequest } from '../core/services/api.types';
 
@@ -106,24 +107,51 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
             </form>
 
             <h2 class="section-title" i18n="@@verification.title">Verification</h2>
-            @if (verificationRequests().length === 0) {
-              <p class="muted" i18n="@@verification.noRequest">
-                Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private.
-              </p>
-            } @else {
-              <div class="verification-box">
-                <p class="badge">{{ labels.requestStatus(verificationRequests()[0].status) }}</p>
-                @if (verificationRequests()[0].reference_code) {
-                  <p i18n="@@verification.reference">Reference code: {{ verificationRequests()[0].reference_code }}</p>
-                }
-                @if (verificationRequests()[0].decision_note) {
-                  <p class="muted">{{ verificationRequests()[0].decision_note }}</p>
-                }
-              </div>
-            }
             @if (profile()?.verified) {
               <p class="ok-text" i18n="@@verification.verified">Your profile is verified.</p>
             } @else {
+              @if (activeVerification(); as req) {
+              <div class="verification-box">
+                <p class="badge">{{ labels.requestStatus(req.status) }}</p>
+                <p i18n="@@verification.reference">Reference code: {{ req.reference_code }}</p>
+                <p class="muted small" i18n="@@verification.uploadInstructions">
+                  Upload a photo of your legal ID and a selfie holding a handwritten sign with the reference code above. Documents stay private.
+                </p>
+              </div>
+              <div class="verification-upload-row">
+                <div class="verification-upload-item">
+                  <input id="verify-id-upload" type="file" accept="image/*" class="sr-only-input" (change)="onVerificationFileSelected($event, 'id_document')" [disabled]="verificationUploading()" />
+                  <label for="verify-id-upload" class="btn btn-secondary" [class.disabled]="verificationUploading()" i18n="@@verification.uploadId">Upload legal ID</label>
+                  @if (req.id_document_ref) {
+                    <p class="ok-text small" i18n="@@verification.idUploaded">ID document uploaded</p>
+                  }
+                </div>
+                <div class="verification-upload-item">
+                  <input id="verify-selfie-upload" type="file" accept="image/*" class="sr-only-input" (change)="onVerificationFileSelected($event, 'selfie')" [disabled]="verificationUploading()" />
+                  <label for="verify-selfie-upload" class="btn btn-secondary" [class.disabled]="verificationUploading()" i18n="@@verification.uploadSelfie">Upload selfie with code</label>
+                  @if (req.selfie_ref) {
+                    <p class="ok-text small" i18n="@@verification.selfieUploaded">Selfie uploaded</p>
+                  }
+                </div>
+              </div>
+              @if (verificationUploadOk()) {
+                <p class="ok-text">{{ verificationUploadOk() }}</p>
+              }
+              @if (verificationError()) {
+                <p class="error-text">{{ verificationError() }}</p>
+              }
+              } @else {
+                <p class="muted" i18n="@@verification.noRequest">
+                Verification requires a photo with your legal ID and a selfie holding the reference code. Your documents stay private.
+              </p>
+              @if (latestVerification(); as latest) {
+                <div class="verification-box">
+                  <p class="badge">{{ labels.requestStatus(latest.status) }}</p>
+                  @if (latest.decision_note) {
+                    <p class="muted">{{ latest.decision_note }}</p>
+                  }
+                </div>
+              }
               <label class="checkbox-row">
                 <input type="checkbox" [checked]="attestation()" (change)="attestation.set($any($event.target).checked)" />
                 <span i18n="@@verification.attestation">I confirm I am 18+ and consent to identity/age verification and record keeping.</span>
@@ -134,6 +162,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
               <button type="button" class="btn" [disabled]="!attestation() || verificationPending()" (click)="requestVerification()">
                 @if (verificationPending()) {<span i18n="@@verification.submitting">Submitting...</span>} @else {<span i18n="@@verification.requestButton">Request verification</span>}
               </button>
+              }
             }
           </div>
           <div class="card panel">
@@ -266,11 +295,11 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
         </div>
       }
 
-      @if (mediaUploading()) {
+      @if (mediaUploading() || verificationUploading()) {
         <div class="upload-overlay" role="status" aria-live="polite" aria-busy="true">
           <div class="upload-spinner-box card">
             <span class="spinner" aria-hidden="true"></span>
-            <p i18n="@@media.uploadingOverlay">Uploading media, please wait...</p>
+            <p>{{ uploadingMessage() }}</p>
           </div>
         </div>
       }
@@ -326,6 +355,8 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     button[disabled] { opacity: 0.6; cursor: not-allowed; }
     .checkbox-row { display: flex; gap: 0.5rem; align-items: start; font-size: 0.85rem; }
     .verification-box { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; }
+    .verification-upload-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .verification-upload-item { display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start; }
     .error-text { color: #ff8a8a; font-size: 0.85rem; margin: 0.35rem 0 0; }
     .ok-text { color: #8affb0; font-size: 0.85rem; margin: 0.35rem 0 0; }
     @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
@@ -352,6 +383,8 @@ export class DashboardPageComponent {
   readonly verificationRequests = signal<VerificationRequest[]>([]);
   readonly verificationPending = signal(false);
   readonly verificationError = signal<string | null>(null);
+  readonly verificationUploading = signal(false);
+  readonly verificationUploadOk = signal<string | null>(null);
   readonly attestation = signal(false);
   readonly editingAdId = signal<string | null>(null);
   readonly countries = signal<LocationCountry[]>([]);
@@ -378,6 +411,17 @@ export class DashboardPageComponent {
 
   readonly photos = computed(() => this.media().filter((m) => m.type === 'photo'));
   readonly videos = computed(() => this.media().filter((m) => m.type === 'video'));
+  readonly activeVerification = computed(() => this.verificationRequests().find((r) => r.status === 'pending') ?? null);
+  readonly latestVerification = computed(() => this.verificationRequests()[0] ?? null);
+  readonly uploadingMessage = computed(() => {
+    if (this.verificationUploading()) {
+      return $localize`:@@verification.uploadingOverlay:Uploading verification document, please wait...`;
+    }
+    if (this.mediaUploading()) {
+      return $localize`:@@media.uploadingOverlay:Uploading media, please wait...`;
+    }
+    return '';
+  });
 
   readonly formCities = computed<LocationCity[]>(() => {
     const code = this.selectedCountryCode();
@@ -475,6 +519,52 @@ export class DashboardPageComponent {
       },
       error: () => this.profileOk.set($localize`:@@dashboard.profileSaveError:Could not save profile.`),
     });
+  }
+
+  async onVerificationFileSelected(event: Event, kind: 'id_document' | 'selfie'): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    const request = this.activeVerification();
+    if (!file || !request) return;
+
+    this.verificationError.set(null);
+    this.verificationUploadOk.set(null);
+    if (!file.type.startsWith('image/')) {
+      this.verificationError.set($localize`:@@verification.invalidImage:Please select an image file.`);
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      this.verificationError.set($localize`:@@verification.fileTooLarge:Image must be 10 MB or smaller.`);
+      return;
+    }
+
+    this.verificationUploading.set(true);
+    try {
+      const signed = await firstValueFrom(
+        this.verification.uploadSign(kind, file.name, file.type || 'image/jpeg')
+      );
+      await firstValueFrom(this.verification.uploadToSignedUrl(signed, file));
+      const payload = kind === 'id_document'
+        ? { id_document_ref: signed.storage_key }
+        : { selfie_ref: signed.storage_key };
+      const updated = await firstValueFrom(this.verification.updateRequest(request.id, payload));
+      this.verificationRequests.update((list) => list.map((r) => (r.id === updated.id ? updated : r)));
+      this.verificationUploadOk.set(
+        kind === 'id_document'
+          ? $localize`:@@verification.idUploadedOk:ID document uploaded.`
+          : $localize`:@@verification.selfieUploadedOk:Selfie uploaded.`
+      );
+    } catch (err) {
+      const status = err instanceof HttpErrorResponse ? err.status : 0;
+      this.verificationError.set(
+        status === 503
+          ? $localize`:@@verification.storageNotConfigured:Private verification storage is not configured.`
+          : $localize`:@@verification.uploadError:Could not upload verification document. Check the file and storage configuration.`
+      );
+    } finally {
+      this.verificationUploading.set(false);
+    }
   }
 
   requestVerification(): void {

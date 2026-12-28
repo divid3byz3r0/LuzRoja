@@ -1,14 +1,14 @@
 import secrets
-import uuid
 
 from flask import current_app, g
 from flask.views import MethodView
 from flask_smorest import Blueprint
-from werkzeug.exceptions import BadRequest, Conflict, Forbidden, NotFound
+from werkzeug.exceptions import BadRequest, Conflict, Forbidden, NotFound, ServiceUnavailable
 
 from app.auth.firebase import firebase_auth_required
 from app.extensions import db
 from app.models.verification_request import VerificationRequest
+from app.verification import service as verification_service
 from app.verification.schemas import (
     VerificationRequestCreateSchema,
     VerificationRequestSchema,
@@ -98,13 +98,29 @@ class VerificationUploadSignResource(MethodView):
     @blp.response(200, VerificationUploadSignResponseSchema)
     def post(self, payload):
         """Sign a private verification upload. Files must never enter the public pull zone."""
-        zone = current_app.config.get("BUNNY_PRIVATE_STORAGE_ZONE") or "private-verification"
-        safe_name = payload["filename"].replace("/", "_").replace("\\", "_")
-        storage_key = f"verification/{g.current_model.id}/{uuid.uuid4()}/{safe_name}"
+        pending = db.session.scalar(
+            db.select(VerificationRequest).where(
+                VerificationRequest.model_id == g.current_model.id,
+                VerificationRequest.status == "pending",
+            )
+        )
+        if not pending:
+            raise BadRequest("Create a verification request before uploading documents")
+        try:
+            upload = verification_service.create_private_upload(
+                model_id=str(g.current_model.id),
+                filename=payload["filename"],
+                content_type=payload["content_type"],
+                storage_zone=current_app.config.get("BUNNY_PRIVATE_STORAGE_ZONE"),
+                storage_password=current_app.config.get("BUNNY_PRIVATE_STORAGE_PASSWORD"),
+                storage_region=current_app.config.get("BUNNY_PRIVATE_STORAGE_REGION", "de"),
+            )
+        except RuntimeError as exc:
+            raise ServiceUnavailable(str(exc)) from exc
         return {
-            "upload_url": f"https://storage.bunnycdn.com/{zone}/{storage_key}",
-            "method": "PUT",
-            "headers": {"Content-Type": payload["content_type"], "AccessKey": "<signed-by-server>"},
-            "storage_key": storage_key,
-            "expires_in": 300,
+            "upload_url": upload.upload_url,
+            "method": upload.method,
+            "headers": upload.headers,
+            "storage_key": upload.storage_key,
+            "expires_in": upload.expires_in,
         }
