@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
+import { SeoService } from '../../core/services/seo.service';
 
 @Component({
   selector: 'app-legal-page',
@@ -135,4 +136,19 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class LegalPageComponent {
   readonly page = input<string>('terms');
+  private readonly seo = inject(SeoService);
+
+  constructor() {
+    effect(() => {
+      const descriptions: Record<string, string> = {
+        terms: $localize`:@@seo.legalTermsDescription:Terms of Service for the Luz Roja platform.`,
+        privacy: $localize`:@@seo.legalPrivacyDescription:Privacy Policy for the Luz Roja platform.`,
+        dmca: $localize`:@@seo.legalDmcaDescription:Copyright and DMCA policy for the Luz Roja platform.`,
+      };
+      this.seo.setPage({
+        description: descriptions[this.page()] || '',
+        robots: 'index,follow',
+      });
+    });
+  }
 }

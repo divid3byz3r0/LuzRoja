@@ -10,6 +10,7 @@ import { LocationsService } from '../core/services/locations.service';
 import { UserService } from '../core/services/user.service';
 import { VerificationService } from '../core/services/verification.service';
 import { LabelsService } from '../core/services/labels.service';
+import { SeoService } from '../core/services/seo.service';
 import { MediaService } from '../core/services/media.service';
 import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, MediaItem, VerificationRequest } from '../core/services/api.types';
 
@@ -412,6 +413,7 @@ export class DashboardPageComponent {
   private readonly users = inject(UserService);
   private readonly verification = inject(VerificationService);
   private readonly mediaService = inject(MediaService);
+  private readonly seo = inject(SeoService);
   private readonly fb = inject(NonNullableFormBuilder);
   readonly labels = inject(LabelsService);
 
@@ -478,6 +480,10 @@ export class DashboardPageComponent {
   });
 
   constructor() {
+    this.seo.setPage({
+      description: $localize`:@@seo.dashboardDescription:Manage your Luz Roja profile, gallery, verification and ads.`,
+      robots: 'noindex,nofollow',
+    });
     this.adForm.controls.country_code.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((code) => this.selectedCountryCode.set(code));

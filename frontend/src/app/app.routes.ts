@@ -1,30 +1,40 @@
 import { Routes } from '@angular/router';
 import { AdCategory } from './core/services/api.types';
 
+const loadListings = () =>
+  import('./public/listings/listings-page.component').then((m) => m.ListingsPageComponent);
+
+const CATEGORY_BY_SLUG: Record<string, AdCategory> = {
+  women: 'female',
+  men: 'male',
+  trans: 'trans',
+};
+
+const categoryRoutes: Routes = Object.entries(CATEGORY_BY_SLUG).flatMap(([slug, category]) => [
+  {
+    path: slug,
+    data: { category },
+    loadComponent: loadListings,
+  },
+  {
+    path: `${slug}/:country`,
+    data: { category },
+    loadComponent: loadListings,
+  },
+  {
+    path: `${slug}/:country/:city`,
+    data: { category },
+    loadComponent: loadListings,
+  },
+]);
+
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
     redirectTo: 'women',
   },
-  {
-    path: 'women',
-    data: { category: 'female' as AdCategory },
-    loadComponent: () => import('./public/listings/listings-page.component').then((m) => m.ListingsPageComponent),
-    title: $localize`:@@route.women:Luz Roja — Women`,
-  },
-  {
-    path: 'men',
-    data: { category: 'male' as AdCategory },
-    loadComponent: () => import('./public/listings/listings-page.component').then((m) => m.ListingsPageComponent),
-    title: $localize`:@@route.men:Luz Roja — Men`,
-  },
-  {
-    path: 'trans',
-    data: { category: 'trans' as AdCategory },
-    loadComponent: () => import('./public/listings/listings-page.component').then((m) => m.ListingsPageComponent),
-    title: $localize`:@@route.trans:Luz Roja — Trans`,
-  },
+  ...categoryRoutes,
   {
     path: 'ads/:id',
     loadComponent: () => import('./public/ad-detail/ad-detail-page.component').then((m) => m.AdDetailPageComponent),

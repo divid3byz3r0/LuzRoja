@@ -7,6 +7,7 @@ import { AdminService, PremiumGrantPayload } from '../core/services/admin.servic
 import { UserService } from '../core/services/user.service';
 import { LabelsService } from '../core/services/labels.service';
 import { LocationsService } from '../core/services/locations.service';
+import { SeoService } from '../core/services/seo.service';
 import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, AdminVerificationRequest, AuditLogEntry, Comment, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
 
 @Component({
@@ -583,6 +584,7 @@ export class AdminPageComponent {
   private readonly admin = inject(AdminService);
   private readonly users = inject(UserService);
   private readonly locationsService = inject(LocationsService);
+  private readonly seo = inject(SeoService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly locale = inject(LOCALE_ID);
   readonly labels = inject(LabelsService);
@@ -636,6 +638,10 @@ export class AdminPageComponent {
   });
 
   constructor() {
+    this.seo.setPage({
+      description: $localize`:@@seo.adminDescription:Luz Roja platform administration.`,
+      robots: 'noindex,nofollow',
+    });
     this.locationsService.getLocations().subscribe({
       next: (countries) => this.countries.set(countries),
       error: () => this.countries.set([]),

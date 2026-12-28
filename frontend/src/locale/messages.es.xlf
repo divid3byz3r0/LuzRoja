@@ -422,6 +422,10 @@
         <source>Granting...</source>
         <target>Concediendo...</target>
       </trans-unit>
+      <trans-unit id="seo.adminDescription" datatype="html">
+        <source>Luz Roja platform administration.</source>
+        <target>Administración de la plataforma Luz Roja.</target>
+      </trans-unit>
       <trans-unit id="admin.loadProfileError" datatype="html">
         <source>Could not load your profile.</source>
         <target>No se pudo cargar tu perfil.</target>
@@ -577,18 +581,6 @@
       <trans-unit id="locale.switchToSpanish" datatype="html">
         <source>Switch to Spanish</source>
         <target>Cambiar a español</target>
-      </trans-unit>
-      <trans-unit id="route.women" datatype="html">
-        <source>Luz Roja — Women</source>
-        <target>Luz Roja — Mujeres</target>
-      </trans-unit>
-      <trans-unit id="route.men" datatype="html">
-        <source>Luz Roja — Men</source>
-        <target>Luz Roja — Hombres</target>
-      </trans-unit>
-      <trans-unit id="route.trans" datatype="html">
-        <source>Luz Roja — Trans</source>
-        <target>Luz Roja — Trans</target>
       </trans-unit>
       <trans-unit id="route.adDetail" datatype="html">
         <source>Luz Roja — Ad</source>
@@ -1034,6 +1026,10 @@
         <source>Uploading media, please wait...</source>
         <target>Subiendo contenido multimedia, espera por favor...</target>
       </trans-unit>
+      <trans-unit id="seo.dashboardDescription" datatype="html">
+        <source>Manage your Luz Roja profile, gallery, verification and ads.</source>
+        <target>Gestiona tu perfil, galería, verificación y anuncios en Luz Roja.</target>
+      </trans-unit>
       <trans-unit id="dashboard.loadAdsError" datatype="html">
         <source>Could not load your ads.</source>
         <target>No se pudieron cargar tus anuncios.</target>
@@ -1378,6 +1374,10 @@
         <source>Eyes</source>
         <target>Ojos</target>
       </trans-unit>
+      <trans-unit id="seo.adFallback" datatype="html">
+        <source>View this profile on Luz Roja.</source>
+        <target>Mira este perfil en Luz Roja.</target>
+      </trans-unit>
       <trans-unit id="adDetail.loadError" datatype="html">
         <source>The profile may not exist or the API is offline.</source>
         <target>El perfil puede no existir o la API no está disponible.</target>
@@ -1550,6 +1550,18 @@
         <source> Send copyright notices through the platform's private support channel; the designated agent's postal address and email are provided to rights holders on request. This page is a template and should be reviewed by legal counsel before launch. </source>
         <target>Envía los avisos de derechos de autor mediante el canal de soporte privado de la plataforma; la dirección postal y el correo del agente designado se facilitan a los titulares de derechos que lo soliciten. Esta página es una plantilla y debe ser revisada por un asesor legal antes del lanzamiento.</target>
       </trans-unit>
+      <trans-unit id="seo.legalTermsDescription" datatype="html">
+        <source>Terms of Service for the Luz Roja platform.</source>
+        <target>Términos del servicio de la plataforma Luz Roja.</target>
+      </trans-unit>
+      <trans-unit id="seo.legalPrivacyDescription" datatype="html">
+        <source>Privacy Policy for the Luz Roja platform.</source>
+        <target>Política de privacidad de la plataforma Luz Roja.</target>
+      </trans-unit>
+      <trans-unit id="seo.legalDmcaDescription" datatype="html">
+        <source>Copyright and DMCA policy for the Luz Roja platform.</source>
+        <target>Política de derechos de autor y DMCA de la plataforma Luz Roja.</target>
+      </trans-unit>
       <trans-unit id="home.heroEyebrow" datatype="html">
         <source>Premium visibility. Private control.</source>
         <target>Visibilidad premium. Control privado.</target>
@@ -1639,6 +1651,22 @@
       <trans-unit id="listings.viewProfile" datatype="html">
         <source> View profile </source>
         <target>Ver perfil</target>
+      </trans-unit>
+      <trans-unit id="seo.listingsDescription" datatype="html">
+        <source>Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.</source>
+        <target>Explora perfiles clasificados y moderados en Luz Roja. Descubre modelos por ciudad y país.</target>
+      </trans-unit>
+      <trans-unit id="route.women" datatype="html">
+        <source>Luz Roja — Women</source>
+        <target>Luz Roja — Mujeres</target>
+      </trans-unit>
+      <trans-unit id="route.men" datatype="html">
+        <source>Luz Roja — Men</source>
+        <target>Luz Roja — Hombres</target>
+      </trans-unit>
+      <trans-unit id="route.trans" datatype="html">
+        <source>Luz Roja — Trans</source>
+        <target>Luz Roja — Trans</target>
       </trans-unit>
       <trans-unit id="listings.loadError" datatype="html">
         <source>The API may be offline. Please try again shortly.</source>

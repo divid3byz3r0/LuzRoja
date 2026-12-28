@@ -258,6 +258,10 @@ $COMPOSE up -d --force-recreate --no-build --remove-orphans
   Ensure backend service account and frontend config point to the same Firebase project.
 - **Bunny:** public storage zone (`luzroja-media`) + private zone (`luzroja-private`),
   both with S3 compatibility enabled; set passwords/regions in `backend/.env`.
+- **Google Search Console / Bing Webmaster Tools:** after TLS works, submit
+  `https://luzroja.vip/sitemap.xml`. Confirm `https://luzroja.vip/robots.txt`
+  returns the sitemap directive and disallows `/dashboard` + `/admin`.
+  `PUBLIC_SITE_URL` defaults to `https://luzroja.vip` in compose (override in `infra/.env` if domain changes).
 - **Stripe not used** in MVP (manual premium grants).
 
 ## Security checklist

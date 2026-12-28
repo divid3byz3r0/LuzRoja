@@ -58,6 +58,131 @@ app.use('/api', (req, res, next) => {
   req.pipe(proxyReq);
 });
 
+const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://luzroja.vip').replace(/\/$/, '');
+
+function xmlEscape(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function urlEntry(pathname, lastmod) {
+  const en = `${siteUrl}/en${pathname}`;
+  const es = `${siteUrl}/es${pathname}`;
+  const alternate = (hrefLocale, href) => `<xhtml:link rel="alternate" hreflang="${hrefLocale}" href="${xmlEscape(href)}"/>`;
+  const lastmodXml = lastmod ? `<lastmod>${xmlEscape(lastmod)}</lastmod>` : '';
+  return locales
+    .map((locale) => {
+      const loc = `${siteUrl}/${locale}${pathname}`;
+      return (
+        `<url><loc>${xmlEscape(loc)}</loc>${lastmodXml}` +
+        `${alternate('en', en)}${alternate('es', es)}${alternate('x-default', en)}</url>`
+      );
+    })
+    .join('\n');
+}
+
+async function fetchJson(path) {
+  const res = await fetch(`${internalApiUrl}${path}`, { signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fetchPublishedAds() {
+  const items = [];
+  for (let page = 1; page <= 50; page++) {
+    const data = await fetchJson(`/api/ads/?status=published&page=${page}&pageSize=100`);
+    const batch = Array.isArray(data.items) ? data.items : [];
+    items.push(...batch);
+    if (batch.length === 0 || items.length >= (data.total || 0)) break;
+  }
+  return items;
+}
+
+async function fetchLocations() {
+  try {
+    const data = await fetchJson('/api/locations/');
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+let sitemapCache = { xml: null, expiresAt: 0 };
+
+async function buildSitemap() {
+  const now = Date.now();
+  if (sitemapCache.xml && sitemapCache.expiresAt > now) return sitemapCache.xml;
+  const baseEntries = [];
+  for (const category of ['women', 'men', 'trans']) {
+    baseEntries.push(urlEntry(`/${category}/`));
+  }
+  const locations = await fetchLocations();
+  for (const country of locations) {
+    const code = String(country.code || '').toLowerCase();
+    if (!code) continue;
+    for (const category of ['women', 'men', 'trans']) {
+      baseEntries.push(urlEntry(`/${category}/${code}/`));
+      for (const city of country.cities || []) {
+        const slug = String(city.slug || '').toLowerCase();
+        if (!slug) continue;
+        baseEntries.push(urlEntry(`/${category}/${code}/${slug}/`));
+      }
+    }
+  }
+  for (const legal of ['legal/terms', 'legal/privacy', 'legal/dmca']) {
+    baseEntries.push(urlEntry(`/${legal}`));
+  }
+  let ads = [];
+  try {
+    ads = await fetchPublishedAds();
+  } catch {
+    ads = [];
+  }
+  const adEntries = ads.map((ad) => urlEntry(`/ads/${ad.id}`, ad.updated_at || ad.created_at));
+  const xml =
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
+    [...baseEntries, ...adEntries].join('\n') +
+    `\n</urlset>\n`;
+  sitemapCache = { xml, expiresAt: now + 10 * 60 * 1000 };
+  return xml;
+}
+
+app.get('/robots.txt', (req, res) => {
+  res
+    .type('text/plain')
+    .set('Cache-Control', 'public, max-age=3600')
+    .send(
+      [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /en/dashboard',
+        'Disallow: /es/dashboard',
+        'Disallow: /en/admin',
+        'Disallow: /es/admin',
+        'Disallow: /dashboard',
+        'Disallow: /admin',
+        `Sitemap: ${siteUrl}/sitemap.xml`,
+        '',
+      ].join('\n')
+    );
+});
+
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const xml = await buildSitemap();
+    res.type('application/xml').set('Cache-Control', 'public, max-age=600').send(xml);
+  } catch (err) {
+    console.error('sitemap generation failed', err);
+    res.status(500).type('text/plain').send('Sitemap unavailable');
+  }
+});
+
 function parseCookie(header) {
   const out = {};
   for (const part of (header || '').split(';')) {

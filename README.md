@@ -318,6 +318,13 @@ Firebase web config is public client config (not a server secret), but it is sti
 - Suspended accounts cannot use authenticated APIs (403), and their public ads, gallery media, comments, contact endpoint, and profile are hidden from public endpoints.
 - The admin Models table has Suspend/Reactivate controls; the Reports queue shows the reported content owner with a **Suspend owner** shortcut.
 
+## SEO
+
+- **Dynamic `sitemap.xml` and `robots.txt`** served by the frontend SSR wrapper (`server-wrapper.mjs`), using `PUBLIC_SITE_URL` (default `https://luzroja.vip`). The sitemap includes category pages (`/en|es/women|men|trans/`, plus every seeded country/city landing URL), legal pages, and all published ad detail pages, with `hreflang` alternates.
+- **Clean landing URLs:** `/en|es/{women|men|trans}/{country}/{city}/` (e.g. `/en/women/mx/mexico-city/`); filter selects navigate to these paths.
+- **SSR head tags:** localized titles/descriptions, Open Graph/Twitter metas, canonical + en/es/x-default hreflang links; dashboard/admin are `noindex,nofollow`.
+- Submit `https://luzroja.vip/sitemap.xml` in Google Search Console and Bing Webmaster Tools after launch; verify `robots.txt` points to the sitemap.
+
 ## Reporting, Media Moderation & Legal Pages
 
 - **Reports:** guests can report ads/comments (`POST /api/reports/`, rate-limited); admins review in the admin **Reports** queue (`GET/PATCH /api/admin/reports`).

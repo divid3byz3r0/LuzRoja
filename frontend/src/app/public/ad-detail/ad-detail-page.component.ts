@@ -10,6 +10,7 @@ import { CommentsService } from '../../core/services/comments.service';
 import { LabelsService } from '../../core/services/labels.service';
 import { MediaService } from '../../core/services/media.service';
 import { ReportsService } from '../../core/services/reports.service';
+import { SeoService } from '../../core/services/seo.service';
 import { UserService } from '../../core/services/user.service';
 import { Ad, AdCategory, AdContact, Comment, CurrentUser, MediaItem } from '../../core/services/api.types';
 
@@ -338,6 +339,7 @@ export class AdDetailPageComponent {
   private readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
   private readonly reportsService = inject(ReportsService);
+  private readonly seo = inject(SeoService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly platformId = inject(PLATFORM_ID);
   readonly labels = inject(LabelsService);
@@ -417,6 +419,18 @@ export class AdDetailPageComponent {
     effect(() => {
       const adId = this.id();
       if (adId) this.load(adId);
+    });
+
+    effect(() => {
+      const ad = this.ad();
+      if (!ad) return;
+      const fallback = $localize`:@@seo.adFallback:View this profile on Luz Roja.`;
+      const description = (ad.description || '').trim().slice(0, 160) || fallback;
+      this.seo.setPage({
+        title: `${ad.title} — Luz Roja`,
+        description,
+        robots: ad.status === 'published' ? 'index,follow' : 'noindex,nofollow',
+      });
     });
 
     effect(() => {

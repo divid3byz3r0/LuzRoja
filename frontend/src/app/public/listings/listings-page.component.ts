@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, effect, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { merge } from 'rxjs';
 import { AdsService } from '../../core/services/ads.service';
 import { LocationsService } from '../../core/services/locations.service';
 import { LabelsService } from '../../core/services/labels.service';
+import { SeoService } from '../../core/services/seo.service';
 import { Ad, AdCategory, LocationCity, LocationCountry } from '../../core/services/api.types';
 import { setCookie } from '../../core/services/cookie.util';
 
@@ -220,6 +222,7 @@ export class ListingsPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly locale = inject(LOCALE_ID);
   readonly labels = inject(LabelsService);
+  private readonly seo = inject(SeoService);
 
   /** Bound from route data via withComponentInputBinding(). */
   readonly category = input<AdCategory>('female');
@@ -237,26 +240,48 @@ export class ListingsPageComponent {
   });
 
   constructor() {
-    const snapshot = this.route.snapshot.queryParamMap;
-    this.country.set(snapshot.get('country') ?? '');
-    this.city.set(snapshot.get('city') ?? '');
+    this.syncFromRoute();
 
     this.locationsService.getLocations().subscribe({
       next: (countries) => this.countries.set(countries),
       error: () => this.countries.set([]),
     });
 
-    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-      this.country.set(params.get('country') ?? '');
-      this.city.set(params.get('city') ?? '');
-    });
+    merge(this.route.paramMap, this.route.queryParamMap)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.syncFromRoute());
 
     effect(() => {
       const cat = this.category();
       const country = this.country();
       const city = this.city();
       this.loadAds(cat, country, city);
+      this.seo.setPage({
+        title: this.categoryTitle(cat),
+        description: $localize`:@@seo.listingsDescription:Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.`,
+        robots: 'index,follow',
+      });
     });
+  }
+
+  private syncFromRoute(): void {
+    const params = this.route.snapshot.paramMap;
+    const query = this.route.snapshot.queryParamMap;
+    const country = params.get('country') || query.get('country') || '';
+    const city = params.get('city') || query.get('city') || '';
+    this.country.set(country.toUpperCase());
+    this.city.set(city.toLowerCase());
+  }
+
+  private categoryTitle(category: AdCategory): string {
+    switch (category) {
+      case 'female':
+        return $localize`:@@route.women:Luz Roja — Women`;
+      case 'male':
+        return $localize`:@@route.men:Luz Roja — Men`;
+      default:
+        return $localize`:@@route.trans:Luz Roja — Trans`;
+    }
   }
 
   localized(item: LocationCountry | LocationCity): string {
@@ -265,7 +290,7 @@ export class ListingsPageComponent {
 
   selectCategory(category: AdCategory): void {
     setCookie('preferred_category', category);
-    this.router.navigateByUrl(`/${CATEGORY_PATHS[category]}`);
+    this.navigateToLocation(category, this.country(), this.city());
   }
 
   onCountryChange(code: string): void {
@@ -280,14 +305,16 @@ export class ListingsPageComponent {
   }
 
   private updateQueryParams(): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        country: this.country() || null,
-        city: this.city() || null,
-      },
-      replaceUrl: true,
-    });
+    this.navigateToLocation(this.category(), this.country(), this.city());
+  }
+
+  private navigateToLocation(category: AdCategory, country: string, city: string): void {
+    let path = `/${CATEGORY_PATHS[category]}`;
+    const countryPart = country.trim().toLowerCase();
+    const cityPart = city.trim().toLowerCase();
+    if (countryPart) path += `/${encodeURIComponent(countryPart)}`;
+    if (countryPart && cityPart) path += `/${encodeURIComponent(cityPart)}`;
+    this.router.navigateByUrl(path);
   }
 
   private loadAds(category: AdCategory, country: string, city: string): void {
