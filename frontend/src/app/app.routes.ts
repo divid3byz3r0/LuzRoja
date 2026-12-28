@@ -11,13 +11,13 @@ export const routes: Routes = [
     path: 'women',
     data: { category: 'female' as AdCategory },
     loadComponent: () => import('./public/listings/listings-page.component').then((m) => m.ListingsPageComponent),
-    title: $localize`:@@route.women:Luz Roja — Woman`,
+    title: $localize`:@@route.women:Luz Roja — Women`,
   },
   {
     path: 'men',
     data: { category: 'male' as AdCategory },
     loadComponent: () => import('./public/listings/listings-page.component').then((m) => m.ListingsPageComponent),
-    title: $localize`:@@route.men:Luz Roja — Man`,
+    title: $localize`:@@route.men:Luz Roja — Men`,
   },
   {
     path: 'trans',

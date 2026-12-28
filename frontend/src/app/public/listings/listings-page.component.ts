@@ -56,9 +56,9 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           [class.active]="category() === 'female'"
           [attr.aria-selected]="category() === 'female'"
           (click)="selectCategory('female')"
-          i18n="@@category.female"
+          i18n="@@listingsCategory.female"
         >
-          Woman
+          Women
         </button>
         <button
           type="button"
@@ -67,9 +67,9 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           [class.active]="category() === 'male'"
           [attr.aria-selected]="category() === 'male'"
           (click)="selectCategory('male')"
-          i18n="@@category.male"
+          i18n="@@listingsCategory.male"
         >
-          Man
+          Men
         </button>
         <button
           type="button"
@@ -78,7 +78,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           [class.active]="category() === 'trans'"
           [attr.aria-selected]="category() === 'trans'"
           (click)="selectCategory('trans')"
-          i18n="@@category.trans"
+          i18n="@@listingsCategory.trans"
         >
           Trans
         </button>

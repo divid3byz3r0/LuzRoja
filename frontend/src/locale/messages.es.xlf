@@ -567,12 +567,12 @@
         <target>Cambiar a español</target>
       </trans-unit>
       <trans-unit id="route.women" datatype="html">
-        <source>Luz Roja — Woman</source>
-        <target>Luz Roja — Mujer</target>
+        <source>Luz Roja — Women</source>
+        <target>Luz Roja — Mujeres</target>
       </trans-unit>
       <trans-unit id="route.men" datatype="html">
-        <source>Luz Roja — Man</source>
-        <target>Luz Roja — Hombre</target>
+        <source>Luz Roja — Men</source>
+        <target>Luz Roja — Hombres</target>
       </trans-unit>
       <trans-unit id="route.trans" datatype="html">
         <source>Luz Roja — Trans</source>
@@ -1557,6 +1557,18 @@
       <trans-unit id="listings.categoryTabs" datatype="html">
         <source>Category</source>
         <target>Categoría</target>
+      </trans-unit>
+      <trans-unit id="listingsCategory.female" datatype="html">
+        <source> Women </source>
+        <target>Mujeres</target>
+      </trans-unit>
+      <trans-unit id="listingsCategory.male" datatype="html">
+        <source> Men </source>
+        <target>Hombres</target>
+      </trans-unit>
+      <trans-unit id="listingsCategory.trans" datatype="html">
+        <source> Trans </source>
+        <target>Trans</target>
       </trans-unit>
       <trans-unit id="filters.service" datatype="html">
         <source>Service</source>
