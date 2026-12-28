@@ -528,10 +528,6 @@
         <source>Add videos</source>
         <target>Añadir videos</target>
       </trans-unit>
-      <trans-unit id="media.uploading" datatype="html">
-        <source>Uploading...</source>
-        <target>Subiendo...</target>
-      </trans-unit>
       <trans-unit id="media.none" datatype="html">
         <source>No media uploaded yet.</source>
         <target>Aún no se ha subido contenido multimedia.</target>
@@ -637,6 +633,10 @@
       <trans-unit id="dashboard.edit" datatype="html">
         <source>Edit</source>
         <target>Editar</target>
+      </trans-unit>
+      <trans-unit id="media.uploadingOverlay" datatype="html">
+        <source>Uploading media, please wait...</source>
+        <target>Subiendo contenido multimedia, espera por favor...</target>
       </trans-unit>
       <trans-unit id="dashboard.loadAdsError" datatype="html">
         <source>Could not load your ads.</source>

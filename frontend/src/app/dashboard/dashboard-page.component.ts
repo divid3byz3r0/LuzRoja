@@ -151,9 +151,6 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
               <input id="video-upload" type="file" accept="video/*" multiple (change)="onVideosSelected($event)" [disabled]="mediaUploading() || videos().length >= 2" class="sr-only-input" />
               <label for="video-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || videos().length >= 2" i18n="@@media.addVideos">Add videos</label>
             </div>
-            @if (mediaUploading()) {
-              <p class="muted small" i18n="@@media.uploading">Uploading...</p>
-            }
             @if (mediaError()) {
               <p class="error-text">{{ mediaError() }}</p>
             }
@@ -268,6 +265,15 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
           </div>
         </div>
       }
+
+      @if (mediaUploading()) {
+        <div class="upload-overlay" role="status" aria-live="polite" aria-busy="true">
+          <div class="upload-spinner-box card">
+            <span class="spinner" aria-hidden="true"></span>
+            <p i18n="@@media.uploadingOverlay">Uploading media, please wait...</p>
+          </div>
+        </div>
+      }
     </section>
   `,
   styles: `
@@ -312,6 +318,11 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
     .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; }
     .media-delete { position: absolute; top: 0.35rem; right: 0.35rem; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border); background: rgba(10,10,10,0.85); color: #fff; cursor: pointer; font-size: 0.8rem; line-height: 1; }
     .media-delete:hover { border-color: var(--accent); background: var(--accent); }
+    .upload-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,10,0.78); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; cursor: progress; }
+    .upload-spinner-box { display: flex; flex-direction: column; align-items: center; gap: 0.85rem; padding: 1.5rem 2rem; min-width: 240px; text-align: center; }
+    .upload-spinner-box p { margin: 0; font-weight: 700; }
+    .spinner { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.18); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
     button[disabled] { opacity: 0.6; cursor: not-allowed; }
     .checkbox-row { display: flex; gap: 0.5rem; align-items: start; font-size: 0.85rem; }
     .verification-box { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; }
