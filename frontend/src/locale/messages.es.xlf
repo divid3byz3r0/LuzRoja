@@ -1214,6 +1214,10 @@
         <source>No media uploaded yet.</source>
         <target>Aún no se ha subido contenido multimedia.</target>
       </trans-unit>
+      <trans-unit id="gallery.open" datatype="html">
+        <source>View larger</source>
+        <target>Ver más grande</target>
+      </trans-unit>
       <trans-unit id="adDetail.comments" datatype="html">
         <source>Comments (<x id="INTERPOLATION" equiv-text="{{ comments().length }}" />)</source>
         <target>Comentarios (<x id="INTERPOLATION" equiv-text="{{ comments().length }}" />)</target>
@@ -1281,6 +1285,22 @@
       <trans-unit id="adDetail.commentSubmit" datatype="html">
         <source>Submit comment</source>
         <target>Enviar comentario</target>
+      </trans-unit>
+      <trans-unit id="gallery.viewer" datatype="html">
+        <source>Gallery viewer</source>
+        <target>Visor de galería</target>
+      </trans-unit>
+      <trans-unit id="gallery.close" datatype="html">
+        <source>Close gallery</source>
+        <target>Cerrar galería</target>
+      </trans-unit>
+      <trans-unit id="gallery.prev" datatype="html">
+        <source>Previous media</source>
+        <target>Contenido anterior</target>
+      </trans-unit>
+      <trans-unit id="gallery.next" datatype="html">
+        <source>Next media</source>
+        <target>Contenido siguiente</target>
       </trans-unit>
       <trans-unit id="report.title" datatype="html">
         <source>Report content</source>

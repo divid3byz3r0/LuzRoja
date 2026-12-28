@@ -1,6 +1,6 @@
 import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, PLATFORM_ID, computed, effect, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -110,13 +110,15 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
             <div class="card state muted" i18n="@@adDetail.noMedia">No media uploaded yet.</div>
           } @else {
             <div class="gallery">
-              @for (m of media(); track m.id) {
+              @for (m of media(); track m.id; let i = $index) {
                 <figure class="media-card card">
-                  @if (m.type === 'photo') {
-                    <img [src]="m.url" [alt]="item.title" loading="lazy" />
-                  } @else {
-                    <video [src]="m.url" [poster]="m.thumbnail_url || undefined" controls preload="metadata"></video>
-                  }
+                  <button type="button" class="media-open" (click)="openLightbox(i)" aria-label="View larger" i18n-aria-label="@@gallery.open">
+                    @if (m.type === 'photo') {
+                      <img [src]="m.url" [alt]="item.title" loading="lazy" />
+                    } @else {
+                      <video [src]="m.url" [poster]="m.thumbnail_url || undefined" preload="metadata"></video>
+                    }
+                  </button>
                 </figure>
               }
             </div>
@@ -193,6 +195,26 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
             </form>
           </div>
         </section>
+      }
+
+      @if (lightboxOpen()) {
+        <div class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Gallery viewer" i18n-aria-label="@@gallery.viewer" (click)="onLightboxBackdrop($event)">
+          <div class="lightbox" (click)="$event.stopPropagation()">
+            <button type="button" class="lightbox-close" (click)="closeLightbox()" aria-label="Close gallery" i18n-aria-label="@@gallery.close">✕</button>
+            @if (currentMedia(); as item) {
+              <div class="lightbox-stage">
+                <button type="button" class="lightbox-nav prev" (click)="prevLightbox()" [disabled]="media().length <= 1" aria-label="Previous media" i18n-aria-label="@@gallery.prev">‹</button>
+                @if (item.type === 'photo') {
+                  <img [src]="item.url" [alt]="ad()?.title || ''" />
+                } @else {
+                  <video [src]="item.url" [poster]="item.thumbnail_url || undefined" controls autoplay preload="metadata"></video>
+                }
+                <button type="button" class="lightbox-nav next" (click)="nextLightbox()" [disabled]="media().length <= 1" aria-label="Next media" i18n-aria-label="@@gallery.next">›</button>
+              </div>
+              <p class="lightbox-counter">{{ lightboxIndex() + 1 }} / {{ media().length }}</p>
+            }
+          </div>
+        </div>
       }
 
       @if (reportOpen()) {
@@ -274,6 +296,24 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
     .media-card { margin: 0; overflow: hidden; aspect-ratio: 4 / 5; background: #111; }
     .media-card img, .media-card video { width: 100%; height: 100%; object-fit: cover; }
+    .media-open { display: block; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: zoom-in; }
+    .media-open video { pointer-events: none; }
+    .lightbox-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(5,5,5,0.94); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .lightbox { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; max-width: 94vw; max-height: 94vh; }
+    .lightbox-stage { display: flex; align-items: center; gap: 0.75rem; max-width: 92vw; max-height: 84vh; }
+    .lightbox-stage img, .lightbox-stage video { max-width: min(84vw, 1200px); max-height: 80vh; width: auto; height: auto; object-fit: contain; border-radius: 6px; background: #000; }
+    .lightbox-close { position: absolute; top: -0.5rem; right: -0.5rem; z-index: 2; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: #111; color: #fff; cursor: pointer; font-size: 1rem; }
+    .lightbox-close:hover { border-color: var(--accent); background: var(--accent); }
+    .lightbox-nav { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--border); background: rgba(17,17,17,0.9); color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .lightbox-nav:hover:not(:disabled) { border-color: var(--accent); background: var(--accent); }
+    .lightbox-nav:disabled { opacity: 0.35; cursor: default; }
+    .lightbox-counter { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+    @media (max-width: 640px) {
+      .lightbox-stage { gap: 0.35rem; }
+      .lightbox-nav { width: 34px; height: 34px; font-size: 1.4rem; }
+      .lightbox-stage img, .lightbox-stage video { max-width: 72vw; max-height: 74vh; }
+      .lightbox-close { top: 0.25rem; right: 0.25rem; }
+    }
     .comment-list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
     .comment { padding: 0.9rem 1rem; }
     .comment-meta { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.35rem; }
@@ -320,6 +360,8 @@ export class AdDetailPageComponent {
   readonly contactLoading = signal(false);
   readonly contactError = signal<string | null>(null);
   readonly reportOpen = signal(false);
+  readonly lightboxOpen = signal(false);
+  readonly lightboxIndex = signal(0);
   readonly reportSubmitting = signal(false);
   readonly reportError = signal<string | null>(null);
   readonly reportSubmitted = signal(false);
@@ -330,6 +372,7 @@ export class AdDetailPageComponent {
   readonly photos = computed(() => this.media().filter((m) => m.type === 'photo'));
   readonly videos = computed(() => this.media().filter((m) => m.type === 'video'));
   readonly categoryLink = computed(() => `/${CATEGORY_PATHS[this.ad()?.category ?? 'female']}`);
+  readonly currentMedia = computed(() => this.media()[this.lightboxIndex()] ?? null);
   readonly serviceTags = computed(() => {
     const services = (this.ad()?.services ?? {}) as { tags?: unknown };
     return Array.isArray(services.tags) ? services.tags.filter((t): t is string => typeof t === 'string') : [];
@@ -418,6 +461,46 @@ export class AdDetailPageComponent {
         this.error.set($localize`:@@adDetail.loadError:The profile may not exist or the API is offline.`);
       },
     });
+  }
+
+  openLightbox(index: number): void {
+    if (!this.media().length) return;
+    this.lightboxIndex.set(Math.max(0, Math.min(index, this.media().length - 1)));
+    this.lightboxOpen.set(true);
+  }
+
+  closeLightbox(): void {
+    this.lightboxOpen.set(false);
+  }
+
+  prevLightbox(): void {
+    const length = this.media().length;
+    if (length <= 1) return;
+    this.lightboxIndex.update((index) => (index - 1 + length) % length);
+  }
+
+  nextLightbox(): void {
+    const length = this.media().length;
+    if (length <= 1) return;
+    this.lightboxIndex.update((index) => (index + 1) % length);
+  }
+
+  onLightboxBackdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closeLightbox();
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.lightboxOpen()) return;
+    if (event.key === 'Escape') {
+      this.closeLightbox();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.prevLightbox();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.nextLightbox();
+    }
   }
 
   openReport(type: 'ad' | 'comment', id: string): void {
