@@ -94,6 +94,14 @@ export class AdminService {
     return this.http.patch<AdminModel>(`${environment.apiUrl}/admin/models/${modelId}`, { category });
   }
 
+  suspendModel(modelId: string, reason: string): Observable<AdminModel> {
+    return this.http.post<AdminModel>(`${environment.apiUrl}/admin/models/${modelId}/suspend`, { reason });
+  }
+
+  reactivateModel(modelId: string): Observable<AdminModel> {
+    return this.http.post<AdminModel>(`${environment.apiUrl}/admin/models/${modelId}/reactivate`, {});
+  }
+
   listVerificationRequests(status: 'pending' | 'approved' | 'rejected' | 'all' = 'pending'): Observable<AdminVerificationRequest[]> {
     const params = new HttpParams().set('status', status);
     return this.http.get<AdminVerificationRequest[]>(`${environment.apiUrl}/admin/verification-requests`, { params });

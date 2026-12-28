@@ -123,6 +123,9 @@ class AdResource(MethodView):
     @blp.response(200, AdSchema)
     def get(self, ad_id):
         ad = _load_ad(ad_id)
+        model = ad.model
+        if model and getattr(model, "account_status", "active") != "active":
+            raise NotFound("Ad not found")
         return serialize_ad(ad, lang=request_lang())
 
     @firebase_auth_required
@@ -192,6 +195,8 @@ class AdContactResource(MethodView):
         if not ad or ad.status != "published":
             raise NotFound("Ad not found")
         model = ad.model
+        if model and getattr(model, "account_status", "active") != "active":
+            raise NotFound("Ad not found")
         return {
             "contact_email": model.contact_email if model else None,
             "phone_number": model.phone_number if model else None,

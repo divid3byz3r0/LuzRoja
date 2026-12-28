@@ -65,6 +65,19 @@ export class LabelsService {
     }
   }
 
+  accountStatus(status: string): string {
+    switch (status) {
+      case 'active':
+        return $localize`:@@accountStatus.active:Active`;
+      case 'suspended':
+        return $localize`:@@accountStatus.suspended:Suspended`;
+      case 'banned':
+        return $localize`:@@accountStatus.banned:Banned`;
+      default:
+        return status;
+    }
+  }
+
   mediaStatus(status: string): string {
     switch (status) {
       case 'pending':

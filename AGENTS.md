@@ -85,7 +85,8 @@ after off-platform proof verification through private communication.
 
 - **models** — id, firebase_uid, email, display_name, role/is_admin, physical (jsonb),
   category (`female|male|trans`), verification_status, verified_at, age_verified_at,
-  contact_email, phone_number, phone_verified_at, created_at, updated_at
+  contact_email, phone_number, phone_verified_at, account_status (`active|suspended|banned`),
+  suspended_at, suspended_by_admin_id, suspension_reason, created_at, updated_at
 - **ads** — id, model_id, title, description, services (jsonb), tier
   (`free|silver|gold|platinum`), premium_expires_at, status
   (`draft|pending_review|published|paused|expired|archived`), country_code, city_id,

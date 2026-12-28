@@ -134,6 +134,12 @@ export interface AdminModel {
   verified: boolean;
   verified_at: string | null;
   age_verified_at: string | null;
+  contact_email: string | null;
+  phone_number: string | null;
+  phone_verified_at: string | null;
+  account_status: 'active' | 'suspended' | 'banned';
+  suspended_at: string | null;
+  suspension_reason: string | null;
   created_at: string;
 }
 
@@ -173,6 +179,9 @@ export interface Report {
   created_at: string;
   updated_at: string;
   target_context: string | null;
+  owner_model_id?: string | null;
+  owner_display_name?: string | null;
+  owner_email?: string | null;
 }
 
 export interface AuditLogEntry {

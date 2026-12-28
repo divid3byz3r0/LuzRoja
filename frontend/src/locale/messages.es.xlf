@@ -186,6 +186,10 @@
         <source>No open reports.</source>
         <target>No hay reportes abiertos.</target>
       </trans-unit>
+      <trans-unit id="admin.ownerLabel" datatype="html">
+        <source>Owner:</source>
+        <target>Propietario:</target>
+      </trans-unit>
       <trans-unit id="admin.resolutionNote" datatype="html">
         <source>Resolution note</source>
         <target>Nota de resolución</target>
@@ -193,6 +197,10 @@
       <trans-unit id="admin.resolutionNotePlaceholder" datatype="html">
         <source>Resolution note (optional)</source>
         <target>Nota de resolución (opcional)</target>
+      </trans-unit>
+      <trans-unit id="admin.suspendOwner" datatype="html">
+        <source>Suspend owner</source>
+        <target>Suspender propietario</target>
       </trans-unit>
       <trans-unit id="admin.resolve" datatype="html">
         <source>Resolve</source>
@@ -286,6 +294,14 @@
         <source>Verification</source>
         <target>Verificación</target>
       </trans-unit>
+      <trans-unit id="admin.status" datatype="html">
+        <source>Status</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="admin.actions" datatype="html">
+        <source>Actions</source>
+        <target>Acciones</target>
+      </trans-unit>
       <trans-unit id="category.female" datatype="html">
         <source>Women</source>
         <target>Mujeres</target>
@@ -297,6 +313,14 @@
       <trans-unit id="category.trans" datatype="html">
         <source>Trans</source>
         <target>Trans</target>
+      </trans-unit>
+      <trans-unit id="admin.suspend" datatype="html">
+        <source>Suspend</source>
+        <target>Suspender</target>
+      </trans-unit>
+      <trans-unit id="admin.reactivate" datatype="html">
+        <source>Reactivate</source>
+        <target>Reactivar</target>
       </trans-unit>
       <trans-unit id="admin.auditLogTitle" datatype="html">
         <source>Audit log (latest <x id="INTERPOLATION" equiv-text="{{ auditLogs().length }}" />)</source>
@@ -433,6 +457,26 @@
       <trans-unit id="admin.documentsPurgeError" datatype="html">
         <source>Could not purge verification documents.</source>
         <target>No se pudieron eliminar los documentos de verificación.</target>
+      </trans-unit>
+      <trans-unit id="admin.suspendPrompt" datatype="html">
+        <source>Reason for suspending this account:</source>
+        <target>Motivo para suspender esta cuenta:</target>
+      </trans-unit>
+      <trans-unit id="admin.modelSuspended" datatype="html">
+        <source>Account suspended.</source>
+        <target>Cuenta suspendida.</target>
+      </trans-unit>
+      <trans-unit id="admin.modelSuspendError" datatype="html">
+        <source>Could not suspend account.</source>
+        <target>No se pudo suspender la cuenta.</target>
+      </trans-unit>
+      <trans-unit id="admin.modelReactivated" datatype="html">
+        <source>Account reactivated.</source>
+        <target>Cuenta reactivada.</target>
+      </trans-unit>
+      <trans-unit id="admin.modelReactivateError" datatype="html">
+        <source>Could not reactivate account.</source>
+        <target>No se pudo reactivar la cuenta.</target>
       </trans-unit>
       <trans-unit id="admin.commentApproved" datatype="html">
         <source>Comment approved.</source>
@@ -618,6 +662,18 @@
         <source>Rejected</source>
         <target>Rechazado</target>
       </trans-unit>
+      <trans-unit id="accountStatus.active" datatype="html">
+        <source>Active</source>
+        <target>Activa</target>
+      </trans-unit>
+      <trans-unit id="accountStatus.suspended" datatype="html">
+        <source>Suspended</source>
+        <target>Suspendida</target>
+      </trans-unit>
+      <trans-unit id="accountStatus.banned" datatype="html">
+        <source>Banned</source>
+        <target>Bloqueada</target>
+      </trans-unit>
       <trans-unit id="mediaStatus.pending" datatype="html">
         <source>Pending review</source>
         <target>Pendiente de revisión</target>
@@ -665,6 +721,14 @@
       <trans-unit id="dashboard.signInHint" datatype="html">
         <source>Use your Google account to access the model dashboard.</source>
         <target>Usa tu cuenta de Google para acceder al panel del modelo.</target>
+      </trans-unit>
+      <trans-unit id="account.suspendedTitle" datatype="html">
+        <source>Account suspended</source>
+        <target>Cuenta suspendida</target>
+      </trans-unit>
+      <trans-unit id="account.suspendedBody" datatype="html">
+        <source>Your account has been suspended. Please contact platform administration for details.</source>
+        <target>Tu cuenta ha sido suspendida. Contacta con la administración de la plataforma para más detalles.</target>
       </trans-unit>
       <trans-unit id="dashboard.signedIn" datatype="html">
         <source>Signed in</source>

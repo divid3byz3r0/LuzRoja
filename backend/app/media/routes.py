@@ -10,6 +10,7 @@ from app.media.schemas import MediaCreateSchema, MediaQuerySchema, MediaSchema, 
 from app.media.service import check_count_limit, create_signed_upload, delete_stored_object, validate_media_payload
 from app.models.ad import Ad
 from app.models.media import Media
+from app.models.model import Model
 
 blp = Blueprint("Media", __name__, description="Media upload signing endpoints")
 
@@ -117,7 +118,12 @@ class MediaResource(MethodView):
             raise BadRequest("model_id or ad_id query parameter is required")
         return db.session.scalars(
             select(Media)
-            .where(Media.model_id == model_id, Media.status == "approved")
+            .join(Model, Model.id == Media.model_id)
+            .where(
+                Media.model_id == model_id,
+                Media.status == "approved",
+                Model.account_status == "active",
+            )
             .order_by(Media.position.asc(), Media.created_at.asc())
         ).all()
 

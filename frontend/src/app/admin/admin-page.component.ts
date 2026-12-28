@@ -235,6 +235,9 @@ import { AdCategory, AdminAd, AdminMedia, AdminModel, AdminVerificationRequest, 
                       @if (report.details) {
                         <p>{{ report.details }}</p>
                       }
+                      @if (report.owner_model_id) {
+                        <p class="muted small"><span i18n="@@admin.ownerLabel">Owner:</span> {{ report.owner_display_name || '—' }} ({{ report.owner_email || '—' }})</p>
+                      }
                       @if (report.reporter_name || report.reporter_email) {
                         <p class="muted small">{{ report.reporter_name || '' }} {{ report.reporter_email || '' }}</p>
                       }
@@ -250,6 +253,9 @@ import { AdCategory, AdminAd, AdminMedia, AdminModel, AdminVerificationRequest, 
                       />
                     </div>
                     <div class="actions">
+                      @if (report.owner_model_id) {
+                        <button type="button" class="btn btn-secondary small-btn" (click)="suspendFromReport(report)" i18n="@@admin.suspendOwner">Suspend owner</button>
+                      }
                       <button type="button" class="btn small-btn" (click)="resolveReport(report.id, 'resolved')" i18n="@@admin.resolve">Resolve</button>
                       <button type="button" class="btn btn-secondary small-btn" (click)="resolveReport(report.id, 'dismissed')" i18n="@@admin.dismiss">Dismiss</button>
                     </div>
@@ -335,6 +341,8 @@ import { AdCategory, AdminAd, AdminMedia, AdminModel, AdminVerificationRequest, 
                     <th i18n="@@admin.email">Email</th>
                     <th i18n="@@admin.category">Gender</th>
                     <th i18n="@@admin.verification">Verification</th>
+                    <th i18n="@@admin.status">Status</th>
+                    <th i18n="@@admin.actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -350,6 +358,14 @@ import { AdCategory, AdminAd, AdminMedia, AdminModel, AdminVerificationRequest, 
                         </select>
                       </td>
                       <td>{{ labels.verificationStatus(model.verification_status) }}</td>
+                      <td>{{ labels.accountStatus(model.account_status) }}</td>
+                      <td>
+                        @if (model.account_status === 'active') {
+                          <button type="button" class="btn btn-secondary small-btn" (click)="toggleSuspend(model)" i18n="@@admin.suspend">Suspend</button>
+                        } @else {
+                          <button type="button" class="btn small-btn" (click)="toggleSuspend(model)" i18n="@@admin.reactivate">Reactivate</button>
+                        }
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -839,6 +855,48 @@ export class AdminPageComponent {
 
   detailsText(entry: AuditLogEntry): string {
     return JSON.stringify(entry.details ?? {});
+  }
+
+  toggleSuspend(model: AdminModel): void {
+    if (model.account_status === 'active') {
+      const reason = typeof window !== 'undefined'
+        ? window.prompt($localize`:@@admin.suspendPrompt:Reason for suspending this account:`)
+        : null;
+      if (!reason || reason.trim().length < 3) return;
+      this.actionMsg.set(null);
+      this.admin.suspendModel(model.id, reason.trim()).subscribe({
+        next: () => {
+          this.actionMsg.set($localize`:@@admin.modelSuspended:Account suspended.`);
+          this.loadAdminData();
+        },
+        error: () => this.error.set($localize`:@@admin.modelSuspendError:Could not suspend account.`),
+      });
+    } else {
+      this.actionMsg.set(null);
+      this.admin.reactivateModel(model.id).subscribe({
+        next: () => {
+          this.actionMsg.set($localize`:@@admin.modelReactivated:Account reactivated.`);
+          this.loadAdminData();
+        },
+        error: () => this.error.set($localize`:@@admin.modelReactivateError:Could not reactivate account.`),
+      });
+    }
+  }
+
+  suspendFromReport(report: Report): void {
+    if (!report.owner_model_id) return;
+    const reason = typeof window !== 'undefined'
+      ? window.prompt($localize`:@@admin.suspendPrompt:Reason for suspending this account:`, report.reason)
+      : null;
+    if (!reason || reason.trim().length < 3) return;
+    this.actionMsg.set(null);
+    this.admin.suspendModel(report.owner_model_id, reason.trim()).subscribe({
+      next: () => {
+        this.actionMsg.set($localize`:@@admin.modelSuspended:Account suspended.`);
+        this.loadAdminData();
+      },
+      error: () => this.error.set($localize`:@@admin.modelSuspendError:Could not suspend account.`),
+    });
   }
 
   moderate(commentId: string, status: 'approved' | 'rejected'): void {

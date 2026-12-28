@@ -9,6 +9,7 @@ from app.comments.service import sanitize_comment_body
 from app.extensions import db, limiter
 from app.models.ad import Ad
 from app.models.comment import Comment
+from app.models.model import Model
 
 blp = Blueprint("Comments", __name__, description="Comment endpoints")
 
@@ -25,6 +26,9 @@ class AdCommentsResource(MethodView):
     @blp.response(200, CommentSchema(many=True))
     def get(self, ad_id):
         ad = _load_ad(ad_id)
+        owner = db.session.get(Model, ad.model_id)
+        if owner and getattr(owner, "account_status", "active") != "active":
+            return []
         # Public only sees approved comments.
         return db.session.scalars(
             db.select(Comment)

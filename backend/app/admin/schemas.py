@@ -49,11 +49,18 @@ class AdminModelSchema(Schema):
     contact_email = fields.String(allow_none=True)
     phone_number = fields.String(allow_none=True)
     phone_verified_at = fields.DateTime(allow_none=True)
+    account_status = fields.String()
+    suspended_at = fields.DateTime(allow_none=True)
+    suspension_reason = fields.String(allow_none=True)
     created_at = fields.DateTime()
 
 
 class AdminModelUpdateSchema(Schema):
     category = fields.String(validate=validate.OneOf(CATEGORIES))
+
+
+class AdminModelSuspendSchema(Schema):
+    reason = fields.String(required=True, validate=validate.Length(min=3, max=1000))
 
 
 class AdminAdQuerySchema(Schema):
@@ -147,4 +154,6 @@ class AdminReportUpdateSchema(Schema):
 
 
 class AdminReportSchema(ReportSchema):
-    pass
+    owner_model_id = fields.String(allow_none=True)
+    owner_display_name = fields.String(allow_none=True)
+    owner_email = fields.String(allow_none=True)

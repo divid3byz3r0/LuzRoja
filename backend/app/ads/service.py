@@ -31,7 +31,7 @@ def _normalize_pagination(page: int, page_size: int) -> tuple[int, int]:
 
 def cover_image_url(ad: Ad) -> str | None:
     model = getattr(ad, "model", None)
-    if not model:
+    if not model or getattr(model, "account_status", "active") != "active":
         return None
     media = [m for m in (getattr(model, "media", None) or []) if getattr(m, "status", "approved") == "approved"]
     photos = sorted((m for m in media if m.type == "photo"), key=lambda m: (m.position or 0))
@@ -128,6 +128,7 @@ def get_ranked_ads(
         base = base.where(Ad.country_code == country.strip().upper())
     if city:
         base = base.where(City.slug == city.strip().lower())
+    base = base.where(Model.account_status == "active")
     if service:
         base = base.where(Ad.services.contains({"tags": [service.strip().lower()]}))
     if height_min is not None:

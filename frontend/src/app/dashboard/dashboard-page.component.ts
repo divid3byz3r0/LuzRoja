@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,7 +10,6 @@ import { LocationsService } from '../core/services/locations.service';
 import { UserService } from '../core/services/user.service';
 import { VerificationService } from '../core/services/verification.service';
 import { LabelsService } from '../core/services/labels.service';
-import { HttpErrorResponse } from '@angular/common/http';
 import { MediaService } from '../core/services/media.service';
 import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, MediaItem, VerificationRequest } from '../core/services/api.types';
 
@@ -38,6 +38,12 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
             <p class="error-text">{{ auth.authError() }}</p>
           }
           <button type="button" class="btn" (click)="auth.signInWithGoogle()" i18n="@@auth.continueGoogle">Continue with Google</button>
+        </div>
+      } @else if (accountSuspended()) {
+        <div class="card state">
+          <h2 i18n="@@account.suspendedTitle">Account suspended</h2>
+          <p class="muted" i18n="@@account.suspendedBody">Your account has been suspended. Please contact platform administration for details.</p>
+          <button type="button" class="btn btn-secondary" (click)="auth.signOut()" i18n="@@auth.signOut">Sign out</button>
         </div>
       } @else {
         <div class="account-bar card">
@@ -412,6 +418,7 @@ export class DashboardPageComponent {
   readonly submitError = signal<string | null>(null);
   readonly submitOk = signal<string | null>(null);
   readonly profile = signal<CurrentUser | null>(null);
+  readonly accountSuspended = signal(false);
   readonly profileOk = signal<string | null>(null);
   readonly verificationRequests = signal<VerificationRequest[]>([]);
   readonly verificationPending = signal(false);
@@ -479,10 +486,12 @@ export class DashboardPageComponent {
     effect(() => {
       const user = this.auth.user();
       if (user) {
+        this.accountSuspended.set(false);
         this.loadAds();
         this.loadProfile();
         this.loadMedia();
       } else {
+        this.accountSuspended.set(false);
         this.ads.set([]);
         this.profile.set(null);
         this.verificationRequests.set([]);
@@ -533,7 +542,9 @@ export class DashboardPageComponent {
         });
         this.profileForm.markAsPristine();
       },
-      error: () => undefined,
+      error: (err: HttpErrorResponse) => {
+        if (err.status === 403) this.accountSuspended.set(true);
+      },
     });
     this.verification.listRequests().subscribe({
       next: (requests) => this.verificationRequests.set(requests),

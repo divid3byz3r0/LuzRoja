@@ -126,7 +126,10 @@ def firebase_auth_required(fn: Callable):
         except Exception as exc:  # firebase_admin raises multiple types
             raise Unauthorized("Invalid or expired token") from exc
         g.auth_identity = identity
-        g.current_model = get_or_create_model(identity)
+        model = get_or_create_model(identity)
+        if getattr(model, "account_status", "active") != "active":
+            raise Forbidden("Account suspended")
+        g.current_model = model
         return fn(*args, **kwargs)
 
     return wrapper

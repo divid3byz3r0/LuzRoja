@@ -16,6 +16,7 @@ from app.admin.schemas import (
     AdminAuditLogSchema,
     AdminDocumentUrlSchema,
     AdminModelSchema,
+    AdminModelSuspendSchema,
     AdminModelUpdateSchema,
     AdminReportQuerySchema,
     AdminReportSchema,
@@ -251,6 +252,49 @@ class AdminModelResource(MethodView):
         return model
 
 
+@blp.route("/models/<uuid:model_id>/suspend")
+class AdminModelSuspendResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminModelSuspendSchema)
+    @blp.response(200, AdminModelSchema)
+    def post(self, payload, model_id):
+        model = db.session.get(Model, model_id)
+        if not model:
+            raise NotFound("Model not found")
+        if str(model.id) == str(g.current_model.id):
+            raise BadRequest("You cannot suspend your own account")
+        model.account_status = "suspended"
+        model.suspended_at = datetime.now(timezone.utc)
+        model.suspended_by_admin_id = g.current_model.id
+        model.suspension_reason = payload["reason"].strip()
+        _audit(
+            g.current_model.id,
+            "model.suspended",
+            "model",
+            str(model.id),
+            {"reason": model.suspension_reason},
+        )
+        db.session.commit()
+        return model
+
+
+@blp.route("/models/<uuid:model_id>/reactivate")
+class AdminModelReactivateResource(MethodView):
+    @admin_required
+    @blp.response(200, AdminModelSchema)
+    def post(self, model_id):
+        model = db.session.get(Model, model_id)
+        if not model:
+            raise NotFound("Model not found")
+        model.account_status = "active"
+        model.suspended_at = None
+        model.suspended_by_admin_id = None
+        model.suspension_reason = None
+        _audit(g.current_model.id, "model.reactivated", "model", str(model.id), {})
+        db.session.commit()
+        return model
+
+
 @blp.route("/verification-requests")
 class AdminVerificationRequestsResource(MethodView):
     @admin_required
@@ -384,15 +428,23 @@ def _admin_media_dict(media: Media) -> dict:
 
 def _report_dict(report: Report, lang: str = "en") -> dict:
     context = None
+    owner = None
     if report.target_type == "ad":
         ad = db.session.get(Ad, report.target_id)
         if ad:
             context = f"{ad.title} ({ad.status})"
+            owner = db.session.get(Model, ad.model_id)
     else:
         comment = db.session.get(Comment, report.target_id)
         if comment:
             snippet = (comment.body or "")[:120]
             context = f"Comment: {snippet}"
+            ad = db.session.get(Ad, comment.ad_id)
+            if ad:
+                owner = db.session.get(Model, ad.model_id)
+    owner_id = str(owner.id) if owner else None
+    owner_name = owner.display_name if owner else None
+    owner_email = owner.email if owner else None
     return {
         "id": str(report.id),
         "target_type": report.target_type,
@@ -408,6 +460,9 @@ def _report_dict(report: Report, lang: str = "en") -> dict:
         "created_at": report.created_at,
         "updated_at": report.updated_at,
         "target_context": context,
+        "owner_model_id": owner_id,
+        "owner_display_name": owner_name,
+        "owner_email": owner_email,
     }
 
 

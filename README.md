@@ -307,6 +307,12 @@ Firebase web config is public client config (not a server secret), but it is sti
 - Production build: Angular `production` configuration replaces `environment.ts` with `environment.prod.ts` (`apiUrl: '/api'`).
 - Docker: `frontend/Dockerfile` accepts build args `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` (plus optional `DEV_API_URL`/`PROD_API_URL`) and runs the generator with `REQUIRE_FIREBASE_CONFIG=1`, failing if any value is missing. `infra/docker-compose*.yml` forwards these from `infra/.env` (or shell environment).
 
+## Account Suspension
+
+- Admins can suspend a model account with a reason (`POST /api/admin/models/{id}/suspend`) and reactivate it (`POST /api/admin/models/{id}/reactivate`); both actions are audited (`model.suspended`, `model.reactivated`).
+- Suspended accounts cannot use authenticated APIs (403), and their public ads, gallery media, comments, contact endpoint, and profile are hidden from public endpoints.
+- The admin Models table has Suspend/Reactivate controls; the Reports queue shows the reported content owner with a **Suspend owner** shortcut.
+
 ## Reporting, Media Moderation & Legal Pages
 
 - **Reports:** guests can report ads/comments (`POST /api/reports/`, rate-limited); admins review in the admin **Reports** queue (`GET/PATCH /api/admin/reports`).

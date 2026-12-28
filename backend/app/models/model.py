@@ -1,6 +1,8 @@
+import uuid
 from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, String
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -26,6 +28,10 @@ class Model(UUIDMixin, TimestampMixin, db.Model):
     contact_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
     phone_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
     phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    account_status: Mapped[str] = mapped_column(String(20), nullable=False, default="active", server_default="active", index=True)
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    suspended_by_admin_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    suspension_reason: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 
     ads = relationship("Ad", back_populates="model", cascade="all, delete-orphan")
     media = relationship("Media", back_populates="model", cascade="all, delete-orphan")
