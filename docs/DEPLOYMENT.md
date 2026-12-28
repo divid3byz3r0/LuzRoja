@@ -137,6 +137,51 @@ curl -s http://127.0.0.1:8000/api/health      # {"status":"ok"}
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4000/en/
 ```
 
+## 3b. Promote a production user to admin
+
+There is no admin UI for the first admin — use the Flask CLI inside the running
+`backend` container on the VPS. The user must have signed in to the site at least
+once first so their `models` row exists.
+
+```bash
+cd /opt/luzroja
+COMPOSE="docker compose --env-file infra/.env -f infra/docker-compose.prod.yml"
+
+# Promote by their sign-in (Firebase/Google) email:
+$COMPOSE exec backend flask --app app promote-admin user@example.com
+# Expected: Promoted user@example.com to admin.
+```
+
+Verify:
+
+```bash
+# Refresh the site while signed in; the Admin link should appear in the top navbar.
+# Or check the database:
+$COMPOSE exec postgres psql -U model_ads -d model_ads \
+  -c "SELECT email, is_admin, role FROM models WHERE email = 'user@example.com';"
+# Expected: is_admin = t, role = admin
+```
+
+List all models if the email is unknown:
+
+```bash
+$COMPOSE exec postgres psql -U model_ads -d model_ads \
+  -c "SELECT email, display_name, is_admin FROM models;"
+```
+
+Remove admin access later:
+
+```bash
+$COMPOSE exec backend flask --app app demote-admin user@example.com
+```
+
+Fallback SQL (if the CLI command is unavailable because the image is stale — rebuild/reload the backend image first):
+
+```bash
+$COMPOSE exec postgres psql -U model_ads -d model_ads \
+  -c "UPDATE models SET is_admin = true, role = 'admin' WHERE email = 'user@example.com';"
+```
+
 ## 4. Nginx + certbot (webroot)
 
 ```bash

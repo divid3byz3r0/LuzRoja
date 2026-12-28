@@ -258,6 +258,7 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - Backups: `infra/scripts/backup-postgres.sh` (nightly cron + off-VPS copy / Lightsail snapshots).
 - Small VPS: build images on the development machine and upload/load them (`docker save` → `scp` → `docker load` → `up -d --no-build`); see `docs/DEPLOYMENT.md` Option A. Images are named `luzroja-frontend:latest` and `luzroja-backend:latest`.
 - Enable firewall (22/80/443 only), SSH keys, fail2ban, unattended upgrades, log rotation.
+- Promote the first admin after their first sign-in: `$COMPOSE exec backend flask --app app promote-admin user@example.com` (see `docs/DEPLOYMENT.md` §3b).
 
 
 ## Categories & Locations
