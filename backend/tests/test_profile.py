@@ -68,3 +68,25 @@ def test_profile_contact_fields_are_required_on_profile_save(client):
     me = client.get("/api/auth/me", headers=headers).get_json()
     assert me["contact_email"] == "owner@example.com"
     assert me["phone_number"] == "+525500000001"
+
+
+def test_admin_models_include_profile_ad_id(client):
+    owner = auth_headers("profile-admin-target")
+    client.get("/api/auth/me", headers=owner)
+    complete_profile(client, owner)
+    draft = client.post(
+        "/api/ads/",
+        json={"title": "Draft profile ad", "status": "draft"},
+        headers=owner,
+    ).get_json()
+
+    admin = auth_headers("profile-admin")
+    client.get("/api/auth/me", headers=admin)
+    model = db.session.scalar(db.select(Model).where(Model.firebase_uid == "profile-admin"))
+    model.is_admin = True
+    model.role = "admin"
+    db.session.commit()
+
+    rows = client.get("/api/admin/models", headers=admin).get_json()
+    target = next(row for row in rows if row["email"] == "profile-admin-target@example.com")
+    assert target["profile_ad_id"] == draft["id"]

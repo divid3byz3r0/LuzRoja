@@ -230,7 +230,9 @@ class AdminModelsResource(MethodView):
     @admin_required
     @blp.response(200, AdminModelSchema(many=True))
     def get(self):
-        return db.session.scalars(db.select(Model).order_by(Model.created_at.desc())).all()
+        return db.session.scalars(
+            db.select(Model).options(selectinload(Model.ads)).order_by(Model.created_at.desc())
+        ).all()
 
 
 @blp.route("/models/<uuid:model_id>")

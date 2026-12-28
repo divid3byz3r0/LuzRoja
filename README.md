@@ -322,7 +322,8 @@ Firebase web config is public client config (not a server secret), but it is sti
 
 - Admins can suspend a model account with a reason (`POST /api/admin/models/{id}/suspend`) and reactivate it (`POST /api/admin/models/{id}/reactivate`); both actions are audited (`model.suspended`, `model.reactivated`).
 - Suspended accounts cannot use authenticated APIs (403), and their public ads, gallery media, comments, contact endpoint, and profile are hidden from public endpoints.
-- The admin Models table has Suspend/Reactivate controls; the Reports queue shows the reported content owner with a **Suspend owner** shortcut.
+- The admin Models table has Suspend/Reactivate controls and a **View profile** link to the model's latest published ad (falling back to any latest ad; disabled when the model has no ads yet); `GET /api/admin/models` includes `profile_ad_id`. The Reports queue shows the reported content owner with a **Suspend owner** shortcut.
+- The admin **Grant premium** table shows each ad's **current plan** (tier + expiry when premium), and the grant modal repeats the current plan to avoid accidental duplicate grants.
 
 ## SEO
 

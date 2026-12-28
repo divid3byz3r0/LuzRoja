@@ -140,6 +140,7 @@ export interface AdminModel {
   account_status: 'active' | 'suspended' | 'banned';
   suspended_at: string | null;
   suspension_reason: string | null;
+  profile_ad_id: string | null;
   created_at: string;
 }
 

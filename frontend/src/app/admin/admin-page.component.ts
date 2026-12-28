@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { AdminService, PremiumGrantPayload } from '../core/services/admin.service';
@@ -13,7 +14,7 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
 @Component({
   selector: 'app-admin-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink],
   template: `
     <section class="container page">
       <p class="eyebrow" i18n="@@admin.eyebrow">Admin</p>
@@ -110,6 +111,7 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                       <th i18n="@@admin.email">Email</th>
                       <th i18n="@@admin.filterPhone">Phone number</th>
                       <th i18n="@@admin.location">Location</th>
+                      <th i18n="@@admin.currentPlan">Current plan</th>
                       <th i18n="@@admin.created">Created</th>
                       <th></th>
                     </tr>
@@ -122,6 +124,14 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                         <td>{{ ad.model_email || '—' }}</td>
                         <td>{{ ad.model_phone_number || '—' }}</td>
                         <td>{{ ad.city_name || '—' }}@if (ad.country_name) {, {{ ad.country_name }}}</td>
+                        <td>
+                          <div class="plan-cell">
+                            <span class="badge" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
+                            @if (ad.premium_expires_at) {
+                              <span class="muted small"><span i18n="@@admin.planExpiresLabel">Expires</span> {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
+                            }
+                          </div>
+                        </td>
                         <td>{{ ad.created_at | date: 'mediumDate' }}</td>
                         <td class="cell-action">
                           <button type="button" class="btn small-btn" (click)="openGrantModal(ad)" i18n="@@admin.grantPremium">Grant premium</button>
@@ -426,11 +436,18 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                       <td>{{ labels.verificationStatus(model.verification_status) }}</td>
                       <td>{{ labels.accountStatus(model.account_status) }}</td>
                       <td>
-                        @if (model.account_status === 'active') {
-                          <button type="button" class="btn btn-secondary small-btn" (click)="toggleSuspend(model)" i18n="@@admin.suspend">Suspend</button>
-                        } @else {
-                          <button type="button" class="btn small-btn" (click)="toggleSuspend(model)" i18n="@@admin.reactivate">Reactivate</button>
-                        }
+                        <div class="actions">
+                          @if (model.profile_ad_id) {
+                            <a class="btn btn-secondary small-btn" [routerLink]="['/ads', model.profile_ad_id]" target="_blank" rel="noopener" i18n="@@admin.viewProfile">View profile</a>
+                          } @else {
+                            <button type="button" class="btn btn-secondary small-btn" disabled title="This model has no ads yet." i18n-title="@@admin.noAdsYet" i18n="@@admin.viewProfile">View profile</button>
+                          }
+                          @if (model.account_status === 'active') {
+                            <button type="button" class="btn btn-secondary small-btn" (click)="toggleSuspend(model)" i18n="@@admin.suspend">Suspend</button>
+                          } @else {
+                            <button type="button" class="btn small-btn" (click)="toggleSuspend(model)" i18n="@@admin.reactivate">Reactivate</button>
+                          }
+                        </div>
                       </td>
                     </tr>
                   }
@@ -510,6 +527,13 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
               <h2 id="grant-modal-title" i18n="@@admin.grantPremium">Grant premium</h2>
               <p class="modal-ad-title"><strong>{{ ad.title }}</strong></p>
               <p class="muted small">{{ ad.model_display_name || '—' }} · {{ ad.model_email || '—' }} · {{ ad.model_phone_number || '—' }}</p>
+              <p class="muted small plan-cell">
+                <span i18n="@@admin.currentPlan">Current plan</span>:
+                <span class="badge" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
+                @if (ad.premium_expires_at) {
+                  <span>· <span i18n="@@admin.planExpiresLabel">Expires</span> {{ ad.premium_expires_at | date: 'mediumDate' }}</span>
+                }
+              </p>
               <form [formGroup]="grantForm" (ngSubmit)="submitGrant()" novalidate>
                 <label for="grant-tier" i18n="@@admin.tier">Tier</label>
                 <select id="grant-tier" formControlName="tier">
@@ -566,7 +590,10 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
     .list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
     .row { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
     .row p { margin: 0.25rem 0 0; }
-    .actions { display: flex; gap: 0.5rem; }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .plan-cell { display: flex; flex-direction: column; gap: 0.2rem; align-items: flex-start; }
+    .plan-cell .badge { display: inline-flex; }
+    .badge.premium { border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); color: #fff; }
     .doc-links { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.35rem 0 0; font-size: 0.82rem; }
     .doc-link { display: inline-flex; gap: 0.35rem; align-items: center; }
     .doc-link a { color: #fff; text-decoration: underline; }

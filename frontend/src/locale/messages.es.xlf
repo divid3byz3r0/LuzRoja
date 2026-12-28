@@ -102,9 +102,17 @@
         <source>Location</source>
         <target>Ubicación</target>
       </trans-unit>
+      <trans-unit id="admin.currentPlan" datatype="html">
+        <source>Current plan</source>
+        <target>Plan actual</target>
+      </trans-unit>
       <trans-unit id="admin.created" datatype="html">
         <source>Created</source>
         <target>Creado</target>
+      </trans-unit>
+      <trans-unit id="admin.planExpiresLabel" datatype="html">
+        <source>Expires</source>
+        <target>Vence</target>
       </trans-unit>
       <trans-unit id="admin.pagerShowing" datatype="html">
         <source>Showing</source>
@@ -341,6 +349,14 @@
       <trans-unit id="category.trans" datatype="html">
         <source>Trans</source>
         <target>Trans</target>
+      </trans-unit>
+      <trans-unit id="admin.viewProfile" datatype="html">
+        <source>View profile</source>
+        <target>Ver perfil</target>
+      </trans-unit>
+      <trans-unit id="admin.noAdsYet" datatype="html">
+        <source>This model has no ads yet.</source>
+        <target>Este modelo aún no tiene anuncios.</target>
       </trans-unit>
       <trans-unit id="admin.suspend" datatype="html">
         <source>Suspend</source>

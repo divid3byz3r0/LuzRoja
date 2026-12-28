@@ -167,7 +167,8 @@ docker compose --env-file infra/.env -f infra/docker-compose.prod.yml logs -f
 
 - Published free ads get a 3-day `expires_at`; scheduler marks them `expired` (soft expire, never hard delete) when due.
 - Republishing an expired/paused ad resets the 3-day window; premium grants clear `expires_at`; premium demotion sets a fresh 3-day free window.
-- Admin ads listing (`GET /api/admin/ads`) is paginated (`{ items, total, page, pageSize }`) and supports filters.
+- Admin ads listing (`GET /api/admin/ads`) is paginated (`{ items, total, page, pageSize }`) and supports filters; the Grant premium UI shows each ad's current tier/expiry.
+- Admin models list (`GET /api/admin/models`) includes `profile_ad_id` (latest published ad, else latest ad) for the Models table **View profile** link.
 
 ## Moderation, Reporting & Legal
 

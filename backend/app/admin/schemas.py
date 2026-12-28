@@ -52,7 +52,16 @@ class AdminModelSchema(Schema):
     account_status = fields.String()
     suspended_at = fields.DateTime(allow_none=True)
     suspension_reason = fields.String(allow_none=True)
+    profile_ad_id = fields.Method("get_profile_ad_id")
     created_at = fields.DateTime()
+
+    def get_profile_ad_id(self, obj) -> str | None:
+        ads = list(getattr(obj, "ads", None) or [])
+        if not ads:
+            return None
+        published = [ad for ad in ads if ad.status == "published"]
+        latest = max(published or ads, key=lambda ad: ad.created_at)
+        return str(latest.id)
 
 
 class AdminModelUpdateSchema(Schema):
