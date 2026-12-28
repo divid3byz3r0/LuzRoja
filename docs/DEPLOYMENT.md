@@ -56,18 +56,79 @@ and `RATELIMIT_STORAGE_URI` are overridden by compose.
 Place the Firebase Admin service account JSON at
 `backend/secrets/firebase-service-account.json` (gitignored; `chmod 600`).
 
-## 3. Build, migrate, start Docker stack
+## 3. Build and load Docker images
+
+You can build either **on your development machine and upload the image tarballs**
+(recommended for a small Lightsail instance, avoids compiling Angular/build on the VPS)
+or build directly on the VPS (needs more RAM — 4 GB recommended, or swap).
+
+The images are named:
+- `luzroja-frontend:latest`
+- `luzroja-backend:latest` (also used by the `scheduler` service)
+
+### Option A — Build on development machine, upload to VPS (recommended)
+
+**On your development machine** (from the repo root):
+
+```bash
+# 1. Build-time config for frontend (Firebase web config + allowed hosts)
+cp infra/.env.example infra/.env
+# edit infra/.env with production FIREBASE_* values and ALLOWED_HOSTS=luzroja.vip,www.luzroja.vip,localhost,127.0.0.1
+# (backend/.env can be a placeholder here; build only needs infra/.env build args)
+
+# 2. Build both images locally (uses BuildKit cache, Node 24)
+DOCKER_BUILDKIT=1 docker compose --env-file infra/.env -f infra/docker-compose.prod.yml build frontend backend
+
+# 3. Save images to a compressed archive
+docker save luzroja-frontend:latest luzroja-backend:latest | gzip -1 > luzroja-images-$(date +%Y%m%d).tar.gz
+
+# 4. Copy archive to the VPS (and ensure deploy files/checkout exist there)
+scp luzroja-images-*.tar.gz ubuntu@luzroja.vip:/opt/luzroja/
+```
+
+Alternative: push images to a private registry instead of tar/scp:
+
+```bash
+docker tag luzroja-frontend:latest registry.example.com/luzroja-frontend:latest
+docker tag luzroja-backend:latest  registry.example.com/luzroja-backend:latest
+docker push registry.example.com/luzroja-frontend:latest
+docker push registry.example.com/luzroja-backend:latest
+# on VPS: docker pull ... then docker tag ... luzroja-frontend:latest / luzroja-backend:latest
+```
+
+**On the VPS** (after section 2 placeholders/secrets exist — the VPS needs the repo
+checkout for `infra/docker-compose.prod.yml`, `infra/.env`, `backend/.env`, Firebase JSON, Nginx configs):
+
+```bash
+cd /opt/luzroja
+git pull --ff-only                       # ensure compose/nginx scripts are current (no build on VPS)
+gunzip -c luzroja-images-YYYYMMDD.tar.gz | docker load
+docker images | grep luzroja             # should show luzroja-frontend/luzroja-backend
+
+COMPOSE="docker compose --env-file infra/.env -f infra/docker-compose.prod.yml"
+$COMPOSE run --rm backend alembic upgrade head
+$COMPOSE up -d --no-build
+$COMPOSE ps
+$COMPOSE logs -f backend scheduler
+```
+
+> `--no-build` keeps the VPS from compiling on deploy; if an image is missing, load it
+> first. The `scheduler` service reuses `luzroja-backend:latest` and has `pull_policy: never`.
+
+### Option B — Build directly on the VPS
 
 ```bash
 cd /opt/luzroja
 COMPOSE="docker compose --env-file infra/.env -f infra/docker-compose.prod.yml"
-
-$COMPOSE build
+DOCKER_BUILDKIT=1 $COMPOSE build frontend backend
 $COMPOSE run --rm backend alembic upgrade head
-$COMPOSE up -d
+$COMPOSE up -d --no-build
 $COMPOSE ps
 $COMPOSE logs -f backend scheduler
 ```
+
+> Tip: on a 2 GB VPS add swap before building (`fallocate -l 2G /swapfile ...`),
+> or use Option A from a development machine.
 
 Local smoke checks (before Nginx):
 
@@ -117,13 +178,33 @@ gunzip -c /var/backups/luzroja/luzroja-db-<stamp>.sql.gz | \
 
 ## 6. Deploy updates
 
+**If building on the dev machine (Option A):**
+
+```bash
+# on dev machine
+git pull --ff-only
+DOCKER_BUILDKIT=1 docker compose --env-file infra/.env -f infra/docker-compose.prod.yml build frontend backend
+docker save luzroja-frontend:latest luzroja-backend:latest | gzip -1 > luzroja-images-$(date +%Y%m%d).tar.gz
+scp luzroja-images-*.tar.gz ubuntu@luzroja.vip:/opt/luzroja/
+
+# on VPS
+cd /opt/luzroja
+git pull --ff-only
+gunzip -c luzroja-images-YYYYMMDD.tar.gz | docker load
+COMPOSE="docker compose --env-file infra/.env -f infra/docker-compose.prod.yml"
+$COMPOSE run --rm backend alembic upgrade head
+$COMPOSE up -d --force-recreate --no-build --remove-orphans
+```
+
+**If building on the VPS (Option B):**
+
 ```bash
 cd /opt/luzroja
 git pull --ff-only
 COMPOSE="docker compose --env-file infra/.env -f infra/docker-compose.prod.yml"
-$COMPOSE build
+$COMPOSE build frontend backend
 $COMPOSE run --rm backend alembic upgrade head
-$COMPOSE up -d --remove-orphans
+$COMPOSE up -d --force-recreate --no-build --remove-orphans
 ```
 
 ## 7. External services

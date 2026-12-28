@@ -5,6 +5,7 @@
 #   docker compose --env-file infra/.env -f infra/docker-compose.prod.yml up -d
 services:
   frontend:
+    image: luzroja-frontend:latest
     build:
       context: ../frontend
       args:
@@ -34,6 +35,7 @@ services:
       start_period: 30s
 
   backend:
+    image: luzroja-backend:latest
     build:
       context: ../backend
     restart: unless-stopped
@@ -63,8 +65,8 @@ services:
       start_period: 20s
 
   scheduler:
-    build:
-      context: ../backend
+    image: luzroja-backend:latest
+    pull_policy: never
     restart: unless-stopped
     env_file:
       - ../backend/.env

@@ -1,4 +1,5 @@
-FROM node:20-alpine AS build
+# syntax=docker/dockerfile:1
+FROM node:24-alpine AS build
 WORKDIR /app
 
 # Firebase web config is injected at build time (not committed). Compose reads these
@@ -10,16 +11,20 @@ ARG FIREBASE_APP_ID
 ARG DEV_API_URL
 ARG PROD_API_URL
 
+ENV NODE_OPTIONS=--max-old-space-size=2048
+
 COPY package*.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund --prefer-offline
 COPY . .
 RUN REQUIRE_FIREBASE_CONFIG=1 npm run build
+# Drop dev dependencies so the runtime stage can reuse node_modules without a second npm download.
+RUN npm prune --omit=dev
 
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
-COPY package*.json ./
-RUN npm ci --omit=dev
+COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist/frontend ./dist/frontend
 COPY --from=build /app/server-wrapper.mjs ./server-wrapper.mjs
 EXPOSE 4000

@@ -74,7 +74,7 @@ Premium ads receive better ranking and can run for 7, 15, or 30 days.
 ## Prerequisites
 
 - Docker + Docker Compose
-- Node.js 20+ (for local frontend development)
+- Node.js 24+ recommended for local frontend development (Docker images use `node:24-alpine`)
 - Python 3.12+ (for local backend development)
 - PostgreSQL 15+ (or use Docker)
 - Firebase project (Auth enabled: Google/social providers)
@@ -256,6 +256,7 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - Docker Compose `infra/docker-compose.prod.yml` runs frontend, backend, scheduler, PostgreSQL, Redis (Flask-Limiter); Firebase service-account JSON is mounted as a Docker secret.
 - Build/env: `infra/.env` (Firebase web build args, Postgres creds, `ALLOWED_HOSTS`); backend runtime env in `backend/.env`; require `alembic upgrade head` before start.
 - Backups: `infra/scripts/backup-postgres.sh` (nightly cron + off-VPS copy / Lightsail snapshots).
+- Small VPS: build images on the development machine and upload/load them (`docker save` → `scp` → `docker load` → `up -d --no-build`); see `docs/DEPLOYMENT.md` Option A. Images are named `luzroja-frontend:latest` and `luzroja-backend:latest`.
 - Enable firewall (22/80/443 only), SSH keys, fail2ban, unattended upgrades, log rotation.
 
 
