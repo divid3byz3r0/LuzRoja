@@ -1570,18 +1570,6 @@
         <source> Trans </source>
         <target>Trans</target>
       </trans-unit>
-      <trans-unit id="filters.service" datatype="html">
-        <source>Service</source>
-        <target>Servicio</target>
-      </trans-unit>
-      <trans-unit id="filters.heightMin" datatype="html">
-        <source>Min height (cm)</source>
-        <target>Altura mín. (cm)</target>
-      </trans-unit>
-      <trans-unit id="filters.heightMax" datatype="html">
-        <source>Max height (cm)</source>
-        <target>Altura máx. (cm)</target>
-      </trans-unit>
       <trans-unit id="listings.loading" datatype="html">
         <source>Loading listings...</source>
         <target>Cargando anuncios...</target>

@@ -101,14 +101,6 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           }
         </select>
 
-        <label for="filter-service" i18n="@@filters.service">Service</label>
-        <input id="filter-service" type="text" [value]="service()" (change)="onServiceChange($any($event.target).value)" />
-
-        <label for="filter-height-min" i18n="@@filters.heightMin">Min height (cm)</label>
-        <input id="filter-height-min" type="number" min="100" max="250" [value]="heightMin() ?? ''" (change)="onHeightChange('min', $any($event.target).value)" />
-
-        <label for="filter-height-max" i18n="@@filters.heightMax">Max height (cm)</label>
-        <input id="filter-height-max" type="number" min="100" max="250" [value]="heightMax() ?? ''" (change)="onHeightChange('max', $any($event.target).value)" />
       </div>
 
       @if (loading()) {
@@ -238,9 +230,6 @@ export class ListingsPageComponent {
   readonly countries = signal<LocationCountry[]>([]);
   readonly country = signal<string>('');
   readonly city = signal<string>('');
-  readonly service = signal<string>('');
-  readonly heightMin = signal<number | null>(null);
-  readonly heightMax = signal<number | null>(null);
 
   readonly cities = computed<LocationCity[]>(() => {
     const selected = this.countries().find((c) => c.code === this.country());
@@ -251,9 +240,6 @@ export class ListingsPageComponent {
     const snapshot = this.route.snapshot.queryParamMap;
     this.country.set(snapshot.get('country') ?? '');
     this.city.set(snapshot.get('city') ?? '');
-    this.service.set(snapshot.get('service') ?? '');
-    this.heightMin.set(this.parseHeight(snapshot.get('height_min')));
-    this.heightMax.set(this.parseHeight(snapshot.get('height_max')));
 
     this.locationsService.getLocations().subscribe({
       next: (countries) => this.countries.set(countries),
@@ -263,19 +249,13 @@ export class ListingsPageComponent {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.country.set(params.get('country') ?? '');
       this.city.set(params.get('city') ?? '');
-      this.service.set(params.get('service') ?? '');
-      this.heightMin.set(this.parseHeight(params.get('height_min')));
-      this.heightMax.set(this.parseHeight(params.get('height_max')));
     });
 
     effect(() => {
       const cat = this.category();
       const country = this.country();
       const city = this.city();
-      const service = this.service();
-      const heightMin = this.heightMin();
-      const heightMax = this.heightMax();
-      this.loadAds(cat, country, city, service, heightMin, heightMax);
+      this.loadAds(cat, country, city);
     });
   }
 
@@ -286,12 +266,6 @@ export class ListingsPageComponent {
   selectCategory(category: AdCategory): void {
     setCookie('preferred_category', category);
     this.router.navigateByUrl(`/${CATEGORY_PATHS[category]}`);
-  }
-
-  private parseHeight(raw: string | null): number | null {
-    if (!raw) return null;
-    const value = Number.parseInt(raw, 10);
-    return Number.isFinite(value) ? value : null;
   }
 
   onCountryChange(code: string): void {
@@ -305,44 +279,20 @@ export class ListingsPageComponent {
     this.updateQueryParams();
   }
 
-  onServiceChange(value: string): void {
-    this.service.set(value);
-    this.updateQueryParams();
-  }
-
-  onHeightChange(kind: 'min' | 'max', value: string): void {
-    const parsed = this.parseHeight(value);
-    if (kind === 'min') this.heightMin.set(parsed);
-    else this.heightMax.set(parsed);
-    this.updateQueryParams();
-  }
-
   private updateQueryParams(): void {
-    const service = this.service().trim();
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
         country: this.country() || null,
         city: this.city() || null,
-        service: service || null,
-        height_min: this.heightMin(),
-        height_max: this.heightMax(),
       },
       replaceUrl: true,
     });
   }
 
-  private loadAds(
-    category: AdCategory,
-    country: string,
-    city: string,
-    service: string,
-    heightMin: number | null,
-    heightMax: number | null
-  ): void {
+  private loadAds(category: AdCategory, country: string, city: string): void {
     this.loading.set(true);
     this.error.set(null);
-    const serviceTag = service.trim().toLowerCase();
     this.adsService
       .getRankedAds({
         page: 1,
@@ -351,9 +301,6 @@ export class ListingsPageComponent {
         category,
         country: country || undefined,
         city: city || undefined,
-        service: serviceTag || undefined,
-        height_min: heightMin ?? undefined,
-        height_max: heightMax ?? undefined,
       })
       .subscribe({
         next: (res) => {
