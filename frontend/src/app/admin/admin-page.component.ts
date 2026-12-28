@@ -20,8 +20,11 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
         Admin actions are server-side and audited. Premium is granted only after private off-platform proof verification.
       </p>
 
-      @if (!auth.ready()) {
-        <div class="card state" i18n="@@admin.checkingSession">Checking session...</div>
+      @if (!auth.ready() || auth.signingIn()) {
+        <div class="card state auth-loading-card" role="status" aria-live="polite" aria-busy="true">
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <p>@if (auth.signingIn()) {<span i18n="@@auth.signingIn">Signing in...</span>} @else {<span i18n="@@admin.checkingSession">Checking session...</span>}</p>
+        </div>
       } @else if (!auth.user()) {
         <div class="card state">
           <h2 i18n="@@admin.signIn">Admin sign in</h2>
@@ -32,7 +35,10 @@ import { Ad, AdCategory, AdminModel, AdminVerificationRequest, Comment, CurrentU
           <button type="button" class="btn" (click)="auth.signInWithGoogle()" i18n="@@auth.continueGoogle">Continue with Google</button>
         </div>
       } @else if (profileLoading()) {
-        <div class="card state" i18n="@@admin.verifying">Verifying admin access...</div>
+        <div class="card state auth-loading-card" role="status" aria-live="polite" aria-busy="true">
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <p i18n="@@admin.verifying">Verifying admin access...</p>
+        </div>
       } @else if (!profile()?.is_admin) {
         <div class="card state">
           <h2 i18n="@@admin.accessDenied">Access denied</h2>

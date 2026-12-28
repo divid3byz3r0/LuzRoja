@@ -18,6 +18,7 @@ export class AuthService {
 
   readonly user = signal<AuthUser | null>(null);
   readonly ready = signal(!this.browser);
+  readonly signingIn = signal(false);
   readonly authError = signal<string | null>(null);
 
   private authModule: FirebaseAuthModule | null = null;
@@ -42,27 +43,34 @@ export class AuthService {
       this.authModule = authModule;
       this.authInstance = auth;
       authModule.onAuthStateChanged(auth, (user) => {
-        this.user.set(
-          user
-            ? { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL }
-            : null
-        );
+        this.user.set(this.mapUser(user));
         this.ready.set(true);
       });
     })();
     return this.initPromise;
   }
 
+  private mapUser(user: import('firebase/auth').User | null): AuthUser | null {
+    return user
+      ? { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL }
+      : null;
+  }
+
   async signInWithGoogle(): Promise<void> {
-    if (!this.browser) return;
+    if (!this.browser || this.signingIn()) return;
     this.authError.set(null);
+    this.signingIn.set(true);
     try {
       await this.init();
       if (!this.authModule || !this.authInstance) throw new Error('Auth not initialized');
       const provider = new this.authModule.GoogleAuthProvider();
-      await this.authModule.signInWithPopup(this.authInstance, provider);
+      const credential = await this.authModule.signInWithPopup(this.authInstance, provider);
+      this.user.set(this.mapUser(credential.user));
+      this.ready.set(true);
     } catch (err) {
       this.authError.set(err instanceof Error ? err.message : $localize`:@@auth.signInFailed:Sign-in failed`);
+    } finally {
+      this.signingIn.set(false);
     }
   }
 

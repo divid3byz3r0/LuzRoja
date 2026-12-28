@@ -14,6 +14,10 @@
         <source> Admin actions are server-side and audited. Premium is granted only after private off-platform proof verification. </source>
         <target>Las acciones de administración se ejecutan en el servidor y quedan auditadas. Premium se concede solo tras verificar de forma privada el comprobante fuera de la plataforma.</target>
       </trans-unit>
+      <trans-unit id="auth.signingIn" datatype="html">
+        <source>Signing in...</source>
+        <target>Iniciando sesión...</target>
+      </trans-unit>
       <trans-unit id="admin.checkingSession" datatype="html">
         <source>Checking session...</source>
         <target>Comprobando sesión...</target>

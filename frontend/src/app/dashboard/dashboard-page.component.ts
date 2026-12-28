@@ -25,8 +25,11 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
         Sign in to publish ads. Premium upgrades are granted manually by admin after private verification.
       </p>
 
-      @if (!auth.ready()) {
-        <div class="card state" i18n="@@dashboard.checkingSession">Checking session...</div>
+      @if (!auth.ready() || auth.signingIn()) {
+        <div class="card state auth-loading-card" role="status" aria-live="polite" aria-busy="true">
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <p>@if (auth.signingIn()) {<span i18n="@@auth.signingIn">Signing in...</span>} @else {<span i18n="@@dashboard.checkingSession">Checking session...</span>}</p>
+        </div>
       } @else if (!auth.user()) {
         <div class="card state">
           <h2 i18n="@@dashboard.signInRequired">Sign in required</h2>
