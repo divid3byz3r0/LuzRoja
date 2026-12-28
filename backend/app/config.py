@@ -6,6 +6,16 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
 def _split_csv(value: str | None) -> list[str]:
     if not value:
         return []
@@ -36,3 +46,5 @@ class Config:
     BUNNY_PRIVATE_STORAGE_REGION = os.getenv("BUNNY_PRIVATE_STORAGE_REGION") or os.getenv("BUNNY_STORAGE_REGION", "de")
     BUNNY_STORAGE_PASSWORD = os.getenv("BUNNY_STORAGE_PASSWORD") or os.getenv("BUNNY_API_KEY")
     BUNNY_STORAGE_REGION = os.getenv("BUNNY_STORAGE_REGION", "de")
+    VERIFICATION_REJECTED_RETENTION_DAYS = _env_int("VERIFICATION_REJECTED_RETENTION_DAYS", 30)
+    VERIFICATION_APPROVED_RETENTION_DAYS = _env_int("VERIFICATION_APPROVED_RETENTION_DAYS", 0)

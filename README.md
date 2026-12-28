@@ -111,6 +111,8 @@ BUNNY_PULL_ZONE_URL=https://your-pull-zone.b-cdn.net
 BUNNY_PRIVATE_STORAGE_ZONE=your-private-zone
 BUNNY_PRIVATE_STORAGE_PASSWORD=your-private-zone-password
 BUNNY_PRIVATE_STORAGE_REGION=ny
+VERIFICATION_REJECTED_RETENTION_DAYS=30
+VERIFICATION_APPROVED_RETENTION_DAYS=0
 BUNNY_STORAGE_PASSWORD=your-storage-zone-password
 BUNNY_STORAGE_REGION=de
 FRONTEND_URL=http://localhost:4200
@@ -272,6 +274,7 @@ Minimum backend coverage: ranking contract/order, premium grant authorization, p
 - Approval sets `verification_status = verified`, `verified_at`, `age_verified_at` and records an `admin_audit_log` entry. Public ad responses include a `verified` badge flag (no private document data is exposed).
 - Publish policy: unverified models' ads are stored as `pending_review` until an admin publishes them (`PATCH /api/admin/ads/{id}`); verified models publish directly. All admin actions are audited.
 - Re-verification is planned: `verification_requests.kind` supports `reverification` and `expires_at` is available for scheduled expiry checks.
+- **Retention/audit:** rejected request documents are purged (Bunny private objects deleted + refs cleared) after `VERIFICATION_REJECTED_RETENTION_DAYS` (default 30) by the scheduler; approved docs are kept unless `VERIFICATION_APPROVED_RETENTION_DAYS` is set > 0. Admin document previews are logged (`verification.document_viewed`), and `POST /api/admin/verification-requests/{id}/purge-documents` can purge documents manually (`verification.documents_purged`). Verification request audit metadata remains even after image purge.
 
 ## Internationalization (English / Spanish)
 

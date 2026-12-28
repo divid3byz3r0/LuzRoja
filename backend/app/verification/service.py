@@ -86,6 +86,29 @@ def create_private_upload(
     )
 
 
+def delete_private_object(
+    *,
+    storage_key: str,
+    storage_zone: str | None,
+    storage_password: str | None,
+    storage_region: str,
+) -> None:
+    zone, password = _require_private_config(storage_zone, storage_password)
+    client = _make_private_client(
+        storage_zone=zone,
+        storage_password=password,
+        storage_region=storage_region,
+    )
+    try:
+        client.delete_object(Bucket=zone, Key=storage_key)
+    except Exception as exc:
+        status = getattr(exc, "response", {}).get("ResponseMetadata", {}).get("HTTPStatusCode")
+        code = getattr(exc, "response", {}).get("Error", {}).get("Code")
+        if status == 404 or code in ("NoSuchKey", "NotFound"):
+            return
+        raise RuntimeError(f"Could not delete private verification object: {exc}") from exc
+
+
 def create_private_download_url(
     *,
     storage_key: str,

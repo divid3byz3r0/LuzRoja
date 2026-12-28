@@ -27,6 +27,7 @@ from app.admin.schemas import (
 )
 from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
 from app.verification import service as verification_service
+from app.verification.retention import purge_request_documents
 from app.ads.schemas import AdSchema
 from app.ads.service import apply_free_ad_expiry, serialize_ad
 from app.auth.firebase import admin_required
@@ -324,7 +325,39 @@ class AdminVerificationDocumentResource(MethodView):
             )
         except RuntimeError as exc:
             raise ServiceUnavailable(str(exc)) from exc
+        _audit(
+            g.current_model.id,
+            "verification.document_viewed",
+            "verification_request",
+            str(request.id),
+            {"kind": kind, "model_id": str(request.model_id)},
+        )
+        db.session.commit()
         return {"url": url, "expires_in": 300}
+
+
+@blp.route("/verification-requests/<uuid:request_id>/purge-documents")
+class AdminVerificationPurgeResource(MethodView):
+    @admin_required
+    @blp.response(200, AdminVerificationRequestSchema)
+    def post(self, request_id):
+        request = db.session.get(VerificationRequest, request_id)
+        if not request:
+            raise NotFound("Verification request not found")
+        try:
+            deleted = purge_request_documents(request)
+        except RuntimeError as exc:
+            raise ServiceUnavailable(str(exc)) from exc
+        if deleted:
+            _audit(
+                g.current_model.id,
+                "verification.documents_purged",
+                "verification_request",
+                str(request.id),
+                {"model_id": str(request.model_id), "deleted_count": deleted},
+            )
+        db.session.commit()
+        return request
 
 
 @blp.route("/audit-log")
