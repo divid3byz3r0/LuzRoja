@@ -14,6 +14,8 @@ from app.admin.schemas import (
     AdminAdsPageSchema,
     AdminAdQuerySchema,
     AdminAuditLogSchema,
+    AdminContactQuerySchema,
+    AdminContactUpdateSchema,
     AdminDocumentUrlSchema,
     AdminModelSchema,
     AdminModelSuspendSchema,
@@ -37,12 +39,14 @@ from app.ads.schemas import AdSchema
 from app.ads.service import apply_free_ad_expiry, serialize_ad
 from app.auth.firebase import admin_required
 from app.comments.schemas import CommentSchema
+from app.contact.schemas import ContactMessageSchema
 from app.extensions import db
 from app.i18n import request_lang
 from app.models.ad import Ad
 from app.models.admin_audit_log import AdminAuditLog
 from app.models.city import City
 from app.models.comment import Comment
+from app.models.contact_message import ContactMessage
 from app.models.model import Model
 from app.models.media import Media
 from app.models.premium_grant import PremiumGrant
@@ -572,6 +576,41 @@ class AdminReportResource(MethodView):
         )
         db.session.commit()
         return _report_dict(report, request_lang())
+
+
+@blp.route("/contact-messages")
+class AdminContactMessagesResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminContactQuerySchema, location="query")
+    @blp.response(200, ContactMessageSchema(many=True))
+    def get(self, args):
+        stmt = db.select(ContactMessage).order_by(ContactMessage.created_at.desc())
+        if args["status"] != "all":
+            stmt = stmt.where(ContactMessage.status == args["status"])
+        return db.session.scalars(stmt).all()
+
+
+@blp.route("/contact-messages/<uuid:message_id>")
+class AdminContactMessageResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminContactUpdateSchema)
+    @blp.response(200, ContactMessageSchema)
+    def patch(self, payload, message_id):
+        message = db.session.get(ContactMessage, message_id)
+        if not message:
+            raise NotFound("Contact message not found")
+        message.status = payload["status"]
+        message.reviewed_by_admin_id = g.current_model.id
+        message.reviewed_at = datetime.now(timezone.utc)
+        _audit(
+            g.current_model.id,
+            f"contact_message.{message.status}",
+            "contact_message",
+            str(message.id),
+            {"category": message.category},
+        )
+        db.session.commit()
+        return message
 
 
 @blp.route("/audit-log")

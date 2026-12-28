@@ -100,6 +100,8 @@ after off-platform proof verification through private communication.
 - **verification_requests** — model_id, kind (`initial|reverification`), status, reference_code, private document refs, attestation, reviewer, decision_note, expires_at
 - **admin_audit_log** — admin_id, action, entity_type, entity_id, details (jsonb)
 - **reports** — target_type (`ad|comment`), target_id, reason, details, reporter info, status (`open|resolved|dismissed`), resolution_note, reviewer, timestamps
+- **contact_messages** — category, name, email, message, status (`new|read|resolved`), reviewer, timestamps
+- Contact: public page `/contact` posts to rate-limited `POST /api/contact/`; admin queue `GET/PATCH /api/admin/contact-messages`; support email `soporte@luzroja.vip`
 - **media** also has `status` (`pending|approved|rejected`); only approved media is public
 
 ## Testing Expectations

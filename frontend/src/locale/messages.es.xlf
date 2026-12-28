@@ -222,6 +222,18 @@
         <source>Dismiss</source>
         <target>Descartar</target>
       </trans-unit>
+      <trans-unit id="admin.contactMessages" datatype="html">
+        <source>Contact messages (<x id="INTERPOLATION" equiv-text="{{ contactMessages().length }}" />)</source>
+        <target>Mensajes de contacto (<x id="INTERPOLATION" equiv-text="{{ contactMessages().length }}" />)</target>
+      </trans-unit>
+      <trans-unit id="admin.noContactMessages" datatype="html">
+        <source>No contact messages.</source>
+        <target>No hay mensajes de contacto.</target>
+      </trans-unit>
+      <trans-unit id="admin.markRead" datatype="html">
+        <source>Mark read</source>
+        <target>Marcar como leído</target>
+      </trans-unit>
       <trans-unit id="admin.verificationQueue" datatype="html">
         <source>Verification requests (<x id="INTERPOLATION" equiv-text="{{ verificationRequests().length }}" />)</source>
         <target>Solicitudes de verificación (<x id="INTERPOLATION" equiv-text="{{ verificationRequests().length }}" />)</target>
@@ -454,6 +466,50 @@
         <source>Could not moderate media.</source>
         <target>No se pudo moderar el contenido multimedia.</target>
       </trans-unit>
+      <trans-unit id="admin.contactMessageResolved" datatype="html">
+        <source>Contact message resolved.</source>
+        <target>Mensaje de contacto resuelto.</target>
+      </trans-unit>
+      <trans-unit id="admin.contactMessageRead" datatype="html">
+        <source>Contact message marked read.</source>
+        <target>Mensaje de contacto marcado como leído.</target>
+      </trans-unit>
+      <trans-unit id="admin.contactMessageError" datatype="html">
+        <source>Could not update contact message.</source>
+        <target>No se pudo actualizar el mensaje de contacto.</target>
+      </trans-unit>
+      <trans-unit id="contact.categoryPremium" datatype="html">
+        <source>Premium listings</source>
+        <target>Anuncios premium</target>
+      </trans-unit>
+      <trans-unit id="contact.categoryVerification" datatype="html">
+        <source>Verification</source>
+        <target>Verificación</target>
+      </trans-unit>
+      <trans-unit id="contact.categoryReport" datatype="html">
+        <source>Report content</source>
+        <target>Reportar contenido</target>
+      </trans-unit>
+      <trans-unit id="contact.categorySupport" datatype="html">
+        <source>General support</source>
+        <target>Soporte general</target>
+      </trans-unit>
+      <trans-unit id="contact.categoryOther" datatype="html">
+        <source>Other</source>
+        <target>Otro</target>
+      </trans-unit>
+      <trans-unit id="contactStatus.new" datatype="html">
+        <source>New</source>
+        <target>Nuevo</target>
+      </trans-unit>
+      <trans-unit id="contactStatus.read" datatype="html">
+        <source>Read</source>
+        <target>Leído</target>
+      </trans-unit>
+      <trans-unit id="contactStatus.resolved" datatype="html">
+        <source>Resolved</source>
+        <target>Resuelto</target>
+      </trans-unit>
       <trans-unit id="admin.reportResolved" datatype="html">
         <source>Report resolved.</source>
         <target>Reporte resuelto.</target>
@@ -574,6 +630,10 @@
         <source>DMCA</source>
         <target>DMCA</target>
       </trans-unit>
+      <trans-unit id="footer.contact" datatype="html">
+        <source>Contact</source>
+        <target>Contacto</target>
+      </trans-unit>
       <trans-unit id="locale.switchToEnglish" datatype="html">
         <source>Switch to English</source>
         <target>Cambiar a inglés</target>
@@ -597,6 +657,10 @@
       <trans-unit id="route.legalDmca" datatype="html">
         <source>Luz Roja — Copyright Policy</source>
         <target>Luz Roja — Política de derechos de autor</target>
+      </trans-unit>
+      <trans-unit id="route.contact" datatype="html">
+        <source>Luz Roja — Contact</source>
+        <target>Luz Roja — Contacto</target>
       </trans-unit>
       <trans-unit id="route.dashboard" datatype="html">
         <source>Luz Roja — My Profile</source>
@@ -747,8 +811,16 @@
         <target>Niveles premium: silver, gold, platinum (7/15/30 días). La activación se realiza solo en el servidor mediante una acción de administrador auditada.</target>
       </trans-unit>
       <trans-unit id="dashboard.premiumContact" datatype="html">
-        <source> To request premium, contact admin through the private channel configured by the platform. </source>
-        <target>Para solicitar premium, contacta al administrador por el canal privado configurado en la plataforma.</target>
+        <source>To request premium, contact the admin via the</source>
+        <target>Para solicitar premium, contacta al administrador mediante el</target>
+      </trans-unit>
+      <trans-unit id="dashboard.contactFormLink" datatype="html">
+        <source>contact form</source>
+        <target>formulario de contacto</target>
+      </trans-unit>
+      <trans-unit id="dashboard.orEmail" datatype="html">
+        <source> or </source>
+        <target>o</target>
       </trans-unit>
       <trans-unit id="dashboard.profile" datatype="html">
         <source>Profile</source>
@@ -1409,6 +1481,86 @@
       <trans-unit id="adDetail.replyError" datatype="html">
         <source>Could not post reply. Please try again.</source>
         <target>No se pudo publicar la respuesta. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="contact.eyebrow" datatype="html">
+        <source>Contact</source>
+        <target>Contacto</target>
+      </trans-unit>
+      <trans-unit id="contact.title" datatype="html">
+        <source>Contact us</source>
+        <target>Contáctanos</target>
+      </trans-unit>
+      <trans-unit id="contact.lead" datatype="html">
+        <source> Questions about premium listings, verification, reports, or the platform? Send us a message or email us directly. </source>
+        <target>¿Tienes preguntas sobre anuncios premium, verificación, reportes o la plataforma? Envíanos un mensaje o escríbenos directamente.</target>
+      </trans-unit>
+      <trans-unit id="contact.formTitle" datatype="html">
+        <source>Send a message</source>
+        <target>Enviar un mensaje</target>
+      </trans-unit>
+      <trans-unit id="contact.sent" datatype="html">
+        <source>Message sent. We'll get back to you soon.</source>
+        <target>Mensaje enviado. Te responderemos pronto.</target>
+      </trans-unit>
+      <trans-unit id="contact.category" datatype="html">
+        <source>Category</source>
+        <target>Categoría</target>
+      </trans-unit>
+      <trans-unit id="contact.name" datatype="html">
+        <source>Your name</source>
+        <target>Tu nombre</target>
+      </trans-unit>
+      <trans-unit id="contact.nameError" datatype="html">
+        <source>Name must be 2–120 characters.</source>
+        <target>El nombre debe tener entre 2 y 120 caracteres.</target>
+      </trans-unit>
+      <trans-unit id="contact.email" datatype="html">
+        <source>Your email</source>
+        <target>Tu correo</target>
+      </trans-unit>
+      <trans-unit id="contact.emailError" datatype="html">
+        <source>Enter a valid email address.</source>
+        <target>Introduce una dirección de correo válida.</target>
+      </trans-unit>
+      <trans-unit id="contact.message" datatype="html">
+        <source>Message</source>
+        <target>Mensaje</target>
+      </trans-unit>
+      <trans-unit id="contact.messageError" datatype="html">
+        <source>Message must be at least 5 characters.</source>
+        <target>El mensaje debe tener al menos 5 caracteres.</target>
+      </trans-unit>
+      <trans-unit id="contact.sending" datatype="html">
+        <source>Sending...</source>
+        <target>Enviando...</target>
+      </trans-unit>
+      <trans-unit id="contact.submit" datatype="html">
+        <source>Send message</source>
+        <target>Enviar mensaje</target>
+      </trans-unit>
+      <trans-unit id="contact.directTitle" datatype="html">
+        <source>Email us directly</source>
+        <target>Escríbenos directamente</target>
+      </trans-unit>
+      <trans-unit id="contact.directBody" datatype="html">
+        <source> You can also write to us directly at: </source>
+        <target>También puedes escribirnos directamente a:</target>
+      </trans-unit>
+      <trans-unit id="contact.legalNote" datatype="html">
+        <source> For legal, privacy, and DMCA matters, see the legal pages in the footer. </source>
+        <target>Para asuntos legales, de privacidad y DMCA, consulta las páginas legales en el pie de página.</target>
+      </trans-unit>
+      <trans-unit id="seo.contactDescription" datatype="html">
+        <source>Contact the Luz Roja platform administration for premium listings, verification, reports, or support.</source>
+        <target>Contacta a la administración de Luz Roja para anuncios premium, verificación, reportes o soporte.</target>
+      </trans-unit>
+      <trans-unit id="contact.rateLimited" datatype="html">
+        <source>Too many messages. Please try again in a few minutes.</source>
+        <target>Demasiados mensajes. Inténtalo de nuevo en unos minutos.</target>
+      </trans-unit>
+      <trans-unit id="contact.error" datatype="html">
+        <source>Could not send your message. Please try again or email us directly.</source>
+        <target>No se pudo enviar tu mensaje. Inténtalo de nuevo o escríbenos directamente.</target>
       </trans-unit>
       <trans-unit id="legal.eyebrow" datatype="html">
         <source>Legal</source>

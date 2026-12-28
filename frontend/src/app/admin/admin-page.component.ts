@@ -8,7 +8,7 @@ import { UserService } from '../core/services/user.service';
 import { LabelsService } from '../core/services/labels.service';
 import { LocationsService } from '../core/services/locations.service';
 import { SeoService } from '../core/services/seo.service';
-import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, AdminVerificationRequest, AuditLogEntry, Comment, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
+import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, AdminVerificationRequest, AuditLogEntry, Comment, ContactCategory, ContactMessage, ContactStatus, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
 
 @Component({
   selector: 'app-admin-page',
@@ -294,6 +294,33 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                       }
                       <button type="button" class="btn small-btn" (click)="resolveReport(report.id, 'resolved')" i18n="@@admin.resolve">Resolve</button>
                       <button type="button" class="btn btn-secondary small-btn" (click)="resolveReport(report.id, 'dismissed')" i18n="@@admin.dismiss">Dismiss</button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="card panel">
+            <h2 i18n="@@admin.contactMessages">Contact messages ({{ contactMessages().length }})</h2>
+            @if (contactMessages().length === 0) {
+              <p class="muted" i18n="@@admin.noContactMessages">No contact messages.</p>
+            } @else {
+              <ul class="list">
+                @for (message of contactMessages(); track message.id) {
+                  <li class="row">
+                    <div>
+                      <strong>{{ categoryLabel(message.category) }} · {{ message.name }} ({{ message.email }})</strong>
+                      <p class="muted">{{ message.message }}</p>
+                      <p class="muted small">{{ message.created_at | date: 'medium' }} · {{ contactStatusLabel(message.status) }}</p>
+                    </div>
+                    <div class="actions">
+                      @if (message.status === 'new') {
+                        <button type="button" class="btn btn-secondary small-btn" (click)="updateContactMessage(message.id, 'read')" i18n="@@admin.markRead">Mark read</button>
+                      }
+                      @if (message.status !== 'resolved') {
+                        <button type="button" class="btn small-btn" (click)="updateContactMessage(message.id, 'resolved')" i18n="@@admin.resolve">Resolve</button>
+                      }
                     </div>
                   </li>
                 }
@@ -612,6 +639,7 @@ export class AdminPageComponent {
   readonly mediaQueue = signal<AdminMedia[]>([]);
   readonly duplicateMedia = signal<AdminDuplicateMediaGroup[]>([]);
   readonly reports = signal<Report[]>([]);
+  readonly contactMessages = signal<ContactMessage[]>([]);
   readonly resolutionNotes = signal<Record<string, string>>({});
   readonly auditLogs = signal<AuditLogEntry[]>([]);
   readonly documentUrls = signal<Record<string, string>>({});
@@ -663,6 +691,7 @@ export class AdminPageComponent {
         this.duplicateMedia.set([]);
         this.reports.set([]);
         this.auditLogs.set([]);
+        this.contactMessages.set([]);
         this.grantModalAd.set(null);
       }
     });
@@ -731,8 +760,9 @@ export class AdminPageComponent {
       duplicateMedia: this.admin.listDuplicateMedia(),
       reports: this.admin.listReports('open'),
       auditLogs: this.admin.listAuditLog(),
+      contactMessages: this.admin.listContactMessages('all'),
     }).subscribe({
-      next: ({ ads, grantAds, grants, pending, models, verification, mediaQueue, duplicateMedia, reports, auditLogs }) => {
+      next: ({ ads, grantAds, grants, pending, models, verification, mediaQueue, duplicateMedia, reports, auditLogs, contactMessages }) => {
         this.ads.set(ads.items);
         this.grantAds.set(grantAds.items);
         this.grantTotal.set(grantAds.total);
@@ -744,6 +774,7 @@ export class AdminPageComponent {
         this.duplicateMedia.set(duplicateMedia);
         this.reports.set(reports);
         this.auditLogs.set(auditLogs);
+        this.contactMessages.set(contactMessages);
         this.documentUrls.set({});
         this.decisionNotes.set({});
         this.resolutionNotes.set({});
@@ -868,6 +899,47 @@ export class AdminPageComponent {
       },
       error: () => this.error.set($localize`:@@admin.mediaModerateError:Could not moderate media.`),
     });
+  }
+
+  updateContactMessage(messageId: string, status: 'read' | 'resolved'): void {
+    this.actionMsg.set(null);
+    this.admin.updateContactMessage(messageId, status).subscribe({
+      next: () => {
+        this.actionMsg.set(
+          status === 'resolved'
+            ? $localize`:@@admin.contactMessageResolved:Contact message resolved.`
+            : $localize`:@@admin.contactMessageRead:Contact message marked read.`
+        );
+        this.loadAdminData();
+      },
+      error: () => this.error.set($localize`:@@admin.contactMessageError:Could not update contact message.`),
+    });
+  }
+
+  categoryLabel(category: ContactCategory): string {
+    switch (category) {
+      case 'premium':
+        return $localize`:@@contact.categoryPremium:Premium listings`;
+      case 'verification':
+        return $localize`:@@contact.categoryVerification:Verification`;
+      case 'report':
+        return $localize`:@@contact.categoryReport:Report content`;
+      case 'support':
+        return $localize`:@@contact.categorySupport:General support`;
+      default:
+        return $localize`:@@contact.categoryOther:Other`;
+    }
+  }
+
+  contactStatusLabel(status: ContactStatus): string {
+    switch (status) {
+      case 'new':
+        return $localize`:@@contactStatus.new:New`;
+      case 'read':
+        return $localize`:@@contactStatus.read:Read`;
+      default:
+        return $localize`:@@contactStatus.resolved:Resolved`;
+    }
   }
 
   setResolutionNote(reportId: string, value: string): void {

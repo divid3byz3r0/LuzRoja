@@ -14,6 +14,8 @@ import {
   AuditLogEntry,
   Comment,
   CommentStatus,
+  ContactMessage,
+  ContactStatus,
   MediaStatus,
   PremiumGrant,
   Report,
@@ -155,5 +157,14 @@ export class AdminService {
 
   listAuditLog(): Observable<AuditLogEntry[]> {
     return this.http.get<AuditLogEntry[]>(`${environment.apiUrl}/admin/audit-log`);
+  }
+
+  listContactMessages(status: ContactStatus | 'all' = 'all'): Observable<ContactMessage[]> {
+    const params = new HttpParams().set('status', status);
+    return this.http.get<ContactMessage[]>(`${environment.apiUrl}/admin/contact-messages`, { params });
+  }
+
+  updateContactMessage(messageId: string, status: Exclude<ContactStatus, 'new'>): Observable<ContactMessage> {
+    return this.http.patch<ContactMessage>(`${environment.apiUrl}/admin/contact-messages/${messageId}`, { status });
   }
 }

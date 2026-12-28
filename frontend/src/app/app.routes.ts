@@ -59,6 +59,11 @@ export const routes: Routes = [
     title: $localize`:@@route.legalDmca:Luz Roja — Copyright Policy`,
   },
   {
+    path: 'contact',
+    loadComponent: () => import('./public/contact/contact-page.component').then((m) => m.ContactPageComponent),
+    title: $localize`:@@route.contact:Luz Roja — Contact`,
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent),
     title: $localize`:@@route.dashboard:Luz Roja — My Profile`,

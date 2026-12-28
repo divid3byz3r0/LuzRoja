@@ -296,6 +296,12 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - Frontend build output is multi-locale; run `node server-wrapper.mjs` (Dockerfile already does) instead of the old single-locale server entry.
 
 
+## Contact the platform
+
+- Public contact page at `/en|es/contact` (`contact_messages` table, rate-limited `POST /api/contact/`); direct email link `soporte@luzroja.vip` is shown there and in the My Profile premium note.
+- Admin panel **Contact messages** queue lists messages with mark-read / resolve actions (audited as `contact_message.read` / `contact_message.resolved`).
+- My Profile premium note links to `/contact?category=premium` and `mailto:soporte@luzroja.vip`.
+
 ## Public contact info
 
 - Models can optionally set a public **contact email** and **phone number** (E.164, e.g. `+525512345678`) once on their profile (not per ad).

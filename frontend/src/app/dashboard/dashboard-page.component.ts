@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
@@ -17,7 +18,7 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
 @Component({
   selector: 'app-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink],
   template: `
     <section class="container page">
       <p class="eyebrow" i18n="@@dashboard.eyebrow">My Profile</p>
@@ -67,8 +68,11 @@ import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, M
             <p class="muted" i18n="@@dashboard.premiumInfo">
               Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action.
             </p>
-            <p class="note" i18n="@@dashboard.premiumContact">
-              To request premium, contact admin through the private channel configured by the platform.
+            <p class="note">
+              <span i18n="@@dashboard.premiumContact">To request premium, contact the admin via the</span>
+              <a routerLink="/contact" [queryParams]="{ category: 'premium' }" i18n="@@dashboard.contactFormLink">contact form</a>
+              <span i18n="@@dashboard.orEmail"> or </span>
+              <a href="mailto:soporte&#64;luzroja.vip">soporte&#64;luzroja.vip</a>
             </p>
           </div>
           <div class="card panel">

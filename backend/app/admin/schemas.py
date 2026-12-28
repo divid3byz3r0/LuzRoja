@@ -157,3 +157,11 @@ class AdminReportSchema(ReportSchema):
     owner_model_id = fields.String(allow_none=True)
     owner_display_name = fields.String(allow_none=True)
     owner_email = fields.String(allow_none=True)
+
+
+class AdminContactQuerySchema(Schema):
+    status = fields.String(load_default="new", validate=validate.OneOf(["new", "read", "resolved", "all"]))
+
+
+class AdminContactUpdateSchema(Schema):
+    status = fields.String(required=True, validate=validate.OneOf(["read", "resolved"]))

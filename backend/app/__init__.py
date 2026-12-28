@@ -24,6 +24,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     from app.ads.routes import blp as ads_blp
     from app.admin.routes import blp as admin_blp
     from app.comments.routes import blp as comments_blp
+    from app.contact.routes import blp as contact_blp
     from app.locations.routes import blp as locations_blp
     from app.media.routes import blp as media_blp
     from app.reports.routes import blp as reports_blp
@@ -37,6 +38,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     api.register_blueprint(locations_blp, url_prefix="/api/locations")
     api.register_blueprint(verification_blp, url_prefix="/api/verification")
     api.register_blueprint(reports_blp, url_prefix="/api/reports")
+    api.register_blueprint(contact_blp, url_prefix="/api/contact")
 
     @app.get("/api/health")
     def health():

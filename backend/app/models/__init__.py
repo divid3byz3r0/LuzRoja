@@ -1,6 +1,7 @@
 from app.models.ad import Ad
 from app.models.admin_audit_log import AdminAuditLog
 from app.models.city import City
+from app.models.contact_message import ContactMessage
 from app.models.comment import Comment
 from app.models.country import Country
 from app.models.media import Media
@@ -18,6 +19,7 @@ __all__ = [
     "Report",
     "Country",
     "City",
+    "ContactMessage",
     "VerificationRequest",
     "AdminAuditLog",
 ]

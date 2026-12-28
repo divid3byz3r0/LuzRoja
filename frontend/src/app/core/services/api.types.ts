@@ -199,3 +199,19 @@ export interface AdminDuplicateMediaGroup {
   count: number;
   items: AdminMedia[];
 }
+
+export type ContactCategory = 'premium' | 'verification' | 'report' | 'support' | 'other';
+export type ContactStatus = 'new' | 'read' | 'resolved';
+
+export interface ContactMessage {
+  id: string;
+  category: ContactCategory;
+  name: string;
+  email: string;
+  message: string;
+  status: ContactStatus;
+  reviewed_by_admin_id: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
