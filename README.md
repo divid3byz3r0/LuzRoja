@@ -117,22 +117,20 @@ FRONTEND_URL=http://localhost:4200
 CORS_ORIGINS=http://localhost:4200
 ```
 
-Create frontend environment config (`frontend/src/environments/environment.ts`):
+Create `frontend/.env.local` (gitignored) from `frontend/.env.example` for local development:
 
-```ts
-export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:8000/api',
-  firebase: {
-    apiKey: '...',
-    authDomain: '...',
-    projectId: '...',
-    appId: '...',
-  },
-};
+```env
+FIREBASE_API_KEY=...
+FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+FIREBASE_PROJECT_ID=your-project
+FIREBASE_APP_ID=1:123:web:abc
 ```
 
-Do not commit `.env` files or Firebase service account credentials.
+`npm start` / `npm run build` run `scripts/generate-env.mjs`, which writes the gitignored `src/environments/environment.ts` and `environment.prod.ts`. Do not edit or commit those generated files.
+
+For Docker/VPS builds, copy `infra/.env.example` to `infra/.env` (gitignored) and fill the same `FIREBASE_*` values; Compose passes them as Docker build args and the Dockerfile generates the environments during the image build (missing values fail the build).
+
+Do not commit `.env` / `.env.local` files, generated environment files, or Firebase service account credentials.
 
 ### 3. Run with Docker (recommended)
 
@@ -295,6 +293,15 @@ Minimum backend coverage: ranking contract/order, premium grant authorization, p
 - `PATCH /api/auth/me` validates/normalizes these fields; the login/auth email stays private.
 - Ad detail pages show a **Contact model** button that reveals the details via `GET /api/ads/:id/contact` (published ads only, rate-limited) rather than embedding them in listing payloads/SSR HTML.
 - Phone ownership verification (OTP) is planned (`phone_verified_at` column is ready).
+
+
+## Frontend config & Docker build args
+
+Firebase web config is public client config (not a server secret), but it is still kept out of git:
+
+- Local dev: values live in `frontend/.env.local` (gitignored); `prestart`/`prebuild` run `frontend/scripts/generate-env.mjs` to generate `src/environments/environment.ts` and `environment.prod.ts` (both gitignored).
+- Production build: Angular `production` configuration replaces `environment.ts` with `environment.prod.ts` (`apiUrl: '/api'`).
+- Docker: `frontend/Dockerfile` accepts build args `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` (plus optional `DEV_API_URL`/`PROD_API_URL`) and runs the generator with `REQUIRE_FIREBASE_CONFIG=1`, failing if any value is missing. `infra/docker-compose*.yml` forwards these from `infra/.env` (or shell environment).
 
 ## Legal & Compliance
 

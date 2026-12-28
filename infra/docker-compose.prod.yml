@@ -18,6 +18,13 @@ services:
   frontend:
     build:
       context: ../frontend
+      args:
+        FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
+        FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN:-}
+        FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+        FIREBASE_APP_ID: ${FIREBASE_APP_ID:-}
+        DEV_API_URL: ${DEV_API_URL:-http://localhost:8000/api}
+        PROD_API_URL: ${PROD_API_URL:-/api}
     restart: unless-stopped
     environment:
       NODE_ENV: production

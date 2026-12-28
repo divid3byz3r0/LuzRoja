@@ -33,3 +33,8 @@ infra/postgres-data/
 
 # graphify knowledge graph output
 /graphify-out/
+
+# Generated frontend environment files (contain Firebase web config)
+frontend/src/environments/environment.ts
+frontend/src/environments/environment.prod.ts
+frontend/.env.local
