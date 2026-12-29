@@ -60,9 +60,22 @@ class ProfileSchema(Schema):
     phone_number = fields.String(allow_none=True)
     phone_verified_at = fields.DateTime(allow_none=True)
     physical = fields.Dict()
+    referral_code = fields.String()
+    referral_signups = fields.Method("get_referral_signups")
 
     def get_verified(self, obj) -> bool:
         return obj.verification_status == "verified"
+
+    def get_referral_signups(self, obj) -> int:
+        from app.extensions import db
+        from app.models.model import Model
+
+        return int(
+            db.session.scalar(
+                db.select(db.func.count()).select_from(Model).where(Model.referred_by_model_id == obj.id)
+            )
+            or 0
+        )
 
 
 class ProfileUpdateSchema(Schema):

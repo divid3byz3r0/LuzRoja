@@ -96,9 +96,22 @@ def _acquisition_from_request() -> dict[str, str]:
     return result
 
 
+def _resolve_referrer(acquisition: dict[str, str] | None) -> Model | None:
+    code = ((acquisition or {}).get("ref") or "").strip().upper()
+    if not code:
+        return None
+    return db.session.scalar(db.select(Model).where(Model.referral_code == code))
+
+
 def _apply_acquisition(model: Model, acquisition: dict[str, str]) -> None:
     if acquisition and not (model.acquisition or {}):
         model.acquisition = acquisition
+    if model.referred_by_model_id is None:
+        ref = ((model.acquisition or {}).get("ref") or (acquisition or {}).get("ref") or "").strip().upper()
+        if ref:
+            referrer = _resolve_referrer({"ref": ref})
+            if referrer and referrer.id != model.id:
+                model.referred_by_model_id = referrer.id
 
 
 def _link_existing_email_model(
@@ -142,6 +155,7 @@ def get_or_create_model(identity: AuthIdentity) -> Model:
     # 3) New model creation (with race-condition handling on unique constraints).
     email = identity.email or f"{identity.uid}@firebase.local"
     display_name = identity.name or (identity.email.split("@")[0] if identity.email else "Model")
+    referrer = _resolve_referrer(acquisition)
     model = Model(
         firebase_uid=identity.uid,
         email=email,
@@ -149,6 +163,7 @@ def get_or_create_model(identity: AuthIdentity) -> Model:
         role="model",
         is_admin=False,
         acquisition=acquisition,
+        referred_by_model_id=referrer.id if referrer else None,
     )
     db.session.add(model)
     try:

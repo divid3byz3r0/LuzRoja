@@ -322,6 +322,13 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - **First-touch attribution:** the frontend captures UTM params (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`), `ref`, external referrer and landing path in `localStorage`, sends them via the `X-Acquisition` header on authenticated API calls, and the backend stores them in `models.acquisition` JSONB. Admin Models table shows the **Source** column and `GET /api/admin/models` exposes `acquisition`.
 - Share links already include `utm_source` + `utm_medium=share`; dashboard share/copy links use `utm_source=provider_share` / `provider_copy` and `utm_campaign=provider_share`.
 
+## Referral program
+
+- Each model gets a unique 8-character `referral_code` (shown in My Profile → **Invite other models**) and can copy/share a referral link like `/en/women/?ref=CODE&utm_source=model_referral&utm_medium=referral&utm_campaign=model_referral`.
+- First-touch `ref` is captured by the attribution service and sent via `X-Acquisition`; when a new model signs up with a valid code (case-insensitive, not self), the backend stores `models.referred_by_model_id`.
+- `/api/auth/me` returns `referral_code` and `referral_signups` count; admin Models table shows each model's code, referrer name and signup count.
+- Referral rewards remain **manual admin premium grants** (audited in `premium_grants`) to preserve the server-side-only premium rule.
+
 ## Frontend config & Docker build args
 
 Firebase web config is public client config (not a server secret), but it is still kept out of git:

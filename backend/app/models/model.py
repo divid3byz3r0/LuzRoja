@@ -1,13 +1,20 @@
+import secrets
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, String, text
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
 from app.models.base import TimestampMixin, UUIDMixin
+
+REFERRAL_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_referral_code() -> str:
+    return "".join(secrets.choice(REFERRAL_ALPHABET) for _ in range(8))
 
 
 class Model(UUIDMixin, TimestampMixin, db.Model):
@@ -29,6 +36,12 @@ class Model(UUIDMixin, TimestampMixin, db.Model):
     phone_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
     phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     acquisition: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
+    referral_code: Mapped[str] = mapped_column(
+        String(16), unique=True, nullable=False, index=True, default=generate_referral_code
+    )
+    referred_by_model_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("models.id"), nullable=True, index=True
+    )
     account_status: Mapped[str] = mapped_column(String(20), nullable=False, default="active", server_default="active", index=True)
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     suspended_by_admin_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
@@ -36,6 +49,7 @@ class Model(UUIDMixin, TimestampMixin, db.Model):
 
     ads = relationship("Ad", back_populates="model", cascade="all, delete-orphan")
     media = relationship("Media", back_populates="model", cascade="all, delete-orphan")
+    referrer = relationship("Model", remote_side="Model.id", foreign_keys=[referred_by_model_id])
 
     @property
     def verified(self) -> bool:

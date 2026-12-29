@@ -473,6 +473,7 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                     <th i18n="@@admin.modelName">Name</th>
                     <th i18n="@@admin.email">Email</th>
                     <th i18n="@@admin.source">Source</th>
+                    <th i18n="@@admin.referral">Referral</th>
                     <th i18n="@@admin.category">Gender</th>
                     <th i18n="@@admin.verification">Verification</th>
                     <th i18n="@@admin.status">Status</th>
@@ -485,6 +486,15 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                       <td>{{ model.display_name }}</td>
                       <td>{{ model.email }}</td>
                       <td class="source-cell">{{ acquisitionSource(model) }}</td>
+                      <td class="source-cell">
+                        <strong>{{ model.referral_code }}</strong>
+                        @if (model.referred_by_model_name) {
+                          <div class="muted"><span i18n="@@admin.referredBy">Referred by</span>: {{ model.referred_by_model_name }}</div>
+                        }
+                        @if (model.referral_signups > 0) {
+                          <div class="muted"><span i18n="@@admin.signups">Signups</span>: {{ model.referral_signups }}</div>
+                        }
+                      </td>
                       <td>
                         <select [value]="model.category" (change)="changeCategory(model.id, $any($event.target).value)" aria-label="Gender" i18n-aria-label="@@admin.category">
                           <option value="female" i18n="@@category.female">Woman</option>
@@ -1020,7 +1030,11 @@ export class AdminPageComponent {
 
   acquisitionSource(model: AdminModel): string {
     const acquisition = model.acquisition ?? {};
-    const source = acquisition['utm_source'] || acquisition['ref'];
+    if (acquisition['ref']) {
+      const source = acquisition['utm_source'];
+      return source ? `ref:${acquisition['ref']} (${source})` : `ref:${acquisition['ref']}`;
+    }
+    const source = acquisition['utm_source'];
     if (source) {
       const medium = acquisition['utm_medium'];
       const campaign = acquisition['utm_campaign'];

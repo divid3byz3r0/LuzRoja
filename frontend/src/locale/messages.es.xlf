@@ -378,6 +378,10 @@
         <source>Source</source>
         <target>Origen</target>
       </trans-unit>
+      <trans-unit id="admin.referral" datatype="html">
+        <source>Referral</source>
+        <target>Referido</target>
+      </trans-unit>
       <trans-unit id="admin.category" datatype="html">
         <source>Gender</source>
         <target>Género</target>
@@ -393,6 +397,14 @@
       <trans-unit id="admin.actions" datatype="html">
         <source>Actions</source>
         <target>Acciones</target>
+      </trans-unit>
+      <trans-unit id="admin.referredBy" datatype="html">
+        <source>Referred by</source>
+        <target>Referido por</target>
+      </trans-unit>
+      <trans-unit id="admin.signups" datatype="html">
+        <source>Signups</source>
+        <target>Registros</target>
       </trans-unit>
       <trans-unit id="category.female" datatype="html">
         <source>Woman</source>
@@ -970,6 +982,34 @@
         <source>Save profile</source>
         <target>Guardar perfil</target>
       </trans-unit>
+      <trans-unit id="referral.title" datatype="html">
+        <source>Invite other models</source>
+        <target>Invita a otros modelos</target>
+      </trans-unit>
+      <trans-unit id="referral.help" datatype="html">
+        <source> Share your referral link with other models. When someone signs up with it, their account is linked to yours for referral rewards. </source>
+        <target>Comparte tu enlace de referido con otros modelos. Cuando alguien se registre con él, su cuenta quedará vinculada a la tuya para recompensas por referidos.</target>
+      </trans-unit>
+      <trans-unit id="referral.yourCode" datatype="html">
+        <source>Your code</source>
+        <target>Tu código</target>
+      </trans-unit>
+      <trans-unit id="referral.signups" datatype="html">
+        <source>signups</source>
+        <target>registros</target>
+      </trans-unit>
+      <trans-unit id="referral.linkCopied" datatype="html">
+        <source>Link copied</source>
+        <target>Enlace copiado</target>
+      </trans-unit>
+      <trans-unit id="referral.copyLink" datatype="html">
+        <source>Copy referral link</source>
+        <target>Copiar enlace de referido</target>
+      </trans-unit>
+      <trans-unit id="referral.share" datatype="html">
+        <source>Share</source>
+        <target>Compartir</target>
+      </trans-unit>
       <trans-unit id="verification.title" datatype="html">
         <source>Verification</source>
         <target>Verificación</target>
@@ -1309,6 +1349,10 @@
       <trans-unit id="verification.createError" datatype="html">
         <source>Could not create verification request.</source>
         <target>No se pudo crear la solicitud de verificación.</target>
+      </trans-unit>
+      <trans-unit id="referral.shareText" datatype="html">
+        <source>Join me on Luz Roja — create your profile and publish your ad.</source>
+        <target>Únete a Luz Roja — crea tu perfil y publica tu anuncio.</target>
       </trans-unit>
       <trans-unit id="dashboard.deleteConfirm" datatype="html">
         <source>Delete this ad? This cannot be undone.</source>

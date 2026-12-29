@@ -53,8 +53,27 @@ class AdminModelSchema(Schema):
     suspended_at = fields.DateTime(allow_none=True)
     suspension_reason = fields.String(allow_none=True)
     acquisition = fields.Dict()
+    referral_code = fields.String()
+    referred_by_model_id = fields.String(allow_none=True)
+    referred_by_model_name = fields.Method("get_referred_by_model_name")
+    referral_signups = fields.Method("get_referral_signups")
     profile_ad_id = fields.Method("get_profile_ad_id")
     created_at = fields.DateTime()
+
+    def get_referred_by_model_name(self, obj) -> str | None:
+        referrer = getattr(obj, "referrer", None)
+        return referrer.display_name if referrer else None
+
+    def get_referral_signups(self, obj) -> int:
+        from app.extensions import db
+        from app.models.model import Model
+
+        return int(
+            db.session.scalar(
+                db.select(db.func.count()).select_from(Model).where(Model.referred_by_model_id == obj.id)
+            )
+            or 0
+        )
 
     def get_profile_ad_id(self, obj) -> str | None:
         ads = list(getattr(obj, "ads", None) or [])

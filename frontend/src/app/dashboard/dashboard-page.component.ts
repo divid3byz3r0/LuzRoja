@@ -160,6 +160,23 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
               <button type="submit" class="btn btn-secondary" [class.btn-dirty]="profileForm.dirty" i18n="@@form.saveProfile">Save profile</button>
             </form>
 
+            <div class="referral-box">
+              <h3 i18n="@@referral.title">Invite other models</h3>
+              <p class="muted small" i18n="@@referral.help">
+                Share your referral link with other models. When someone signs up with it, their account is linked to yours for referral rewards.
+              </p>
+              <p class="referral-code">
+                <span i18n="@@referral.yourCode">Your code</span>: <strong>{{ profile()?.referral_code }}</strong>
+                · {{ profile()?.referral_signups }} <span i18n="@@referral.signups">signups</span>
+              </p>
+              <div class="referral-actions">
+                <button type="button" class="btn btn-secondary small-btn" (click)="copyReferralLink()">
+                  @if (referralCopied()) {<span i18n="@@referral.linkCopied">Link copied</span>} @else {<span i18n="@@referral.copyLink">Copy referral link</span>}
+                </button>
+                <button type="button" class="btn btn-secondary small-btn" (click)="shareReferral()" i18n="@@referral.share">Share</button>
+              </div>
+            </div>
+
             <h2 class="section-title" i18n="@@verification.title">Verification</h2>
             @if (profile()?.verified) {
               <p class="ok-text" i18n="@@verification.verified">Your profile is verified.</p>
@@ -536,6 +553,7 @@ export class DashboardPageComponent {
   readonly mediaError = signal<string | null>(null);
   readonly mediaOk = signal<string | null>(null);
   readonly copiedAdId = signal<string | null>(null);
+  readonly referralCopied = signal(false);
   readonly selectedCountryCode = signal<string>('');
 
   readonly adForm = this.fb.group({
@@ -800,6 +818,50 @@ export class DashboardPageComponent {
       }
     }
     this.copyAdLink(ad);
+  }
+
+  referralUrl(): string {
+    const profile = this.profile();
+    if (!profile?.referral_code || typeof window === 'undefined') return '';
+    const lang = this.locale.startsWith('es') ? 'es' : 'en';
+    const url = new URL(`/${lang}/women/`, window.location.origin);
+    url.searchParams.set('ref', profile.referral_code);
+    url.searchParams.set('utm_source', 'model_referral');
+    url.searchParams.set('utm_medium', 'referral');
+    url.searchParams.set('utm_campaign', 'model_referral');
+    return url.toString();
+  }
+
+  copyReferralLink(): void {
+    const url = this.referralUrl();
+    if (!url || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard
+      .writeText(url)
+      .then(() => {
+        this.referralCopied.set(true);
+        this.analytics.track('referral_copied');
+        window.setTimeout(() => this.referralCopied.set(false), 2000);
+      })
+      .catch(() => undefined);
+  }
+
+  async shareReferral(): Promise<void> {
+    const url = this.referralUrl();
+    if (!url) return;
+    const text = $localize`:@@referral.shareText:Join me on Luz Roja — create your profile and publish your ad.`;
+    const nav = typeof navigator !== 'undefined'
+      ? (navigator as Navigator & { share?: (data: { title?: string; text?: string; url?: string }) => Promise<void> })
+      : null;
+    if (nav && typeof nav.share === 'function') {
+      try {
+        await nav.share({ title: 'Luz Roja', text, url });
+        this.analytics.track('referral_shared', { channel: 'native' });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+    }
+    this.copyReferralLink();
   }
 
   private parseServiceTags(raw: string): string[] {

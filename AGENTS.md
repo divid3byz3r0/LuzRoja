@@ -84,7 +84,7 @@ after off-platform proof verification through private communication.
 
 ## Data Model (core)
 
-- **models** — id, firebase_uid, email, display_name, role/is_admin, physical (jsonb), acquisition (jsonb first-touch UTM/referrer),
+- **models** — id, firebase_uid, email, display_name, role/is_admin, physical (jsonb), acquisition (jsonb first-touch UTM/referrer), referral_code (unique 8-char), referred_by_model_id (self FK),
   category (`female|male|trans`), verification_status, verified_at, age_verified_at,
   contact_email, phone_number, phone_verified_at, account_status (`active|suspended|banned`),
   suspended_at, suspended_by_admin_id, suspension_reason, created_at, updated_at
@@ -172,6 +172,7 @@ docker compose --env-file infra/.env -f infra/docker-compose.prod.yml logs -f
 - Admin KPI stats: `GET /api/admin/stats` (admin-only) returns model/ad/views/pending queue counts for the admin KPI strip.
 - Public listing pages with zero ads set `noindex,follow`; the SSR sitemap only lists category/country/city pages that have at least one published ad.
 - Frontend production builds inject Umami Cloud when `UMAMI_WEBSITE_ID` is configured (`UMAMI_SCRIPT_URL`, `UMAMI_DOMAINS`); custom events include sign-in, profile save, ad publish, verification, contact reveal, share, WhatsApp click, gallery open. First-touch UTM/referrer is stored client-side and sent via `X-Acquisition` into `models.acquisition`.
+- Referral codes: each model has `referral_code`; first-touch `ref` on signup resolves to `referred_by_model_id` (never self). Profile exposes `referral_signups`; admin Models shows code/referrer/signups. Referral rewards are still manual audited admin premium grants (no automatic premium activation).
 
 ## Moderation, Reporting & Legal
 

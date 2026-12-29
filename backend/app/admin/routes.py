@@ -258,7 +258,9 @@ class AdminModelsResource(MethodView):
     @blp.response(200, AdminModelSchema(many=True))
     def get(self):
         return db.session.scalars(
-            db.select(Model).options(selectinload(Model.ads)).order_by(Model.created_at.desc())
+            db.select(Model)
+            .options(selectinload(Model.ads), selectinload(Model.referrer))
+            .order_by(Model.created_at.desc())
         ).all()
 
 

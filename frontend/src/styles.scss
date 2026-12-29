@@ -95,3 +95,11 @@ button { font: inherit; }
   .lightbox-stage img, .lightbox-stage video { max-width: 72vw; max-height: 74vh; }
   .lightbox-close { top: 0.25rem; right: 0.25rem; }
 }
+
+
+/* Referral panel (dashboard) */
+.referral-box { margin-top: 1.25rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; background: rgba(215,38,45,0.05); }
+.referral-box h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+.referral-box p { margin: 0 0 0.45rem; }
+.referral-code { font-size: 0.9rem; }
+.referral-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }

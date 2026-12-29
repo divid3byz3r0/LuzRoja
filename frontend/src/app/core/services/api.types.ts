@@ -61,6 +61,8 @@ export interface CurrentUser {
   phone_number: string | null;
   phone_verified_at: string | null;
   physical: Record<string, unknown>;
+  referral_code: string;
+  referral_signups: number;
 }
 
 export interface PremiumGrant {
@@ -141,6 +143,10 @@ export interface AdminModel {
   suspended_at: string | null;
   suspension_reason: string | null;
   acquisition: Record<string, string>;
+  referral_code: string;
+  referred_by_model_id: string | null;
+  referred_by_model_name: string | null;
+  referral_signups: number;
   profile_ad_id: string | null;
   created_at: string;
 }

@@ -95,3 +95,50 @@ def _city_id(client, country="MX", slug="mexico-city") -> str:
     countries = client.get("/api/locations/").get_json()
     c = next(x for x in countries if x["code"] == country)
     return next(x for x in c["cities"] if x["slug"] == slug)["id"]
+
+
+def test_referral_code_signup_tracking_and_self_referral_guard(client):
+    owner = auth_headers("ref-owner")
+    me = client.get("/api/auth/me", headers=owner).get_json()
+    code = me["referral_code"]
+    assert len(code) == 8
+    assert me["referral_signups"] == 0
+
+    # Visiting your own link must not credit yourself.
+    owner_with_ref = auth_headers("ref-owner")
+    owner_with_ref.update(_acquisition_header({"ref": code.lower()}))
+    client.get("/api/auth/me", headers=owner_with_ref)
+    owner_row = db.session.scalar(db.select(Model).where(Model.firebase_uid == "ref-owner"))
+    assert owner_row.referred_by_model_id is None
+
+    # A new model arriving via the referral link gets attributed to the owner.
+    invited = auth_headers("ref-invited")
+    invited.update(
+        _acquisition_header(
+            {
+                "ref": code.lower(),
+                "utm_source": "model_referral",
+                "utm_medium": "referral",
+                "utm_campaign": "model_referral",
+            }
+        )
+    )
+    invited_me = client.get("/api/auth/me", headers=invited).get_json()
+    assert invited_me["referral_code"] != code
+    invited_row = db.session.scalar(db.select(Model).where(Model.firebase_uid == "ref-invited"))
+    assert str(invited_row.referred_by_model_id) == owner_row.id.__str__()
+
+    updated_owner = client.get("/api/auth/me", headers=owner).get_json()
+    assert updated_owner["referral_signups"] == 1
+
+    admin = auth_headers("ref-admin")
+    client.get("/api/auth/me", headers=admin)
+    admin_row = db.session.scalar(db.select(Model).where(Model.firebase_uid == "ref-admin"))
+    admin_row.is_admin = True
+    admin_row.role = "admin"
+    db.session.commit()
+    rows = client.get("/api/admin/models", headers=admin).get_json()
+    invited_admin = next(r for r in rows if r["email"] == "ref-invited@example.com")
+    assert invited_admin["referred_by_model_id"] == str(owner_row.id)
+    assert invited_admin["referred_by_model_name"] == "Ref-Owner"
+    assert invited_admin["referral_code"] == invited_me["referral_code"]
