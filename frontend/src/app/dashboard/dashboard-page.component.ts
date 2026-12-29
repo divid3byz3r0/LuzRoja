@@ -374,6 +374,7 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
                       @if (ad.expires_at) {
                         <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.expires_at | date: 'mediumDate' }}</span>
                       }
+                      <a class="btn btn-secondary small-btn" [routerLink]="['/ads', ad.id]" target="_blank" rel="noopener" i18n="@@dashboard.viewAd">View ad</a>
                       <button type="button" class="btn btn-secondary small-btn" (click)="editAd(ad)" i18n="@@dashboard.edit">Edit</button>
                       <button type="button" class="btn btn-secondary small-btn danger-btn" (click)="deleteAd(ad)" i18n="@@dashboard.delete">Delete</button>
                     </div>

@@ -1162,6 +1162,10 @@
         <target>caduca <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
         </target>
       </trans-unit>
+      <trans-unit id="dashboard.viewAd" datatype="html">
+        <source>View ad</source>
+        <target>Ver anuncio</target>
+      </trans-unit>
       <trans-unit id="dashboard.edit" datatype="html">
         <source>Edit</source>
         <target>Editar</target>
