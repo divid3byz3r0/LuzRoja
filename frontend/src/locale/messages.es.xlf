@@ -1040,6 +1040,10 @@
         <source>No media uploaded yet.</source>
         <target>Aún no se ha subido contenido multimedia.</target>
       </trans-unit>
+      <trans-unit id="gallery.open" datatype="html">
+        <source>View larger</source>
+        <target>Ver más grande</target>
+      </trans-unit>
       <trans-unit id="media.deleteAria" datatype="html">
         <source>Delete media</source>
         <target>Eliminar multimedia</target>
@@ -1165,6 +1169,22 @@
       <trans-unit id="dashboard.delete" datatype="html">
         <source>Delete</source>
         <target>Eliminar</target>
+      </trans-unit>
+      <trans-unit id="gallery.viewer" datatype="html">
+        <source>Gallery viewer</source>
+        <target>Visor de galería</target>
+      </trans-unit>
+      <trans-unit id="gallery.close" datatype="html">
+        <source>Close gallery</source>
+        <target>Cerrar galería</target>
+      </trans-unit>
+      <trans-unit id="gallery.prev" datatype="html">
+        <source>Previous media</source>
+        <target>Contenido anterior</target>
+      </trans-unit>
+      <trans-unit id="gallery.next" datatype="html">
+        <source>Next media</source>
+        <target>Contenido siguiente</target>
       </trans-unit>
       <trans-unit id="verification.uploadingOverlay" datatype="html">
         <source>Uploading verification document, please wait...</source>
@@ -1350,6 +1370,26 @@
         <source>Contact not provided.</source>
         <target>El modelo no proporcionó datos de contacto.</target>
       </trans-unit>
+      <trans-unit id="adDetail.shareTitle" datatype="html">
+        <source>Share this profile</source>
+        <target>Comparte este perfil</target>
+      </trans-unit>
+      <trans-unit id="adDetail.shareWhatsApp" datatype="html">
+        <source>Share on WhatsApp</source>
+        <target>Compartir por WhatsApp</target>
+      </trans-unit>
+      <trans-unit id="adDetail.shareTelegram" datatype="html">
+        <source>Share on Telegram</source>
+        <target>Compartir por Telegram</target>
+      </trans-unit>
+      <trans-unit id="adDetail.linkCopied" datatype="html">
+        <source>Link copied</source>
+        <target>Enlace copiado</target>
+      </trans-unit>
+      <trans-unit id="adDetail.copyLink" datatype="html">
+        <source>Copy link</source>
+        <target>Copiar enlace</target>
+      </trans-unit>
       <trans-unit id="adDetail.gallery" datatype="html">
         <source>Gallery</source>
         <target>Galería</target>
@@ -1366,9 +1406,13 @@
         <source>No media uploaded yet.</source>
         <target>Aún no se ha subido contenido multimedia.</target>
       </trans-unit>
-      <trans-unit id="gallery.open" datatype="html">
-        <source>View larger</source>
-        <target>Ver más grande</target>
+      <trans-unit id="public.revealImageAria" datatype="html">
+        <source>18+ content. Click to view image</source>
+        <target>Contenido para mayores de 18. Haz clic para ver la imagen</target>
+      </trans-unit>
+      <trans-unit id="public.revealImage" datatype="html">
+        <source>Click to view image</source>
+        <target>Haz clic para ver la imagen</target>
       </trans-unit>
       <trans-unit id="adDetail.comments" datatype="html">
         <source>Comments (<x id="INTERPOLATION" equiv-text="{{ comments().length }}" />)</source>
@@ -1437,22 +1481,6 @@
       <trans-unit id="adDetail.commentSubmit" datatype="html">
         <source>Submit comment</source>
         <target>Enviar comentario</target>
-      </trans-unit>
-      <trans-unit id="gallery.viewer" datatype="html">
-        <source>Gallery viewer</source>
-        <target>Visor de galería</target>
-      </trans-unit>
-      <trans-unit id="gallery.close" datatype="html">
-        <source>Close gallery</source>
-        <target>Cerrar galería</target>
-      </trans-unit>
-      <trans-unit id="gallery.prev" datatype="html">
-        <source>Previous media</source>
-        <target>Contenido anterior</target>
-      </trans-unit>
-      <trans-unit id="gallery.next" datatype="html">
-        <source>Next media</source>
-        <target>Contenido siguiente</target>
       </trans-unit>
       <trans-unit id="report.title" datatype="html">
         <source>Report content</source>

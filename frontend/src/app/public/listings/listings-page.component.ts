@@ -122,8 +122,20 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           @for (ad of ads(); track ad.id) {
             <article class="card listing-card">
               @if (ad.cover_image_url) {
-                <div class="listing-media">
+                <div class="listing-media" [class.is-blurred]="!isAdRevealed(ad.id)">
                   <img [src]="ad.cover_image_url" [alt]="ad.title" loading="lazy" />
+                  @if (!isAdRevealed(ad.id)) {
+                    <button
+                      type="button"
+                      class="reveal-overlay"
+                      (click)="revealAd(ad.id)"
+                      aria-label="18+ content. Click to view image"
+                      i18n-aria-label="@@public.revealImageAria"
+                    >
+                      <span class="reveal-badge" aria-hidden="true">18+</span>
+                      <span i18n="@@public.revealImage">Click to view image</span>
+                    </button>
+                  }
                   <span class="tier" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
                   @if (ad.verified) {
                     <span class="verified-badge" i18n="@@listings.verified">Verified</span>
@@ -193,12 +205,16 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; }
     .listing-card { overflow: hidden; display: flex; flex-direction: row; align-items: stretch; }
     .listing-media { width: 210px; flex: 0 0 210px; min-height: 210px; position: relative; overflow: hidden; background: #0d0d0d; border-right: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
-    .listing-media img { width: 100%; height: 100%; object-fit: contain; }
-    .tier { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: rgba(10,10,10,0.82); border: 1px solid var(--border); color: var(--text-muted); }
+    .listing-media img { width: 100%; height: 100%; object-fit: contain; transition: filter 0.25s ease, transform 0.25s ease; }
+    .listing-media.is-blurred img { filter: blur(18px); transform: scale(1.08); }
+    .reveal-overlay { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; width: 100%; height: 100%; padding: 0.75rem; border: 0; background: rgba(5,5,5,0.35); color: #fff; cursor: pointer; font: inherit; font-size: 0.78rem; font-weight: 700; line-height: 1.25; text-align: center; }
+    .reveal-overlay:hover { background: rgba(5,5,5,0.52); }
+    .reveal-badge { display: inline-flex; align-items: center; justify-content: center; padding: 0.18rem 0.45rem; border: 1px solid rgba(255,255,255,0.45); border-radius: 999px; background: rgba(215,38,45,0.8); color: #fff; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; }
+    .tier { position: absolute; z-index: 2; pointer-events: none; top: 0.75rem; left: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: rgba(10,10,10,0.82); border: 1px solid var(--border); color: var(--text-muted); }
     .tier.premium { color: #fff; border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.55); }
     .tier-inline { padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: #111; border: 1px solid var(--border); color: var(--text-muted); border-radius: 3px; }
     .tier-inline.premium { color: #fff; border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); }
-    .verified-badge { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
+    .verified-badge { position: absolute; z-index: 2; pointer-events: none; top: 0.75rem; right: 0.75rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
     .verified-inline { padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0a0a0a; background: #fff; border-radius: 3px; }
     .card-badges { display: flex; gap: 0.4rem; align-items: center; }
     .listing-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; min-width: 0; }
@@ -228,6 +244,7 @@ export class ListingsPageComponent {
   readonly category = input<AdCategory>('female');
 
   readonly ads = signal<Ad[]>([]);
+  readonly revealedAds = signal<Set<string>>(new Set());
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly countries = signal<LocationCountry[]>([]);
@@ -317,9 +334,22 @@ export class ListingsPageComponent {
     this.router.navigateByUrl(path);
   }
 
+  isAdRevealed(adId: string): boolean {
+    return this.revealedAds().has(adId);
+  }
+
+  revealAd(adId: string): void {
+    this.revealedAds.update((revealed) => {
+      const next = new Set(revealed);
+      next.add(adId);
+      return next;
+    });
+  }
+
   private loadAds(category: AdCategory, country: string, city: string): void {
     this.loading.set(true);
     this.error.set(null);
+    this.revealedAds.set(new Set());
     this.adsService
       .getRankedAds({
         page: 1,

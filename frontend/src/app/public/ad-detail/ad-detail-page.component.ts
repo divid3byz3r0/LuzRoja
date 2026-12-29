@@ -100,6 +100,18 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
               }
             </div>
           }
+          @if (item.status === 'published') {
+            <div class="share-block">
+              <span class="muted small" i18n="@@adDetail.shareTitle">Share this profile</span>
+              <div class="share-actions">
+                <a class="btn btn-secondary small-btn" [href]="whatsAppShareUrl()" target="_blank" rel="noopener noreferrer" i18n="@@adDetail.shareWhatsApp">Share on WhatsApp</a>
+                <a class="btn btn-secondary small-btn" [href]="telegramShareUrl()" target="_blank" rel="noopener noreferrer" i18n="@@adDetail.shareTelegram">Share on Telegram</a>
+                <button type="button" class="btn btn-secondary small-btn" (click)="copyShareLink()">
+                  @if (shareCopied()) {<span i18n="@@adDetail.linkCopied">Link copied</span>} @else {<span i18n="@@adDetail.copyLink">Copy link</span>}
+                </button>
+              </div>
+            </div>
+          }
         </article>
 
         <section class="section">
@@ -112,12 +124,20 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           } @else {
             <div class="gallery">
               @for (m of media(); track m.id; let i = $index) {
-                <figure class="media-card card">
-                  <button type="button" class="media-open" (click)="openLightbox(i)" aria-label="View larger" i18n-aria-label="@@gallery.open">
+                <figure class="media-card card" [class.is-blurred]="!isMediaRevealed(m.id)">
+                  <button type="button" class="media-open" (click)="openLightbox(i)" aria-label="18+ content. Click to view image" i18n-aria-label="@@public.revealImageAria">
                     @if (m.type === 'photo') {
                       <img [src]="m.url" [alt]="item.title" loading="lazy" />
                     } @else {
                       <video [src]="m.url" [poster]="m.thumbnail_url || undefined" preload="metadata"></video>
+                    }
+                    @if (!isMediaRevealed(m.id)) {
+                      <span class="media-blur-overlay" aria-hidden="true">
+                        <span class="blur-pill">
+                          <span class="blur-age">18+</span>
+                          <span i18n="@@public.revealImage">Click to view image</span>
+                        </span>
+                      </span>
                     }
                   </button>
                 </figure>
@@ -280,6 +300,9 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .contact-card p { margin: 0; }
     .contact-card a { color: #fff; text-decoration: underline; }
     .hero-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+    .share-block { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+    .share-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .small-btn { padding: 0.45rem 0.75rem; min-height: 36px; font-size: 0.82rem; }
     .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
     .tag { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.22rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); }
     .traits { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
@@ -297,8 +320,13 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
     .media-card { margin: 0; overflow: hidden; aspect-ratio: 4 / 5; background: #111; }
     .media-card img, .media-card video { width: 100%; height: 100%; object-fit: cover; }
-    .media-open { display: block; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: zoom-in; }
+    .media-open { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: zoom-in; overflow: hidden; }
+    .media-open img, .media-open video { transition: filter 0.25s ease, transform 0.25s ease; }
+    .media-card.is-blurred .media-open img, .media-card.is-blurred .media-open video { filter: blur(22px); transform: scale(1.08); }
     .media-open video { pointer-events: none; }
+    .media-blur-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0.75rem; background: rgba(5,5,5,0.28); pointer-events: none; }
+    .blur-pill { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.5rem 0.65rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25); background: rgba(5,5,5,0.8); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1.25; text-align: center; }
+    .blur-age { display: inline-flex; align-items: center; justify-content: center; padding: 0.12rem 0.4rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; }
     .comment-list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
     .comment { padding: 0.9rem 1rem; }
     .comment-meta { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.35rem; }
@@ -348,6 +376,8 @@ export class AdDetailPageComponent {
   readonly reportOpen = signal(false);
   readonly lightboxOpen = signal(false);
   readonly lightboxIndex = signal(0);
+  readonly revealedMedia = signal<Set<string>>(new Set());
+  readonly shareCopied = signal(false);
   readonly reportSubmitting = signal(false);
   readonly reportError = signal<string | null>(null);
   readonly reportSubmitted = signal(false);
@@ -436,6 +466,8 @@ export class AdDetailPageComponent {
     this.contactOpen.set(false);
     this.contactError.set(null);
     this.reportSubmitted.set(false);
+    this.revealedMedia.set(new Set());
+    this.shareCopied.set(false);
     forkJoin({
       ad: this.adsService.getAd(adId),
       media: this.mediaService.listForAd(adId),
@@ -461,10 +493,60 @@ export class AdDetailPageComponent {
     });
   }
 
+  isMediaRevealed(mediaId: string): boolean {
+    return this.revealedMedia().has(mediaId);
+  }
+
   openLightbox(index: number): void {
     if (!this.media().length) return;
     this.lightboxIndex.set(Math.max(0, Math.min(index, this.media().length - 1)));
+    const item = this.media()[this.lightboxIndex()];
+    if (item) {
+      this.revealedMedia.update((revealed) => {
+        const next = new Set(revealed);
+        next.add(item.id);
+        return next;
+      });
+    }
     this.lightboxOpen.set(true);
+  }
+
+  private profileShareUrl(source: 'whatsapp' | 'telegram' | 'copy'): string {
+    if (typeof window === 'undefined') return '';
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('utm_source', source === 'copy' ? 'copy_link' : source);
+    url.searchParams.set('utm_medium', 'share');
+    return url.toString();
+  }
+
+  private shareText(): string {
+    return `${this.ad()?.title ?? 'Luz Roja'} — Luz Roja`;
+  }
+
+  whatsAppShareUrl(): string {
+    const url = this.profileShareUrl('whatsapp');
+    return url ? `https://wa.me/?text=${encodeURIComponent(`${this.shareText()} ${url}`)}` : '';
+  }
+
+  telegramShareUrl(): string {
+    const url = this.profileShareUrl('telegram');
+    return url
+      ? `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(this.shareText())}`
+      : '';
+  }
+
+  copyShareLink(): void {
+    const url = this.profileShareUrl('copy');
+    if (!url || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard
+      .writeText(url)
+      .then(() => {
+        this.shareCopied.set(true);
+        window.setTimeout(() => this.shareCopied.set(false), 2000);
+      })
+      .catch(() => undefined);
   }
 
   closeLightbox(): void {
