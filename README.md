@@ -225,6 +225,8 @@ Future (post-traction): a payment provider may be added, but premium activation 
 
 - **Media belongs to the model profile** (`media.model_id`), not individual ads — one gallery per model shared by all of that model's ads (and by the dashboard upload UI).
 - Dashboard **Gallery** panel lets models upload photos/videos, delete items, and click any item to open a lightbox/carousel (keyboard arrows + Esc) previewing their media; listing cards show the first photo as a 16:10 cover (no placeholder box when the gallery is empty).
+- Dashboard **Your ads** shows per-ad view counts and **Copy link / Share** actions (with provider UTM tags) alongside **View ad**, **Edit**, and **Delete**.
+- Ad detail contact reveal includes a **Message on WhatsApp** link when a phone number is present.
 - Public listings blur cover thumbnails and public ad galleries blur previews by default with an **18+ · Click to view image** overlay; clicking reveals list covers / opens the full gallery lightbox. Dashboard and admin remain unblurred.
 - Published ad detail pages have **Share on WhatsApp / Telegram / Copy link** actions with `utm_source` + `utm_medium=share` attribution.
 - Photos are processed client-side before upload: re-encoded through canvas (strips EXIF/GPS metadata), stamped with a subtle "Luz Roja" watermark, and assigned a 64-bit average-hash `perceptual_hash`. Admin **Duplicate media** panel groups identical hashes across models and allows rejecting them.
@@ -312,13 +314,21 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - Phone ownership verification (OTP) is planned (`phone_verified_at` column is ready).
 
 
+## Analytics & attribution (Umami Cloud)
+
+- **Umami Cloud** privacy-friendly analytics is injected only in production builds when `UMAMI_WEBSITE_ID` is set; `UMAMI_SCRIPT_URL` defaults to `https://cloud.umami.is/script.js` and `UMAMI_DOMAINS` defaults to `luzroja.vip,www.luzroja.vip` (so local/preview hosts are not tracked).
+- Add `UMAMI_WEBSITE_ID=<website-id>` to `infra/.env` (and `frontend/.env.local` if you want production-style local testing), then rebuild the frontend image. The Angular tracker loads Umami's script once and lets Umami auto-track SPA page views.
+- Custom events: `signin_started`, `signin_completed`, `profile_saved`, `verification_requested`, `media_uploaded`, `ad_published` / `ad_submitted_review` / `ad_saved`, `contact_reveal`, `share_click`, `ad_share`, `whatsapp_contact_click`, `gallery_media_open`, `listing_reveal`, `locale_switch`.
+- **First-touch attribution:** the frontend captures UTM params (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`), `ref`, external referrer and landing path in `localStorage`, sends them via the `X-Acquisition` header on authenticated API calls, and the backend stores them in `models.acquisition` JSONB. Admin Models table shows the **Source** column and `GET /api/admin/models` exposes `acquisition`.
+- Share links already include `utm_source` + `utm_medium=share`; dashboard share/copy links use `utm_source=provider_share` / `provider_copy` and `utm_campaign=provider_share`.
+
 ## Frontend config & Docker build args
 
 Firebase web config is public client config (not a server secret), but it is still kept out of git:
 
 - Local dev: values live in `frontend/.env.local` (gitignored); `prestart`/`prebuild` run `frontend/scripts/generate-env.mjs` to generate `src/environments/environment.ts` and `environment.prod.ts` (both gitignored).
 - Production build: Angular `production` configuration replaces `environment.ts` with `environment.prod.ts` (`apiUrl: '/api'`).
-- Docker: `frontend/Dockerfile` accepts build args `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` (plus optional `DEV_API_URL`/`PROD_API_URL`) and runs the generator with `REQUIRE_FIREBASE_CONFIG=1`, failing if any value is missing. `infra/docker-compose*.yml` forwards these from `infra/.env` (or shell environment).
+- Docker: `frontend/Dockerfile` accepts build args `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` (plus optional `DEV_API_URL`/`PROD_API_URL` and `UMAMI_WEBSITE_ID`/`UMAMI_SCRIPT_URL`/`UMAMI_DOMAINS`) and runs the generator with `REQUIRE_FIREBASE_CONFIG=1`, failing if any Firebase value is missing. `infra/docker-compose*.yml` forwards these from `infra/.env` (or shell environment).
 
 ## Account Suspension
 
@@ -326,10 +336,11 @@ Firebase web config is public client config (not a server secret), but it is sti
 - Suspended accounts cannot use authenticated APIs (403), and their public ads, gallery media, comments, contact endpoint, and profile are hidden from public endpoints.
 - The admin Models table has Suspend/Reactivate controls and a **View profile** link to the model's latest published ad (falling back to any latest ad; disabled when the model has no ads yet); `GET /api/admin/models` includes `profile_ad_id`. The Reports queue shows the reported content owner with a **Suspend owner** shortcut.
 - The admin **Grant premium** table shows each ad's **current plan** (tier + expiry when premium), and the grant modal repeats the current plan to avoid accidental duplicate grants.
+- Admin KPI strip (`GET /api/admin/stats`) shows models/verified, published/pending/premium ads, total ad views, pending comments/media/verifications, open reports, and new contact messages. Models table also shows the first-touch acquisition **Source**.
 
 ## SEO
 
-- **Dynamic `sitemap.xml` and `robots.txt`** served by the frontend SSR wrapper (`server-wrapper.mjs`), using `PUBLIC_SITE_URL` (default `https://luzroja.vip`). The sitemap includes category pages (`/en|es/women|men|trans/`, plus every seeded country/city landing URL), legal pages, and all published ad detail pages, with `hreflang` alternates.
+- **Dynamic `sitemap.xml` and `robots.txt`** served by the frontend SSR wrapper (`server-wrapper.mjs`), using `PUBLIC_SITE_URL` (default `https://luzroja.vip`). The sitemap includes only category/country/city landing URLs that currently have at least one published ad (plus legal pages and all published ad detail pages) with `hreflang` alternates. Listing pages with zero ads set `noindex,follow` to avoid thin/empty pages being indexed.
 - **Clean landing URLs:** `/en|es/{women|men|trans}/{country}/{city}/` (e.g. `/en/women/mx/mexico-city/`); filter selects navigate to these paths.
 - **SSR head tags:** localized titles/descriptions, Open Graph/Twitter metas, canonical + en/es/x-default hreflang links; dashboard/admin are `noindex,nofollow`.
 - Submit `https://luzroja.vip/sitemap.xml` in Google Search Console and Bing Webmaster Tools after launch; verify `robots.txt` points to the sitemap.

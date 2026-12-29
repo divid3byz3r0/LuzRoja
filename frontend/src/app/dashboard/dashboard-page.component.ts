@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, LOCALE_ID, computed, effect, inject, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,6 +13,7 @@ import { VerificationService } from '../core/services/verification.service';
 import { LabelsService } from '../core/services/labels.service';
 import { SeoService } from '../core/services/seo.service';
 import { MediaService } from '../core/services/media.service';
+import { AnalyticsService } from '../core/services/analytics.service';
 import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, MediaItem, VerificationRequest } from '../core/services/api.types';
 
 function internationalPhoneValidator(control: AbstractControl): ValidationErrors | null {
@@ -364,6 +365,7 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
                       @if (ad.city_name) {
                         <p class="muted small">{{ ad.city_name }}, {{ ad.country_name }}</p>
                       }
+                      <p class="muted small">{{ ad.view_count }} <span i18n="@@dashboard.viewsLabel">views</span></p>
                     </div>
                     <div class="badges">
                       <span class="badge" [class.premium]="ad.tier !== 'free'">{{ labels.tier(ad.tier) }}</span>
@@ -375,6 +377,10 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
                         <span class="muted small" i18n="@@dashboard.expires">expires {{ ad.expires_at | date: 'mediumDate' }}</span>
                       }
                       <a class="btn btn-secondary small-btn" [routerLink]="['/ads', ad.id]" target="_blank" rel="noopener" i18n="@@dashboard.viewAd">View ad</a>
+                      <button type="button" class="btn btn-secondary small-btn" (click)="copyAdLink(ad)">
+                        @if (copiedAdId() === ad.id) {<span i18n="@@dashboard.linkCopied">Link copied</span>} @else {<span i18n="@@dashboard.copyLink">Copy link</span>}
+                      </button>
+                      <button type="button" class="btn btn-secondary small-btn" (click)="shareAd(ad)" i18n="@@dashboard.shareAd">Share</button>
                       <button type="button" class="btn btn-secondary small-btn" (click)="editAd(ad)" i18n="@@dashboard.edit">Edit</button>
                       <button type="button" class="btn btn-secondary small-btn danger-btn" (click)="deleteAd(ad)" i18n="@@dashboard.delete">Delete</button>
                     </div>
@@ -500,6 +506,8 @@ export class DashboardPageComponent {
   private readonly verification = inject(VerificationService);
   private readonly mediaService = inject(MediaService);
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(AnalyticsService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly fb = inject(NonNullableFormBuilder);
   readonly labels = inject(LabelsService);
 
@@ -527,6 +535,7 @@ export class DashboardPageComponent {
   readonly mediaUploading = signal(false);
   readonly mediaError = signal<string | null>(null);
   readonly mediaOk = signal<string | null>(null);
+  readonly copiedAdId = signal<string | null>(null);
   readonly selectedCountryCode = signal<string>('');
 
   readonly adForm = this.fb.group({
@@ -682,6 +691,7 @@ export class DashboardPageComponent {
         this.profile.set(profile);
         this.fillProfileForm(profile);
         this.profileOk.set($localize`:@@dashboard.profileSaved:Profile saved.`);
+        this.analytics.track('profile_saved');
       },
       error: () => this.profileError.set($localize`:@@dashboard.profileSaveError:Could not save profile.`),
     });
@@ -741,12 +751,55 @@ export class DashboardPageComponent {
         this.verificationPending.set(false);
         this.verificationRequests.update((list) => [request, ...list]);
         this.profile.update((p) => (p ? { ...p, verification_status: 'pending' } : p));
+        this.analytics.track('verification_requested');
       },
       error: () => {
         this.verificationPending.set(false);
         this.verificationError.set($localize`:@@verification.createError:Could not create verification request.`);
       },
     });
+  }
+
+  private publicAdUrl(ad: Ad, source: 'provider_copy' | 'provider_share'): string {
+    if (typeof window === 'undefined') return '';
+    const lang = this.locale.startsWith('es') ? 'es' : 'en';
+    const url = new URL(`/${lang}/ads/${ad.id}`, window.location.origin);
+    url.searchParams.set('utm_source', source);
+    url.searchParams.set('utm_medium', 'share');
+    url.searchParams.set('utm_campaign', 'provider_share');
+    return url.toString();
+  }
+
+  copyAdLink(ad: Ad): void {
+    const url = this.publicAdUrl(ad, 'provider_copy');
+    if (!url || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard
+      .writeText(url)
+      .then(() => {
+        this.copiedAdId.set(ad.id);
+        this.analytics.track('ad_share', { channel: 'provider_copy', ad_id: ad.id });
+        window.setTimeout(() => {
+          if (this.copiedAdId() === ad.id) this.copiedAdId.set(null);
+        }, 2000);
+      })
+      .catch(() => undefined);
+  }
+
+  async shareAd(ad: Ad): Promise<void> {
+    const url = this.publicAdUrl(ad, 'provider_share');
+    const nav = typeof navigator !== 'undefined'
+      ? (navigator as Navigator & { share?: (data: { title?: string; text?: string; url?: string }) => Promise<void> })
+      : null;
+    if (url && nav && typeof nav.share === 'function') {
+      try {
+        await nav.share({ title: ad.title, text: `${ad.title} — Luz Roja`, url });
+        this.analytics.track('ad_share', { channel: 'provider_native', ad_id: ad.id });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+    }
+    this.copyAdLink(ad);
   }
 
   private parseServiceTags(raw: string): string[] {
@@ -1001,6 +1054,7 @@ export class DashboardPageComponent {
     this.mediaUploading.set(false);
     if (uploaded > 0) {
       this.mediaOk.set($localize`:@@media.uploadedPending:Media uploaded for review. It will appear publicly after approval.`);
+      this.analytics.track('media_uploaded', { type, count: uploaded });
       this.loadMedia();
     }
     if (errorMessage) {
@@ -1104,6 +1158,10 @@ export class DashboardPageComponent {
             : editingId
               ? $localize`:@@dashboard.adUpdated:Ad updated.`
               : $localize`:@@dashboard.adCreated:Ad created.`
+        );
+        this.analytics.track(
+          ad.status === 'published' ? 'ad_published' : ad.status === 'pending_review' ? 'ad_submitted_review' : 'ad_saved',
+          { status: ad.status, mode: editingId ? 'edit' : 'create' }
         );
         this.resetForm();
         this.loadAds();

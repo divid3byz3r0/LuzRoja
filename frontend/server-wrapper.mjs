@@ -102,45 +102,39 @@ async function fetchPublishedAds() {
   return items;
 }
 
-async function fetchLocations() {
-  try {
-    const data = await fetchJson('/api/locations/');
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
 let sitemapCache = { xml: null, expiresAt: 0 };
+
+const CATEGORY_PATHS = { female: 'women', male: 'men', trans: 'trans' };
 
 async function buildSitemap() {
   const now = Date.now();
   if (sitemapCache.xml && sitemapCache.expiresAt > now) return sitemapCache.xml;
-  const baseEntries = [];
-  for (const category of ['women', 'men', 'trans']) {
-    baseEntries.push(urlEntry(`/${category}/`));
-  }
-  const locations = await fetchLocations();
-  for (const country of locations) {
-    const code = String(country.code || '').toLowerCase();
-    if (!code) continue;
-    for (const category of ['women', 'men', 'trans']) {
-      baseEntries.push(urlEntry(`/${category}/${code}/`));
-      for (const city of country.cities || []) {
-        const slug = String(city.slug || '').toLowerCase();
-        if (!slug) continue;
-        baseEntries.push(urlEntry(`/${category}/${code}/${slug}/`));
-      }
-    }
-  }
-  for (const legal of ['legal/terms', 'legal/privacy', 'legal/dmca']) {
-    baseEntries.push(urlEntry(`/${legal}`));
-  }
+
   let ads = [];
   try {
     ads = await fetchPublishedAds();
   } catch {
     ads = [];
+  }
+
+  // Only list category/location landing pages that have at least one published ad.
+  // Empty city pages are noindexed by the listings page to avoid thin content.
+  const activeLandingPaths = new Set();
+  for (const ad of ads) {
+    const category = CATEGORY_PATHS[ad.category] || CATEGORY_PATHS.female;
+    activeLandingPaths.add(`/${category}/`);
+    const country = String(ad.country_code || '').toLowerCase();
+    if (!country) continue;
+    activeLandingPaths.add(`/${category}/${country}/`);
+    const city = String(ad.city_slug || '').toLowerCase();
+    if (city) activeLandingPaths.add(`/${category}/${country}/${city}/`);
+  }
+
+  const baseEntries = Array.from(activeLandingPaths)
+    .sort()
+    .map((pathname) => urlEntry(pathname));
+  for (const legal of ['legal/terms', 'legal/privacy', 'legal/dmca']) {
+    baseEntries.push(urlEntry(`/${legal}`));
   }
   const adEntries = ads.map((ad) => urlEntry(`/ads/${ad.id}`, ad.updated_at || ad.created_at));
   const xml =

@@ -10,6 +10,7 @@ import {
   AdminMedia,
   AdStatus,
   AdminModel,
+  AdminStats,
   AdminVerificationRequest,
   AuditLogEntry,
   Comment,
@@ -50,6 +51,10 @@ export interface PremiumGrantPayload {
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly http = inject(HttpClient);
+
+  getStats(): Observable<AdminStats> {
+    return this.http.get<AdminStats>(`${environment.apiUrl}/admin/stats`);
+  }
 
   listAds(filters?: AdminAdFilters | AdStatus): Observable<AdminAdsPage> {
     let params = new HttpParams();

@@ -52,6 +52,7 @@ class AdminModelSchema(Schema):
     account_status = fields.String()
     suspended_at = fields.DateTime(allow_none=True)
     suspension_reason = fields.String(allow_none=True)
+    acquisition = fields.Dict()
     profile_ad_id = fields.Method("get_profile_ad_id")
     created_at = fields.DateTime()
 
@@ -70,6 +71,21 @@ class AdminModelUpdateSchema(Schema):
 
 class AdminModelSuspendSchema(Schema):
     reason = fields.String(required=True, validate=validate.Length(min=3, max=1000))
+
+
+class AdminStatsSchema(Schema):
+    models_total = fields.Integer()
+    models_verified = fields.Integer()
+    ads_total = fields.Integer()
+    ads_published = fields.Integer()
+    ads_premium = fields.Integer()
+    ads_pending_review = fields.Integer()
+    ad_views_total = fields.Integer()
+    pending_comments = fields.Integer()
+    pending_media = fields.Integer()
+    pending_verifications = fields.Integer()
+    open_reports = fields.Integer()
+    new_contact_messages = fields.Integer()
 
 
 class AdminAdQuerySchema(Schema):

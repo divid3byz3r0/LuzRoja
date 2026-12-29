@@ -140,8 +140,24 @@ export interface AdminModel {
   account_status: 'active' | 'suspended' | 'banned';
   suspended_at: string | null;
   suspension_reason: string | null;
+  acquisition: Record<string, string>;
   profile_ad_id: string | null;
   created_at: string;
+}
+
+export interface AdminStats {
+  models_total: number;
+  models_verified: number;
+  ads_total: number;
+  ads_published: number;
+  ads_premium: number;
+  ads_pending_review: number;
+  ad_views_total: number;
+  pending_comments: number;
+  pending_media: number;
+  pending_verifications: number;
+  open_reports: number;
+  new_contact_messages: number;
 }
 
 export interface MediaItem {

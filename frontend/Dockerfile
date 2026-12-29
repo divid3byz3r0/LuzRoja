@@ -10,6 +10,9 @@ ARG FIREBASE_PROJECT_ID
 ARG FIREBASE_APP_ID
 ARG DEV_API_URL
 ARG PROD_API_URL
+ARG UMAMI_WEBSITE_ID
+ARG UMAMI_SCRIPT_URL=https://cloud.umami.is/script.js
+ARG UMAMI_DOMAINS=luzroja.vip,www.luzroja.vip
 
 ENV NODE_OPTIONS=--max-old-space-size=2048
 

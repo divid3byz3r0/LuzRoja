@@ -50,6 +50,54 @@
         <source>Sign out</source>
         <target>Cerrar sesión</target>
       </trans-unit>
+      <trans-unit id="admin.statsModels" datatype="html">
+        <source>Models</source>
+        <target>Modelos</target>
+      </trans-unit>
+      <trans-unit id="admin.statsVerified" datatype="html">
+        <source>Verified</source>
+        <target>Verificados</target>
+      </trans-unit>
+      <trans-unit id="admin.statsPublishedAds" datatype="html">
+        <source>Published ads</source>
+        <target>Anuncios publicados</target>
+      </trans-unit>
+      <trans-unit id="admin.statsPendingReview" datatype="html">
+        <source>Pending review</source>
+        <target>En revisión</target>
+      </trans-unit>
+      <trans-unit id="admin.statsPremiumAds" datatype="html">
+        <source>Premium ads</source>
+        <target>Anuncios premium</target>
+      </trans-unit>
+      <trans-unit id="admin.statsTotalAds" datatype="html">
+        <source>Total ads</source>
+        <target>Anuncios totales</target>
+      </trans-unit>
+      <trans-unit id="admin.statsAdViews" datatype="html">
+        <source>Ad views</source>
+        <target>Vistas de anuncios</target>
+      </trans-unit>
+      <trans-unit id="admin.statsPendingComments" datatype="html">
+        <source>Pending comments</source>
+        <target>Comentarios pendientes</target>
+      </trans-unit>
+      <trans-unit id="admin.statsPendingMedia" datatype="html">
+        <source>Pending media</source>
+        <target>Medios pendientes</target>
+      </trans-unit>
+      <trans-unit id="admin.statsPendingVerifications" datatype="html">
+        <source>Pending verifications</source>
+        <target>Verificaciones pendientes</target>
+      </trans-unit>
+      <trans-unit id="admin.statsOpenReports" datatype="html">
+        <source>Open reports</source>
+        <target>Reportes abiertos</target>
+      </trans-unit>
+      <trans-unit id="admin.statsNewMessages" datatype="html">
+        <source>New messages</source>
+        <target>Mensajes nuevos</target>
+      </trans-unit>
       <trans-unit id="admin.grantPremium" datatype="html">
         <source>Grant premium</source>
         <target>Conceder premium</target>
@@ -325,6 +373,10 @@
       <trans-unit id="admin.modelName" datatype="html">
         <source>Name</source>
         <target>Nombre</target>
+      </trans-unit>
+      <trans-unit id="admin.source" datatype="html">
+        <source>Source</source>
+        <target>Origen</target>
       </trans-unit>
       <trans-unit id="admin.category" datatype="html">
         <source>Gender</source>
@@ -1156,6 +1208,10 @@
         <source>No ads yet. Create your first listing below.</source>
         <target>Aún no hay anuncios. Crea tu primer anuncio abajo.</target>
       </trans-unit>
+      <trans-unit id="dashboard.viewsLabel" datatype="html">
+        <source>views</source>
+        <target>vistas</target>
+      </trans-unit>
       <trans-unit id="dashboard.expires" datatype="html">
         <source>expires <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: 'mediumDate' }}" />
         </source>
@@ -1165,6 +1221,18 @@
       <trans-unit id="dashboard.viewAd" datatype="html">
         <source>View ad</source>
         <target>Ver anuncio</target>
+      </trans-unit>
+      <trans-unit id="dashboard.linkCopied" datatype="html">
+        <source>Link copied</source>
+        <target>Enlace copiado</target>
+      </trans-unit>
+      <trans-unit id="dashboard.copyLink" datatype="html">
+        <source>Copy link</source>
+        <target>Copiar enlace</target>
+      </trans-unit>
+      <trans-unit id="dashboard.shareAd" datatype="html">
+        <source>Share</source>
+        <target>Compartir</target>
       </trans-unit>
       <trans-unit id="dashboard.edit" datatype="html">
         <source>Edit</source>
@@ -1369,6 +1437,10 @@
       <trans-unit id="adDetail.phoneLabel" datatype="html">
         <source>Phone:</source>
         <target>Teléfono:</target>
+      </trans-unit>
+      <trans-unit id="adDetail.whatsAppContact" datatype="html">
+        <source>Message on WhatsApp</source>
+        <target>Escribir por WhatsApp</target>
       </trans-unit>
       <trans-unit id="adDetail.noContact" datatype="html">
         <source>Contact not provided.</source>

@@ -6,6 +6,7 @@ import { AdsService } from '../../core/services/ads.service';
 import { LocationsService } from '../../core/services/locations.service';
 import { LabelsService } from '../../core/services/labels.service';
 import { SeoService } from '../../core/services/seo.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 import { Ad, AdCategory, LocationCity, LocationCountry } from '../../core/services/api.types';
 import { setCookie } from '../../core/services/cookie.util';
 
@@ -239,6 +240,7 @@ export class ListingsPageComponent {
   private readonly locale = inject(LOCALE_ID);
   readonly labels = inject(LabelsService);
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(AnalyticsService);
 
   /** Bound from route data via withComponentInputBinding(). */
   readonly category = input<AdCategory>('female');
@@ -276,7 +278,7 @@ export class ListingsPageComponent {
       this.seo.setPage({
         title: this.categoryTitle(cat),
         description: $localize`:@@seo.listingsDescription:Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.`,
-        robots: 'index,follow',
+        robots: 'noindex,follow',
       });
     });
   }
@@ -344,6 +346,7 @@ export class ListingsPageComponent {
       next.add(adId);
       return next;
     });
+    this.analytics.track('listing_reveal', { ad_id: adId });
   }
 
   private loadAds(category: AdCategory, country: string, city: string): void {
@@ -361,12 +364,23 @@ export class ListingsPageComponent {
       })
       .subscribe({
         next: (res) => {
-          this.ads.set(res.items ?? []);
+          const items = res.items ?? [];
+          this.ads.set(items);
           this.loading.set(false);
+          this.seo.setPage({
+            title: this.categoryTitle(category),
+            description: $localize`:@@seo.listingsDescription:Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.`,
+            robots: items.length > 0 ? 'index,follow' : 'noindex,follow',
+          });
         },
         error: () => {
           this.loading.set(false);
           this.error.set($localize`:@@listings.loadError:The API may be offline. Please try again shortly.`);
+          this.seo.setPage({
+            title: this.categoryTitle(category),
+            description: $localize`:@@seo.listingsDescription:Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.`,
+            robots: 'noindex,follow',
+          });
         },
       });
   }

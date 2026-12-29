@@ -1,6 +1,7 @@
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../../environments/environment';
+import { AnalyticsService } from './analytics.service';
 
 export interface AuthUser {
   uid: string;
@@ -14,6 +15,7 @@ type FirebaseAuthModule = typeof import('firebase/auth');
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly analytics = inject(AnalyticsService);
   private readonly browser = isPlatformBrowser(this.platformId);
 
   readonly user = signal<AuthUser | null>(null);
@@ -60,6 +62,7 @@ export class AuthService {
     if (!this.browser || this.signingIn()) return;
     this.authError.set(null);
     this.signingIn.set(true);
+    this.analytics.track('signin_started', { provider: 'google' });
     try {
       await this.init();
       if (!this.authModule || !this.authInstance) throw new Error('Auth not initialized');
@@ -67,6 +70,7 @@ export class AuthService {
       const credential = await this.authModule.signInWithPopup(this.authInstance, provider);
       this.user.set(this.mapUser(credential.user));
       this.ready.set(true);
+      this.analytics.track('signin_completed', { provider: 'google' });
     } catch (err) {
       this.authError.set(err instanceof Error ? err.message : $localize`:@@auth.signInFailed:Sign-in failed`);
     } finally {

@@ -74,6 +74,7 @@ The images are named:
 # 1. Build-time config for frontend (Firebase web config + allowed hosts)
 cp infra/.env.example infra/.env
 # edit infra/.env with production FIREBASE_* values and ALLOWED_HOSTS=luzroja.vip,www.luzroja.vip,localhost,127.0.0.1
+# optional: add UMAMI_WEBSITE_ID=<umami-cloud-website-id> for production analytics
 # (backend/.env can be a placeholder here; build only needs infra/.env build args)
 
 # 2. Build both images locally (uses BuildKit cache, Node 24)

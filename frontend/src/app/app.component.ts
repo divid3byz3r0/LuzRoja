@@ -1,9 +1,13 @@
 import { Component, LOCALE_ID, PLATFORM_ID, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { setCookie } from './core/services/cookie.util';
 import { AuthService } from './core/services/auth.service';
 import { UserService } from './core/services/user.service';
+import { AnalyticsService } from './core/services/analytics.service';
+import { AttributionService } from './core/services/attribution.service';
 
 @Component({
   selector: 'app-root',
@@ -74,11 +78,22 @@ export class AppComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
+  private readonly router = inject(Router);
+  private readonly analytics = inject(AnalyticsService);
+  private readonly attribution = inject(AttributionService);
   readonly isAdmin = signal(false);
   readonly switchToEnglishLabel = $localize`:@@locale.switchToEnglish:Switch to English`;
   readonly switchToSpanishLabel = $localize`:@@locale.switchToSpanish:Switch to Spanish`;
 
   constructor() {
+    this.attribution.capture();
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.attribution.capture());
+
     effect(() => {
       const user = this.auth.user();
       if (!user) {
@@ -99,6 +114,7 @@ export class AppComponent {
     if (!isPlatformBrowser(this.platformId)) return;
     const target = this.locale.startsWith('es') ? 'en' : 'es';
     setCookie('locale', target);
+    this.analytics.track('locale_switch', { locale: target });
     const current = window.location.pathname;
     const stripped = current.replace(/^\/(en|es)(?=\/|$)/, '') || '/';
     const normalized = stripped.startsWith('/') ? stripped : `/${stripped}`;

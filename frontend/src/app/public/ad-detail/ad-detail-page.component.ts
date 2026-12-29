@@ -11,6 +11,7 @@ import { LabelsService } from '../../core/services/labels.service';
 import { MediaService } from '../../core/services/media.service';
 import { ReportsService } from '../../core/services/reports.service';
 import { SeoService } from '../../core/services/seo.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 import { UserService } from '../../core/services/user.service';
 import { Ad, AdCategory, AdContact, Comment, CurrentUser, MediaItem } from '../../core/services/api.types';
 
@@ -92,6 +93,9 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
                     }
                     @if (contact()?.phone_number; as phone) {
                       <p><span i18n="@@adDetail.phoneLabel">Phone:</span> <a [href]="'tel:' + phone">{{ phone }}</a></p>
+                      <p class="contact-actions">
+                        <a class="btn btn-secondary small-btn" [href]="'https://wa.me/' + whatsAppPhone(phone)" target="_blank" rel="noopener noreferrer" (click)="trackWhatsAppContact(item.id)" i18n="@@adDetail.whatsAppContact">Message on WhatsApp</a>
+                      </p>
                     }
                   } @else {
                     <p class="muted" i18n="@@adDetail.noContact">Contact not provided.</p>
@@ -104,9 +108,9 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
             <div class="share-block">
               <span class="muted small" i18n="@@adDetail.shareTitle">Share this profile</span>
               <div class="share-actions">
-                <a class="btn btn-secondary small-btn" [href]="whatsAppShareUrl()" target="_blank" rel="noopener noreferrer" i18n="@@adDetail.shareWhatsApp">Share on WhatsApp</a>
-                <a class="btn btn-secondary small-btn" [href]="telegramShareUrl()" target="_blank" rel="noopener noreferrer" i18n="@@adDetail.shareTelegram">Share on Telegram</a>
-                <button type="button" class="btn btn-secondary small-btn" (click)="copyShareLink()">
+                <a class="btn btn-secondary small-btn" [href]="whatsAppShareUrl()" target="_blank" rel="noopener noreferrer" (click)="trackShareClick('whatsapp', item.id)" i18n="@@adDetail.shareWhatsApp">Share on WhatsApp</a>
+                <a class="btn btn-secondary small-btn" [href]="telegramShareUrl()" target="_blank" rel="noopener noreferrer" (click)="trackShareClick('telegram', item.id)" i18n="@@adDetail.shareTelegram">Share on Telegram</a>
+                <button type="button" class="btn btn-secondary small-btn" (click)="copyShareLink(item.id)">
                   @if (shareCopied()) {<span i18n="@@adDetail.linkCopied">Link copied</span>} @else {<span i18n="@@adDetail.copyLink">Copy link</span>}
                 </button>
               </div>
@@ -299,6 +303,8 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .contact-card { margin-top: 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 6px; background: #111; display: inline-flex; flex-direction: column; gap: 0.35rem; }
     .contact-card p { margin: 0; }
     .contact-card a { color: #fff; text-decoration: underline; }
+    .contact-actions { margin-top: 0.5rem !important; }
+    .contact-actions a.btn { text-decoration: none; }
     .hero-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
     .share-block { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
     .share-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
@@ -352,6 +358,7 @@ export class AdDetailPageComponent {
   private readonly users = inject(UserService);
   private readonly reportsService = inject(ReportsService);
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly platformId = inject(PLATFORM_ID);
   readonly labels = inject(LabelsService);
@@ -497,6 +504,18 @@ export class AdDetailPageComponent {
     return this.revealedMedia().has(mediaId);
   }
 
+  whatsAppPhone(phone: string): string {
+    return phone.replace(/\D/g, '');
+  }
+
+  trackWhatsAppContact(adId: string): void {
+    this.analytics.track('whatsapp_contact_click', { ad_id: adId });
+  }
+
+  trackShareClick(channel: 'whatsapp' | 'telegram', adId: string): void {
+    this.analytics.track('share_click', { channel, ad_id: adId });
+  }
+
   openLightbox(index: number): void {
     if (!this.media().length) return;
     this.lightboxIndex.set(Math.max(0, Math.min(index, this.media().length - 1)));
@@ -506,6 +525,10 @@ export class AdDetailPageComponent {
         const next = new Set(revealed);
         next.add(item.id);
         return next;
+      });
+      this.analytics.track('gallery_media_open', {
+        ad_id: this.ad()?.id ?? '',
+        media_type: item.type,
       });
     }
     this.lightboxOpen.set(true);
@@ -537,13 +560,14 @@ export class AdDetailPageComponent {
       : '';
   }
 
-  copyShareLink(): void {
+  copyShareLink(adId: string): void {
     const url = this.profileShareUrl('copy');
     if (!url || typeof navigator === 'undefined' || !navigator.clipboard) return;
     navigator.clipboard
       .writeText(url)
       .then(() => {
         this.shareCopied.set(true);
+        this.analytics.track('share_click', { channel: 'copy_link', ad_id: adId });
         window.setTimeout(() => this.shareCopied.set(false), 2000);
       })
       .catch(() => undefined);
@@ -644,6 +668,7 @@ export class AdDetailPageComponent {
         this.contact.set(contact);
         this.contactLoading.set(false);
         this.contactOpen.set(true);
+        this.analytics.track('contact_reveal', { ad_id: ad.id });
       },
       error: (err: HttpErrorResponse) => {
         this.contactLoading.set(false);

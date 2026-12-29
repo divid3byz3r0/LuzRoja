@@ -23,6 +23,7 @@ from app.admin.schemas import (
     AdminReportQuerySchema,
     AdminReportSchema,
     AdminReportUpdateSchema,
+    AdminStatsSchema,
     AdminVerificationDecisionSchema,
     AdminVerificationQuerySchema,
     AdminVerificationRequestSchema,
@@ -66,6 +67,32 @@ def _audit(admin_id, action: str, entity_type: str, entity_id: str, details: dic
             details=details or {},
         )
     )
+
+
+@blp.route("/stats")
+class AdminStatsResource(MethodView):
+    @admin_required
+    @blp.response(200, AdminStatsSchema)
+    def get(self):
+        now = datetime.now(timezone.utc)
+
+        def count(model, *conditions) -> int:
+            return int(db.session.scalar(db.select(func.count()).select_from(model).where(*conditions)) or 0)
+
+        return {
+            "models_total": count(Model),
+            "models_verified": count(Model, Model.verification_status == "verified"),
+            "ads_total": count(Ad),
+            "ads_published": count(Ad, Ad.status == "published"),
+            "ads_premium": count(Ad, Ad.status == "published", Ad.tier != "free", Ad.premium_expires_at > now),
+            "ads_pending_review": count(Ad, Ad.status == "pending_review"),
+            "ad_views_total": int(db.session.scalar(db.select(func.coalesce(func.sum(Ad.view_count), 0))) or 0),
+            "pending_comments": count(Comment, Comment.status == "pending"),
+            "pending_media": count(Media, Media.status == "pending"),
+            "pending_verifications": count(VerificationRequest, VerificationRequest.status == "pending"),
+            "open_reports": count(Report, Report.status == "open"),
+            "new_contact_messages": count(ContactMessage, ContactMessage.status == "new"),
+        }
 
 
 @blp.route("/ads")

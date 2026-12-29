@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from functools import wraps
 from typing import Any, Callable
+from urllib.parse import unquote
 
 from flask import current_app, g, request
 from sqlalchemy.exc import IntegrityError
@@ -59,17 +61,61 @@ def _email_is_verified(identity: AuthIdentity) -> bool:
     return identity.claims.get("email_verified") is True
 
 
-def _link_existing_email_model(model: Model, identity: AuthIdentity) -> Model:
+ACQUISITION_FIELDS = (
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term",
+    "ref",
+    "referrer",
+    "landing_path",
+    "captured_at",
+)
+
+
+def _acquisition_from_request() -> dict[str, str]:
+    """Parse the first-touch attribution payload injected by the Angular client."""
+    raw = request.headers.get("X-Acquisition", "").strip()
+    if not raw:
+        return {}
+    try:
+        data = json.loads(unquote(raw))
+    except (TypeError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    result: dict[str, str] = {}
+    for field in ACQUISITION_FIELDS:
+        value = data.get(field)
+        if not isinstance(value, str):
+            continue
+        cleaned = value.strip()[:500]
+        if cleaned:
+            result[field] = cleaned
+    return result
+
+
+def _apply_acquisition(model: Model, acquisition: dict[str, str]) -> None:
+    if acquisition and not (model.acquisition or {}):
+        model.acquisition = acquisition
+
+
+def _link_existing_email_model(
+    model: Model, identity: AuthIdentity, acquisition: dict[str, str] | None = None
+) -> Model:
     if not _email_is_verified(identity):
         raise Unauthorized("Email is not verified; cannot link existing account")
     model.firebase_uid = identity.uid
     if identity.name and not model.display_name:
         model.display_name = identity.name
+    _apply_acquisition(model, acquisition or {})
     db.session.commit()
     return model
 
 
 def get_or_create_model(identity: AuthIdentity) -> Model:
+    acquisition = _acquisition_from_request()
     # 1) Normal path: lookup by Firebase UID.
     model = db.session.scalar(db.select(Model).where(Model.firebase_uid == identity.uid))
     if model:
@@ -82,6 +128,7 @@ def get_or_create_model(identity: AuthIdentity) -> Model:
                 model.email = identity.email
         if identity.name and not model.display_name:
             model.display_name = identity.name
+        _apply_acquisition(model, acquisition)
         db.session.commit()
         return model
 
@@ -90,12 +137,19 @@ def get_or_create_model(identity: AuthIdentity) -> Model:
     if identity.email:
         model_by_email = db.session.scalar(db.select(Model).where(Model.email == identity.email))
         if model_by_email:
-            return _link_existing_email_model(model_by_email, identity)
+            return _link_existing_email_model(model_by_email, identity, acquisition)
 
     # 3) New model creation (with race-condition handling on unique constraints).
     email = identity.email or f"{identity.uid}@firebase.local"
     display_name = identity.name or (identity.email.split("@")[0] if identity.email else "Model")
-    model = Model(firebase_uid=identity.uid, email=email, display_name=display_name, role="model", is_admin=False)
+    model = Model(
+        firebase_uid=identity.uid,
+        email=email,
+        display_name=display_name,
+        role="model",
+        is_admin=False,
+        acquisition=acquisition,
+    )
     db.session.add(model)
     try:
         db.session.commit()
@@ -104,11 +158,13 @@ def get_or_create_model(identity: AuthIdentity) -> Model:
         db.session.rollback()
         model = db.session.scalar(db.select(Model).where(Model.firebase_uid == identity.uid))
         if model:
+            _apply_acquisition(model, acquisition)
+            db.session.commit()
             return model
         if identity.email:
             model_by_email = db.session.scalar(db.select(Model).where(Model.email == identity.email))
             if model_by_email:
-                return _link_existing_email_model(model_by_email, identity)
+                return _link_existing_email_model(model_by_email, identity, acquisition)
         raise
 
 

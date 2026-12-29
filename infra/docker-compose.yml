@@ -41,6 +41,9 @@ services:
         FIREBASE_APP_ID: ${FIREBASE_APP_ID:-}
         DEV_API_URL: ${DEV_API_URL:-http://localhost:8000/api}
         PROD_API_URL: ${PROD_API_URL:-/api}
+        UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
+        UMAMI_SCRIPT_URL: ${UMAMI_SCRIPT_URL:-https://cloud.umami.is/script.js}
+        UMAMI_DOMAINS: ${UMAMI_DOMAINS:-luzroja.vip,www.luzroja.vip}
     environment:
       NODE_ENV: production
       INTERNAL_API_URL: http://backend:8000

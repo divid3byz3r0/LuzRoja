@@ -9,7 +9,7 @@ import { UserService } from '../core/services/user.service';
 import { LabelsService } from '../core/services/labels.service';
 import { LocationsService } from '../core/services/locations.service';
 import { SeoService } from '../core/services/seo.service';
-import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, AdminVerificationRequest, AuditLogEntry, Comment, ContactCategory, ContactMessage, ContactStatus, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
+import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, AdminStats, AdminVerificationRequest, AuditLogEntry, Comment, ContactCategory, ContactMessage, ContactStatus, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
 
 @Component({
   selector: 'app-admin-page',
@@ -61,6 +61,50 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
         }
         @if (actionMsg()) {
           <p class="ok-text">{{ actionMsg() }}</p>
+        }
+
+        @if (stats(); as s) {
+          <div class="stats-grid">
+            <div class="card stat">
+              <span class="stat-value">{{ s.models_total }}</span>
+              <span class="stat-label" i18n="@@admin.statsModels">Models</span>
+              <span class="stat-sub"><span i18n="@@admin.statsVerified">Verified</span>: {{ s.models_verified }}</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ s.ads_published }}</span>
+              <span class="stat-label" i18n="@@admin.statsPublishedAds">Published ads</span>
+              <span class="stat-sub"><span i18n="@@admin.statsPendingReview">Pending review</span>: {{ s.ads_pending_review }}</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ s.ads_premium }}</span>
+              <span class="stat-label" i18n="@@admin.statsPremiumAds">Premium ads</span>
+              <span class="stat-sub"><span i18n="@@admin.statsTotalAds">Total ads</span>: {{ s.ads_total }}</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ s.ad_views_total }}</span>
+              <span class="stat-label" i18n="@@admin.statsAdViews">Ad views</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ s.pending_comments }}</span>
+              <span class="stat-label" i18n="@@admin.statsPendingComments">Pending comments</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ s.pending_media }}</span>
+              <span class="stat-label" i18n="@@admin.statsPendingMedia">Pending media</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ s.pending_verifications }}</span>
+              <span class="stat-label" i18n="@@admin.statsPendingVerifications">Pending verifications</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ s.open_reports }}</span>
+              <span class="stat-label" i18n="@@admin.statsOpenReports">Open reports</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ s.new_contact_messages }}</span>
+              <span class="stat-label" i18n="@@admin.statsNewMessages">New messages</span>
+            </div>
+          </div>
         }
 
         <div class="stack">
@@ -428,6 +472,7 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                   <tr>
                     <th i18n="@@admin.modelName">Name</th>
                     <th i18n="@@admin.email">Email</th>
+                    <th i18n="@@admin.source">Source</th>
                     <th i18n="@@admin.category">Gender</th>
                     <th i18n="@@admin.verification">Verification</th>
                     <th i18n="@@admin.status">Status</th>
@@ -439,6 +484,7 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
                     <tr>
                       <td>{{ model.display_name }}</td>
                       <td>{{ model.email }}</td>
+                      <td class="source-cell">{{ acquisitionSource(model) }}</td>
                       <td>
                         <select [value]="model.category" (change)="changeCategory(model.id, $any($event.target).value)" aria-label="Gender" i18n-aria-label="@@admin.category">
                           <option value="female" i18n="@@category.female">Woman</option>
@@ -604,6 +650,12 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
     .row { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
     .row p { margin: 0.25rem 0 0; }
     .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+    .stat { padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; line-height: 1; }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-sub { font-size: 0.72rem; color: var(--text-dim); }
+    .source-cell { font-size: 0.8rem; color: var(--text-muted); max-width: 180px; word-break: break-word; }
     .plan-cell { display: flex; flex-direction: column; gap: 0.2rem; align-items: flex-start; }
     .plan-cell .badge { display: inline-flex; }
     .badge.premium { border-color: rgba(215,38,45,0.6); background: rgba(215,38,45,0.18); color: #fff; }
@@ -687,6 +739,7 @@ export class AdminPageComponent {
   readonly duplicateMedia = signal<AdminDuplicateMediaGroup[]>([]);
   readonly reports = signal<Report[]>([]);
   readonly contactMessages = signal<ContactMessage[]>([]);
+  readonly stats = signal<AdminStats | null>(null);
   readonly resolutionNotes = signal<Record<string, string>>({});
   readonly auditLogs = signal<AuditLogEntry[]>([]);
   readonly documentUrls = signal<Record<string, string>>({});
@@ -793,6 +846,7 @@ export class AdminPageComponent {
 
   private loadAdminData(): void {
     forkJoin({
+      stats: this.admin.getStats(),
       ads: this.admin.listAds({ pageSize: 100 }),
       grantAds: this.admin.listAds({
         ...this.buildGrantFilters(),
@@ -809,7 +863,8 @@ export class AdminPageComponent {
       auditLogs: this.admin.listAuditLog(),
       contactMessages: this.admin.listContactMessages('all'),
     }).subscribe({
-      next: ({ ads, grantAds, grants, pending, models, verification, mediaQueue, duplicateMedia, reports, auditLogs, contactMessages }) => {
+      next: ({ stats, ads, grantAds, grants, pending, models, verification, mediaQueue, duplicateMedia, reports, auditLogs, contactMessages }) => {
+        this.stats.set(stats);
         this.ads.set(ads.items);
         this.grantAds.set(grantAds.items);
         this.grantTotal.set(grantAds.total);
@@ -961,6 +1016,25 @@ export class AdminPageComponent {
       },
       error: () => this.error.set($localize`:@@admin.contactMessageError:Could not update contact message.`),
     });
+  }
+
+  acquisitionSource(model: AdminModel): string {
+    const acquisition = model.acquisition ?? {};
+    const source = acquisition['utm_source'] || acquisition['ref'];
+    if (source) {
+      const medium = acquisition['utm_medium'];
+      const campaign = acquisition['utm_campaign'];
+      return [source, medium, campaign].filter(Boolean).join(' / ');
+    }
+    const referrer = acquisition['referrer'];
+    if (referrer) {
+      try {
+        return new URL(referrer).hostname;
+      } catch {
+        return referrer.slice(0, 60);
+      }
+    }
+    return '—';
   }
 
   serviceTags(ad: AdminAd): string[] {

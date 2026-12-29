@@ -41,6 +41,11 @@ const config = {
 };
 const devApiUrl = read('DEV_API_URL', 'http://localhost:8000/api');
 const prodApiUrl = read('PROD_API_URL', '/api');
+const analytics = {
+  websiteId: read('UMAMI_WEBSITE_ID', ''),
+  scriptUrl: read('UMAMI_SCRIPT_URL', 'https://cloud.umami.is/script.js'),
+  domains: read('UMAMI_DOMAINS', 'luzroja.vip,www.luzroja.vip'),
+};
 
 const missing = Object.entries(config)
   .filter(([, v]) => !v || v.startsWith('CHANGE_ME'))
@@ -73,6 +78,11 @@ export const environment = {
     projectId: '${esc(config.projectId)}',
     appId: '${esc(config.appId)}',
   },
+  umami: {
+    websiteId: '${esc(analytics.websiteId)}',
+    scriptUrl: '${esc(analytics.scriptUrl)}',
+    domains: '${esc(analytics.domains)}',
+  },
 };
 `
 );
@@ -89,8 +99,15 @@ export const environment = {
     projectId: '${esc(config.projectId)}',
     appId: '${esc(config.appId)}',
   },
+  umami: {
+    websiteId: '${esc(analytics.websiteId)}',
+    scriptUrl: '${esc(analytics.scriptUrl)}',
+    domains: '${esc(analytics.domains)}',
+  },
 };
 `
 );
 
-console.log('[env] Wrote src/environments/environment.ts and environment.prod.ts');
+console.log(
+  `[env] Wrote src/environments/environment.ts and environment.prod.ts (Umami: ${analytics.websiteId ? 'enabled' : 'disabled'})`
+);
