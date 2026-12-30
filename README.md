@@ -300,6 +300,14 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - Frontend build output is multi-locale; run `node server-wrapper.mjs` (Dockerfile already does) instead of the old single-locale server entry.
 
 
+## Help content (FAQ + model guide)
+
+- Public bilingual SSR pages:
+  - `/en|es/faq` — client and model FAQ grouped in expandable sections, with localized `FAQPage` JSON-LD structured data, contact CTA, and links to the model guide.
+  - `/en|es/how-it-works` — step-by-step model guide covering profile setup, gallery limits, verification, free ad expiry, premium, referrals, safety rules, plus quick facts and CTAs.
+- Both are linked from the footer, the dashboard header help line, and empty listing states; both are included in `sitemap.xml` with canonical/hreflang handling.
+- Empty listing states now offer a model-guide link and FAQ link.
+
 ## Contact the platform
 
 - Public contact page at `/en|es/contact` (`contact_messages` table, rate-limited `POST /api/contact/`); direct email link `soporte@luzroja.vip` is shown there and in the My Profile premium note.

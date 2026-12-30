@@ -64,6 +64,16 @@ export const routes: Routes = [
     title: $localize`:@@route.contact:Luz Roja — Contact`,
   },
   {
+    path: 'faq',
+    loadComponent: () => import('./public/faq/faq-page.component').then((m) => m.FaqPageComponent),
+    title: $localize`:@@route.faq:Luz Roja — FAQ`,
+  },
+  {
+    path: 'how-it-works',
+    loadComponent: () => import('./public/how-it-works/how-it-works-page.component').then((m) => m.HowItWorksPageComponent),
+    title: $localize`:@@route.howItWorks:Luz Roja — How it works for models`,
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent),
     title: $localize`:@@route.dashboard:Luz Roja — My Profile`,

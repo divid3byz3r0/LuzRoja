@@ -117,6 +117,11 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
         <div class="state card">
           <strong i18n="@@listings.emptyTitle">No listings yet.</strong>
           <p class="muted" i18n="@@listings.emptyBody">Published ads will appear here, ranked by tier, freshness, and engagement.</p>
+          <p class="empty-links">
+            <a routerLink="/how-it-works" i18n="@@listings.emptyModelGuide">Are you a model? Learn how to publish your profile</a>
+            <span aria-hidden="true"> · </span>
+            <a routerLink="/faq" i18n="@@listings.emptyFaq">Read the FAQ</a>
+          </p>
         </div>
       } @else {
         <div class="grid">
@@ -203,6 +208,8 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .state { padding: 1.25rem; }
     .state p { margin: 0.5rem 0 0; }
     .error { border-color: rgba(215,38,45,0.5); }
+    .empty-links { margin-top: 0.5rem; font-size: 0.9rem; }
+    .empty-links a { color: #fff; text-decoration: underline; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; }
     .listing-card { overflow: hidden; display: flex; flex-direction: row; align-items: stretch; }
     .listing-media { width: 210px; flex: 0 0 210px; min-height: 210px; position: relative; overflow: hidden; background: #0d0d0d; border-right: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }

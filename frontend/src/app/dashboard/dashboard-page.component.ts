@@ -34,6 +34,12 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
       <p class="muted lead" i18n="@@dashboard.lead">
         Sign in to publish ads. Premium upgrades are granted manually by admin after private verification.
       </p>
+      <p class="muted small help-links">
+        <span i18n="@@dashboard.helpLabel">New here?</span>
+        <a routerLink="/how-it-works" i18n="@@dashboard.helpGuide">Read the model guide</a>
+        <span aria-hidden="true"> · </span>
+        <a routerLink="/faq" i18n="@@dashboard.helpFaq">See the FAQ</a>
+      </p>
 
       @if (!auth.ready() || auth.signingIn()) {
         <div class="card state auth-loading-card" role="status" aria-live="polite" aria-busy="true">
@@ -443,6 +449,8 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
     .page { padding: 2.5rem 0 3rem; }
     h1 { margin: 0.5rem 0 0.75rem; font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; }
     .lead { max-width: 65ch; }
+    .help-links { margin: 0.35rem 0 0; }
+    .help-links a { color: #fff; text-decoration: underline; }
     .state { padding: 1.25rem; margin-top: 1.5rem; }
     .state h2 { margin-top: 0; }
     .account-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; margin: 1.5rem 0 1rem; flex-wrap: wrap; }

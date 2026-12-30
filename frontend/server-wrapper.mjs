@@ -133,7 +133,7 @@ async function buildSitemap() {
   const baseEntries = Array.from(activeLandingPaths)
     .sort()
     .map((pathname) => urlEntry(pathname));
-  for (const legal of ['legal/terms', 'legal/privacy', 'legal/dmca']) {
+  for (const legal of ['legal/terms', 'legal/privacy', 'legal/dmca', 'faq', 'how-it-works']) {
     baseEntries.push(urlEntry(`/${legal}`));
   }
   const adEntries = ads.map((ad) => urlEntry(`/ads/${ad.id}`, ad.updated_at || ad.created_at));

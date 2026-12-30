@@ -718,6 +718,14 @@
         <source>DMCA</source>
         <target>DMCA</target>
       </trans-unit>
+      <trans-unit id="footer.howItWorks" datatype="html">
+        <source>How it works</source>
+        <target>Cómo funciona</target>
+      </trans-unit>
+      <trans-unit id="footer.faq" datatype="html">
+        <source>FAQ</source>
+        <target>Preguntas frecuentes</target>
+      </trans-unit>
       <trans-unit id="footer.contact" datatype="html">
         <source>Contact</source>
         <target>Contacto</target>
@@ -749,6 +757,14 @@
       <trans-unit id="route.contact" datatype="html">
         <source>Luz Roja — Contact</source>
         <target>Luz Roja — Contacto</target>
+      </trans-unit>
+      <trans-unit id="route.faq" datatype="html">
+        <source>Luz Roja — FAQ</source>
+        <target>Luz Roja — Preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="route.howItWorks" datatype="html">
+        <source>Luz Roja — How it works for models</source>
+        <target>Luz Roja — Cómo funciona para modelos</target>
       </trans-unit>
       <trans-unit id="route.dashboard" datatype="html">
         <source>Luz Roja — My Profile</source>
@@ -865,6 +881,18 @@
       <trans-unit id="dashboard.lead" datatype="html">
         <source> Sign in to publish ads. Premium upgrades are granted manually by admin after private verification. </source>
         <target>Inicia sesión para publicar anuncios. Las mejoras premium se conceden manualmente por un administrador tras verificación privada.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.helpLabel" datatype="html">
+        <source>New here?</source>
+        <target>¿Nuevo por aquí?</target>
+      </trans-unit>
+      <trans-unit id="dashboard.helpGuide" datatype="html">
+        <source>Read the model guide</source>
+        <target>Lee la guía para modelos</target>
+      </trans-unit>
+      <trans-unit id="dashboard.helpFaq" datatype="html">
+        <source>See the FAQ</source>
+        <target>Consulta las preguntas frecuentes</target>
       </trans-unit>
       <trans-unit id="dashboard.checkingSession" datatype="html">
         <source>Checking session...</source>
@@ -1790,6 +1818,286 @@
         <source>Could not send your message. Please try again or email us directly.</source>
         <target>No se pudo enviar tu mensaje. Inténtalo de nuevo o escríbenos directamente.</target>
       </trans-unit>
+      <trans-unit id="faq.eyebrow" datatype="html">
+        <source>Help</source>
+        <target>Ayuda</target>
+      </trans-unit>
+      <trans-unit id="faq.title" datatype="html">
+        <source>Frequently asked questions</source>
+        <target>Preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="faq.lead" datatype="html">
+        <source> Answers for clients and models about Luz Roja, verification, publishing, media, premium and referrals. 18+ only. </source>
+        <target>Respuestas para clientes y modelos sobre Luz Roja, verificación, publicación, medios, premium y referidos. Solo para mayores de 18 años.</target>
+      </trans-unit>
+      <trans-unit id="faq.clientsTitle" datatype="html">
+        <source>For clients</source>
+        <target>Para clientes</target>
+      </trans-unit>
+      <trans-unit id="faq.modelsTitle" datatype="html">
+        <source>For models</source>
+        <target>Para modelos</target>
+      </trans-unit>
+      <trans-unit id="faq.helpTitle" datatype="html">
+        <source>Still need help?</source>
+        <target>¿Aún necesitas ayuda?</target>
+      </trans-unit>
+      <trans-unit id="faq.helpBody" datatype="html">
+        <source>Send us a message or email soporte@luzroja.vip.</source>
+        <target>Envíanos un mensaje o escribe a soporte@luzroja.vip.</target>
+      </trans-unit>
+      <trans-unit id="faq.contactCta" datatype="html">
+        <source>Contact support</source>
+        <target>Contactar soporte</target>
+      </trans-unit>
+      <trans-unit id="faq.modelGuideCta" datatype="html">
+        <source>Model guide</source>
+        <target>Guía para modelos</target>
+      </trans-unit>
+      <trans-unit id="faq.q.whatIs" datatype="html">
+        <source>Q: What is Luz Roja?</source>
+        <target>P: ¿Qué es Luz Roja?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.whatIs" datatype="html">
+        <source>A: Luz Roja is a moderated classifieds platform for adult profiles (18+). Visitors can browse published profiles by category and city. Models can publish free ads and optionally request premium placement.</source>
+        <target>R: Luz Roja es una plataforma de anuncios clasificados moderada para perfiles adultos (18+). Los visitantes pueden explorar perfiles publicados por categoría y ciudad. Los modelos pueden publicar anuncios gratuitos y solicitar opcionalmente un lugar premium.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.free" datatype="html">
+        <source>Q: Is it free to use?</source>
+        <target>P: ¿Es gratis usarla?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.free" datatype="html">
+        <source>A: Browsing listings and revealing contact details is free. Models can publish free ads that stay live for 3 days; premium placements are optional and arranged with the administration.</source>
+        <target>R: Explorar los anuncios y revelar datos de contacto es gratis. Los modelos pueden publicar anuncios gratuitos que permanecen activos 3 días; los lugares premium son opcionales y se acuerdan con la administración.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.contact" datatype="html">
+        <source>Q: How do I contact a model?</source>
+        <target>P: ¿Cómo contacto a un modelo?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.contact" datatype="html">
+        <source>A: Open a published profile and tap "Contact model". Contact details are revealed on demand and rate-limited, and are never embedded in listing HTML. If a phone number is available, a WhatsApp shortcut is also shown.</source>
+        <target>R: Abre un perfil publicado y pulsa «Contactar modelo». Los datos de contacto se revelan bajo demanda y tienen límite de frecuencia; nunca se incluyen en el HTML de los listados. Si hay un número de teléfono disponible, también se muestra un acceso directo a WhatsApp.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.report" datatype="html">
+        <source>Q: How do I report content?</source>
+        <target>P: ¿Cómo reporto contenido?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.report" datatype="html">
+        <source>A: Use the Report button on an ad or comment. Reports are reviewed by moderators. If someone is in immediate danger, contact local emergency services first.</source>
+        <target>R: Usa el botón Reportar en un anuncio o comentario. Los reportes son revisados por moderadores. Si alguien está en peligro inmediato, contacta primero a los servicios de emergencia locales.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.verified" datatype="html">
+        <source>Q: What does the Verified badge mean?</source>
+        <target>P: ¿Qué significa la insignia Verificado?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.verified" datatype="html">
+        <source>A: Verified models completed our manual identity/age review with a photo holding their reference code. Legal ID is optional for now, and verification is a point-in-time check, not a guarantee of future conduct.</source>
+        <target>R: Los modelos verificados completaron nuestra revisión manual de identidad y edad con una foto sosteniendo su código de referencia. La identificación oficial es opcional por ahora, y la verificación es un control en un momento dado, no una garantía de conducta futura.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.blur" datatype="html">
+        <source>Q: Why are gallery previews blurred?</source>
+        <target>P: ¿Por qué están borrosas las vistas previas de la galería?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.blur" datatype="html">
+        <source>A: Public previews are blurred by default as a discretion measure for adult content. Click a thumbnail to reveal it or open the full gallery viewer. All content is strictly 18+.</source>
+        <target>R: Las vistas previas públicas están borrosas por defecto como medida de discreción para contenido adulto. Haz clic en una miniatura para revelarla o abrir el visor completo de la galería. Todo el contenido es estrictamente para mayores de 18 años.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.publish" datatype="html">
+        <source>Q: How do I create my profile and publish an ad?</source>
+        <target>P: ¿Cómo creo mi perfil y publico un anuncio?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.publish" datatype="html">
+        <source>A: Sign in with Google, complete your profile (display name, contact email and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.</source>
+        <target>R: Inicia sesión con Google, completa tu perfil (el nombre visible, correo de contacto y teléfono son obligatorios), sube medios a tu galería y crea un anuncio con título, descripción, servicios, país y ciudad, y ponlo en Publicado. Las cuentas no verificadas pasan primero a revisión; las verificadas se publican directamente.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.media" datatype="html">
+        <source>Q: What are the media limits?</source>
+        <target>P: ¿Cuáles son los límites de medios?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.media" datatype="html">
+        <source>A: One gallery is shared across all your ads: up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds each). New media starts pending review and only approved media appears publicly.</source>
+        <target>R: Una galería se comparte entre todos tus anuncios: hasta 12 fotos (máximo 10 MB cada una) y 2 videos (máximo 30 segundos cada uno). Los medios nuevos empiezan pendientes de revisión y solo los aprobados aparecen públicamente.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.expiry" datatype="html">
+        <source>Q: How long do free ads stay published?</source>
+        <target>P: ¿Cuánto tiempo permanecen publicados los anuncios gratuitos?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.expiry" datatype="html">
+        <source>A: Published free ads expire after 3 days. Editing and republishing an expired or paused ad starts a fresh 3-day window. Premium ads ignore the free expiry; when premium ends, the ad receives a fresh 3-day free window.</source>
+        <target>R: Los anuncios gratuitos publicados caducan a los 3 días. Editar y republicar un anuncio caducado o pausado inicia un nuevo plazo de 3 días. Los anuncios premium ignoran la caducidad gratuita; cuando termina el premium, el anuncio recibe un nuevo plazo gratuito de 3 días.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.premium" datatype="html">
+        <source>Q: How does premium work?</source>
+        <target>P: ¿Cómo funciona el premium?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.premium" datatype="html">
+        <source>A: Premium tiers are silver, gold and platinum for 7, 15 or 30 days. There is no automatic payment gateway: request premium through the contact form or soporte@luzroja.vip, and an admin grants it manually after verification. Premium ads rank higher and each grant is audited.</source>
+        <target>R: Los niveles premium son silver, gold y platinum por 7, 15 o 30 días. No hay pasarela de pago automática: solicita premium por el formulario de contacto o soporte@luzroja.vip, y un administrador lo otorga manualmente después de verificar. Los anuncios premium se posicionan más alto y cada otorgamiento queda auditado.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.verification" datatype="html">
+        <source>Q: How do I get verified?</source>
+        <target>P: ¿Cómo me verifico?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.verification" datatype="html">
+        <source>A: In My Profile, request verification to receive a reference code. Write the code on paper, take a photo holding it and upload it. The photo with the code is required but your face is optional; legal ID is optional for now. Documents stay private and admins never publish them.</source>
+        <target>R: En Mi Perfil, solicita la verificación para recibir un código de referencia. Escribe el código en un papel, toma una foto sosteniéndolo y súbela. La foto con el código es obligatoria pero tu cara es opcional; la identificación oficial es opcional por ahora. Los documentos se guardan de forma privada y los administradores nunca los publican.</target>
+      </trans-unit>
+      <trans-unit id="faq.q.referrals" datatype="html">
+        <source>Q: How do referral codes work?</source>
+        <target>P: ¿Cómo funcionan los códigos de referido?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.referrals" datatype="html">
+        <source>A: Every model gets a referral code and link in My Profile. When another model signs up using your link and completes verification, their account is linked to yours. Contact the admin to claim your referral reward, subject to verification and approval.</source>
+        <target>R: Cada modelo recibe un código y enlace de referido en Mi Perfil. Cuando otro modelo se registra con tu enlace y completa la verificación, su cuenta queda vinculada a la tuya. Contacta al administrador para reclamar tu recompensa por referido, sujeta a verificación y aprobación.</target>
+      </trans-unit>
+      <trans-unit id="seo.faqDescription" datatype="html">
+        <source>Answers about Luz Roja for clients and models: verification, publishing ads, media limits, premium and referral codes.</source>
+        <target>Respuestas sobre Luz Roja para clientes y modelos: verificación, publicación de anuncios, límites de medios, premium y códigos de referido.</target>
+      </trans-unit>
+      <trans-unit id="guide.eyebrow" datatype="html">
+        <source>For models</source>
+        <target>Para modelos</target>
+      </trans-unit>
+      <trans-unit id="guide.title" datatype="html">
+        <source>How Luz Roja works for models</source>
+        <target>Cómo funciona Luz Roja para modelos</target>
+      </trans-unit>
+      <trans-unit id="guide.lead" datatype="html">
+        <source> Everything you need to create your profile, pass verification, publish your ad and grow with premium and referrals. </source>
+        <target>Todo lo que necesitas para crear tu perfil, pasar la verificación, publicar tu anuncio y crecer con premium y referidos.</target>
+      </trans-unit>
+      <trans-unit id="guide.quickFacts" datatype="html">
+        <source>Quick facts</source>
+        <target>Datos rápidos</target>
+      </trans-unit>
+      <trans-unit id="guide.startCta" datatype="html">
+        <source>Go to My Profile</source>
+        <target>Ir a Mi Perfil</target>
+      </trans-unit>
+      <trans-unit id="guide.faqCta" datatype="html">
+        <source>Read FAQ</source>
+        <target>Leer preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="guide.contactCta" datatype="html">
+        <source>Contact support</source>
+        <target>Contactar soporte</target>
+      </trans-unit>
+      <trans-unit id="guide.rulesTitle" datatype="html">
+        <source>Safety and platform rules</source>
+        <target>Seguridad y normas de la plataforma</target>
+      </trans-unit>
+      <trans-unit id="guide.rulesBody" datatype="html">
+        <source> You must be 18+ and upload only your own content. Minors, non-consensual content, extreme material and illegal services are strictly prohibited and will be removed and reported. Violations can suspend or ban your account. </source>
+        <target>Debes ser mayor de 18 años y subir solo contenido propio. Están estrictamente prohibidos los menores, el contenido no consentido, el material extremo y los servicios ilegales; se eliminarán y reportarán. Las infracciones pueden suspender o bloquear tu cuenta.</target>
+      </trans-unit>
+      <trans-unit id="guide.step1Title" datatype="html">
+        <source>1. Sign in with Google</source>
+        <target>1. Inicia sesión con Google</target>
+      </trans-unit>
+      <trans-unit id="guide.step1Body" datatype="html">
+        <source>Use your Google account to access My Profile. Your sign-in email stays private; add a public display name for clients.</source>
+        <target>Usa tu cuenta de Google para acceder a Mi Perfil. Tu correo de inicio de sesión permanece privado; agrega un nombre visible para los clientes.</target>
+      </trans-unit>
+      <trans-unit id="guide.step2Title" datatype="html">
+        <source>2. Complete your profile</source>
+        <target>2. Completa tu perfil</target>
+      </trans-unit>
+      <trans-unit id="guide.step2Body" datatype="html">
+        <source>Display name, contact email and phone number are required. You can also add your category, height (100–250 cm), hair color and eye color. Contact details are only revealed when a client taps Contact model.</source>
+        <target>El nombre visible, correo de contacto y número de teléfono son obligatorios. También puedes añadir tu categoría, estatura (100–250 cm), color de cabello y color de ojos. Los datos de contacto solo se revelan cuando un cliente pulsa Contactar modelo.</target>
+      </trans-unit>
+      <trans-unit id="guide.step3Title" datatype="html">
+        <source>3. Upload your gallery</source>
+        <target>3. Sube tu galería</target>
+      </trans-unit>
+      <trans-unit id="guide.step3Body" datatype="html">
+        <source>Upload up to 12 photos (max 10 MB each) and 2 videos (max 30 seconds each). Photos are processed in your browser to strip metadata and add a Luz Roja watermark. New media is moderated before appearing publicly.</source>
+        <target>Sube hasta 12 fotos (máximo 10 MB cada una) y 2 videos (máximo 30 segundos cada uno). Las fotos se procesan en tu navegador para eliminar metadatos y añadir una marca de agua de Luz Roja. Los medios nuevos se moderan antes de aparecer públicamente.</target>
+      </trans-unit>
+      <trans-unit id="guide.step4Title" datatype="html">
+        <source>4. Get verified</source>
+        <target>4. Verifícate</target>
+      </trans-unit>
+      <trans-unit id="guide.step4Body" datatype="html">
+        <source>Request verification in My Profile to receive a reference code. Write it on paper, take a photo holding it and upload it. The photo with the code is required but your face is optional; legal ID is optional for now. Documents are stored privately. Verified models publish directly; unverified ads go to review.</source>
+        <target>Solicita la verificación en Mi Perfil para recibir un código de referencia. Escríbelo en un papel, toma una foto sosteniéndolo y súbela. La foto con el código es obligatoria pero tu cara es opcional; la identificación oficial es opcional por ahora. Los documentos se guardan de forma privada. Los modelos verificados publican directamente; los anuncios de cuentas no verificadas pasan a revisión.</target>
+      </trans-unit>
+      <trans-unit id="guide.step5Title" datatype="html">
+        <source>5. Create and publish your ad</source>
+        <target>5. Crea y publica tu anuncio</target>
+      </trans-unit>
+      <trans-unit id="guide.step5Body" datatype="html">
+        <source>Add title, description, services, country and city, then choose Published. Free ads stay live for 3 days; republishing an expired or paused ad starts a fresh 3-day window.</source>
+        <target>Añade título, descripción, servicios, país y ciudad, y elige Publicado. Los anuncios gratuitos permanecen activos 3 días; republicar un anuncio caducado o pausado inicia un nuevo plazo de 3 días.</target>
+      </trans-unit>
+      <trans-unit id="guide.step6Title" datatype="html">
+        <source>6. Grow with premium and referrals</source>
+        <target>6. Crece con premium y referidos</target>
+      </trans-unit>
+      <trans-unit id="guide.step6Body" datatype="html">
+        <source>Premium tiers (silver, gold, platinum for 7, 15 or 30 days) are requested through the contact form or soporte@luzroja.vip and granted manually by an admin. Share your ad and your referral link: signups using your code are tracked in My Profile, and referral rewards are approved by the admin.</source>
+        <target>Los niveles premium (silver, gold y platinum por 7, 15 o 30 días) se solicitan por el formulario de contacto o soporte@luzroja.vip y los otorga manualmente un administrador. Comparte tu anuncio y tu enlace de referido: los registros con tu código se registran en Mi Perfil y las recompensas por referidos las aprueba el administrador.</target>
+      </trans-unit>
+      <trans-unit id="guide.step7Title" datatype="html">
+        <source>7. Follow the rules</source>
+        <target>7. Cumple las normas</target>
+      </trans-unit>
+      <trans-unit id="guide.step7Body" datatype="html">
+        <source>You must be 18+ and upload only your own content. Third-party, non-consensual, extreme or illegal material is prohibited. Use the Report button if you see abuse.</source>
+        <target>Debes ser mayor de 18 años y subir solo contenido propio. Están prohibidos el material de terceros, no consentido, extremo o ilegal. Usa el botón Reportar si ves abuso.</target>
+      </trans-unit>
+      <trans-unit id="guide.factFreeLabel" datatype="html">
+        <source>Free ads</source>
+        <target>Anuncios gratuitos</target>
+      </trans-unit>
+      <trans-unit id="guide.factFreeValue" datatype="html">
+        <source>3 days per publication</source>
+        <target>3 días por publicación</target>
+      </trans-unit>
+      <trans-unit id="guide.factPremiumLabel" datatype="html">
+        <source>Premium</source>
+        <target>Premium</target>
+      </trans-unit>
+      <trans-unit id="guide.factPremiumValue" datatype="html">
+        <source>Silver / Gold / Platinum · 7, 15 or 30 days</source>
+        <target>Silver / Gold / Platinum · 7, 15 o 30 días</target>
+      </trans-unit>
+      <trans-unit id="guide.factPhotosLabel" datatype="html">
+        <source>Photos</source>
+        <target>Fotos</target>
+      </trans-unit>
+      <trans-unit id="guide.factPhotosValue" datatype="html">
+        <source>Up to 12 · max 10 MB each</source>
+        <target>Hasta 12 · máximo 10 MB cada una</target>
+      </trans-unit>
+      <trans-unit id="guide.factVideosLabel" datatype="html">
+        <source>Videos</source>
+        <target>Videos</target>
+      </trans-unit>
+      <trans-unit id="guide.factVideosValue" datatype="html">
+        <source>Up to 2 · max 30 seconds each</source>
+        <target>Hasta 2 · máximo 30 segundos cada uno</target>
+      </trans-unit>
+      <trans-unit id="guide.factVerifyLabel" datatype="html">
+        <source>Verification</source>
+        <target>Verificación</target>
+      </trans-unit>
+      <trans-unit id="guide.factVerifyValue" datatype="html">
+        <source>Photo with code required · face and ID optional</source>
+        <target>Foto con código obligatoria · cara e identificación opcionales</target>
+      </trans-unit>
+      <trans-unit id="guide.factReferralLabel" datatype="html">
+        <source>Referrals</source>
+        <target>Referidos</target>
+      </trans-unit>
+      <trans-unit id="guide.factReferralValue" datatype="html">
+        <source>Extra premium week for verified referrals</source>
+        <target>Semana extra de premium por referidos verificados</target>
+      </trans-unit>
+      <trans-unit id="seo.howItWorksDescription" datatype="html">
+        <source>Guide for models on Luz Roja: profile setup, gallery limits, verification, free ads, premium and referral codes.</source>
+        <target>Guía para modelos en Luz Roja: configuración del perfil, límites de galería, verificación, anuncios gratuitos, premium y códigos de referido.</target>
+      </trans-unit>
       <trans-unit id="legal.eyebrow" datatype="html">
         <source>Legal</source>
         <target>Legal</target>
@@ -2013,6 +2321,14 @@
       <trans-unit id="listings.emptyBody" datatype="html">
         <source>Published ads will appear here, ranked by tier, freshness, and engagement.</source>
         <target>Los anuncios publicados aparecerán aquí, clasificados por nivel, frescura y participación.</target>
+      </trans-unit>
+      <trans-unit id="listings.emptyModelGuide" datatype="html">
+        <source>Are you a model? Learn how to publish your profile</source>
+        <target>¿Eres modelo? Aprende a publicar tu perfil</target>
+      </trans-unit>
+      <trans-unit id="listings.emptyFaq" datatype="html">
+        <source>Read the FAQ</source>
+        <target>Leer preguntas frecuentes</target>
       </trans-unit>
       <trans-unit id="listings.noDescription" datatype="html">
         <source>No description provided.</source>

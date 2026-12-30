@@ -171,6 +171,7 @@ docker compose --env-file infra/.env -f infra/docker-compose.prod.yml logs -f
 - Admin models list (`GET /api/admin/models`) includes `profile_ad_id` (latest published ad, else latest ad) for the Models table **View profile** link, and `acquisition` for the **Source** column.
 - Admin KPI stats: `GET /api/admin/stats` (admin-only) returns model/ad/views/pending queue counts for the admin KPI strip.
 - Public listing pages with zero ads set `noindex,follow`; the SSR sitemap only lists category/country/city pages that have at least one published ad.
+- Public help pages: `/en|es/faq` (localized FAQPage JSON-LD) and `/en|es/how-it-works` (model onboarding guide); linked from footer, dashboard help link, and empty listing states.
 - Frontend production builds inject Umami Cloud when `UMAMI_WEBSITE_ID` is configured (`UMAMI_SCRIPT_URL`, `UMAMI_DOMAINS`); custom events include sign-in, profile save, ad publish, verification, contact reveal, share, WhatsApp click, gallery open. First-touch UTM/referrer is stored client-side and sent via `X-Acquisition` into `models.acquisition`.
 - Referral codes: each model has `referral_code`; first-touch `ref` on signup resolves to `referred_by_model_id` (never self). Profile exposes `referral_signups`; admin Models shows code/referrer/signups. Referral rewards are still manual audited admin premium grants (no automatic premium activation).
 
