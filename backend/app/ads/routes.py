@@ -75,6 +75,7 @@ class AdsResource(MethodView):
     @firebase_auth_required
     @blp.arguments(AdCreateSchema)
     @blp.response(201, AdSchema)
+    @limiter.limit("10 per hour")
     def post(self, payload):
         model = g.current_model
         try:
@@ -131,6 +132,7 @@ class AdResource(MethodView):
     @firebase_auth_required
     @blp.arguments(AdUpdateSchema)
     @blp.response(200, AdSchema)
+    @limiter.limit("120 per hour")
     def patch(self, payload, ad_id):
         ad = _load_ad(ad_id)
         _ad_owner_required(ad)
@@ -177,6 +179,7 @@ class AdResource(MethodView):
 @blp.route("/<uuid:ad_id>/view", methods=["POST"])
 class AdViewResource(MethodView):
     @blp.response(200, AdViewCountSchema)
+    @limiter.limit("60 per minute")
     def post(self, ad_id):
         ad = db.session.get(Ad, ad_id)
         if not ad or ad.status != "published":

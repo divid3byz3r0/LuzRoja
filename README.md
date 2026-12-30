@@ -368,7 +368,9 @@ Firebase web config is public client config (not a server secret), but it is sti
 - **Legal pages:** `/en|es/legal/terms`, `/legal/privacy`, `/legal/dmca` with footer links (templates to review with counsel). See `docs/COMPLIANCE.md` for the retention/moderation/2257 template.
 - **Admin audit UI:** latest audit entries shown in the admin panel; verification queue filter + manual document purge available.
 - **Admin CLI:** `cd backend && flask --app app promote-admin user@example.com` (and `demote-admin`).
-- **Contact/guest rate limits:** powered by Flask-Limiter (`RATELIMIT_STORAGE_URI`, default `memory://`; use Redis for production).
+- **Rate limiting & anti-flood:** powered by Flask-Limiter (`RATELIMIT_STORAGE_URI`, default `memory://`; production uses Redis `redis://redis:6379/0` with AOF). `ProxyFix` trusts one host Nginx hop and Nginx overwrites `X-Forwarded-For` with `$remote_addr`, so limits bucket by real client IP (public endpoints) or authenticated model id (`rate_limit_key`) for write endpoints.
+  - Public: guest comments 10/min, reports 10/min, contact form 5/10 min, contact reveal 30/min, ad view 60/min (per client IP).
+  - Authenticated per model: ad create 10/hour, ad update 120/hour, media sign 20/min, media metadata create 40/min, model reply 30/min, verification request 10/hour, verification upload sign 20/min. Public listing/search endpoints stay unlimited to avoid throttling SSR traffic aggregated through the frontend container.
 
 ## Legal & Compliance
 

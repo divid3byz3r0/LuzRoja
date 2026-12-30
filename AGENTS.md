@@ -179,7 +179,7 @@ docker compose --env-file infra/.env -f infra/docker-compose.prod.yml logs -f
 
 - Gallery media is created `pending`; public listings/galleries only expose `approved` media; admin moderation actions audited.
 - Guests can create reports for ads/comments via rate-limited public endpoint; admin queue resolves/dismisses with audit.
-- Comment sanitization uses `bleach` (no HTML tags); rate limits via Flask-Limiter (`RATELIMIT_STORAGE_URI`).
+- Comment sanitization uses `bleach` (no HTML tags); rate limits via Flask-Limiter (`RATELIMIT_STORAGE_URI`, Redis in production). `ProxyFix` trusts one Nginx hop; Nginx sets `X-Forwarded-For $remote_addr`; authenticated write limits key by model id, public limits by real client IP.
 - Legal pages live at `/legal/{terms,privacy,dmca}`; compliance template in `docs/COMPLIANCE.md` (not legal advice).
 - Admin CLI: `flask --app app promote-admin <email>` / `demote-admin <email>`.
 

@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from werkzeug.exceptions import BadRequest, Forbidden, NotFound, ServiceUnavailable
 
 from app.auth.firebase import firebase_auth_required
-from app.extensions import db
+from app.extensions import db, limiter
 from app.media.schemas import MediaCreateSchema, MediaQuerySchema, MediaSchema, MediaSignResponseSchema, MediaSignSchema
 from app.media.service import check_count_limit, create_signed_upload, delete_stored_object, validate_media_payload
 from app.models.ad import Ad
@@ -30,6 +30,7 @@ class MediaSignResource(MethodView):
     @firebase_auth_required
     @blp.arguments(MediaSignSchema)
     @blp.response(200, MediaSignResponseSchema)
+    @limiter.limit("20 per minute")
     def post(self, payload):
         """Return a presigned direct-upload URL. API never proxies media bytes."""
         try:
@@ -83,6 +84,7 @@ class MediaResource(MethodView):
     @firebase_auth_required
     @blp.arguments(MediaCreateSchema)
     @blp.response(201, MediaSchema)
+    @limiter.limit("40 per minute")
     def post(self, payload):
         """Store media metadata after the client uploaded directly to Bunny."""
         photos, videos = _media_counts(g.current_model.id)

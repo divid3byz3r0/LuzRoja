@@ -263,6 +263,7 @@ $COMPOSE up -d --force-recreate --no-build --remove-orphans
   `https://luzroja.vip/sitemap.xml`. Confirm `https://luzroja.vip/robots.txt`
   returns the sitemap directive and disallows `/dashboard` + `/admin`.
   `PUBLIC_SITE_URL` defaults to `https://luzroja.vip` in compose (override in `infra/.env` if domain changes).
+- After updating `infra/nginx/luzroja.vip.conf`, copy it to the host Nginx site config, run `nginx -t`, and reload Nginx. The config overwrites `X-Forwarded-For` with `$remote_addr` so Flask-Limiter sees the real client IP (the backend trusts one proxy hop via `ProxyFix`).
 - **Stripe not used** in MVP (manual premium grants).
 
 ## Security checklist

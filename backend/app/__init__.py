@@ -1,6 +1,7 @@
 from flask import Flask
 from flask_cors import CORS
 from flask_smorest import Api
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import Config
 from app.extensions import db, limiter, migrate
@@ -9,6 +10,10 @@ from app.extensions import db, limiter, migrate
 def create_app(config_class: type[Config] = Config) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    # Host Nginx is the single trusted reverse proxy in front of the API.
+    # This makes request.remote_addr (and per-IP rate limits) use the real client IP.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1)
 
     CORS(app, origins=app.config["CORS_ORIGINS"], supports_credentials=False)
 

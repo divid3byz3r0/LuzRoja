@@ -61,6 +61,7 @@ class AdReplyResource(MethodView):
     @firebase_auth_required
     @blp.arguments(CommentReplySchema)
     @blp.response(201, CommentSchema)
+    @limiter.limit("30 per minute")
     def post(self, payload, ad_id):
         ad = _load_ad(ad_id)
         model = g.current_model
