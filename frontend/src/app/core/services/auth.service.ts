@@ -1,4 +1,4 @@
-import { Injectable, LOCALE_ID, PLATFORM_ID, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, LOCALE_ID, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../../environments/environment';
 import { AnalyticsService } from './analytics.service';
@@ -18,7 +18,9 @@ export class AuthService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly analytics = inject(AnalyticsService);
   private readonly locale = inject(LOCALE_ID);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly browser = isPlatformBrowser(this.platformId);
+  private lastVerificationCheck = 0;
 
   readonly user = signal<AuthUser | null>(null);
   readonly ready = signal(!this.browser);
@@ -34,6 +36,16 @@ export class AuthService {
   constructor() {
     if (this.browser) {
       void this.init();
+      const onFocus = () => void this.reloadUserSilently();
+      const onVisibility = () => {
+        if (!document.hidden) void this.reloadUserSilently();
+      };
+      window.addEventListener('focus', onFocus);
+      document.addEventListener('visibilitychange', onVisibility);
+      this.destroyRef.onDestroy(() => {
+        window.removeEventListener('focus', onFocus);
+        document.removeEventListener('visibilitychange', onVisibility);
+      });
     }
   }
 
@@ -51,6 +63,9 @@ export class AuthService {
       authModule.onAuthStateChanged(auth, (user) => {
         this.user.set(this.mapUser(user));
         this.ready.set(true);
+        if (user && !user.emailVerified) {
+          void this.reloadUserSilently(true);
+        }
       });
     })();
     return this.initPromise;
@@ -207,6 +222,25 @@ export class AuthService {
     }
   }
 
+  private async reloadUserSilently(force = false): Promise<void> {
+    if (!this.browser) return;
+    if (!force && Date.now() - this.lastVerificationCheck < 5000) return;
+    const current = this.authInstance?.currentUser;
+    if (!current || current.emailVerified) return;
+    this.lastVerificationCheck = Date.now();
+    try {
+      await current.reload();
+      const fresh = this.authInstance?.currentUser;
+      if (fresh?.emailVerified) {
+        this.user.set(this.mapUser(fresh));
+        this.emailActionOk.set($localize`:@@auth.emailVerifiedNow:Your email is verified.`);
+        this.analytics.track('email_verified');
+      }
+    } catch {
+      // Silent refresh should never interrupt the user.
+    }
+  }
+
   async resendVerificationEmail(): Promise<boolean> {
     if (!this.browser || this.emailActionBusy()) return false;
     this.emailActionBusy.set(true);
@@ -229,6 +263,7 @@ export class AuthService {
 
   async reloadUser(): Promise<void> {
     if (!this.browser || this.emailActionBusy()) return;
+    this.lastVerificationCheck = Date.now();
     this.emailActionBusy.set(true);
     this.authError.set(null);
     this.emailActionOk.set(null);

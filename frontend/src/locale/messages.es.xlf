@@ -818,13 +818,13 @@
         <source>Sign-in failed. Please try again.</source>
         <target>No se pudo iniciar sesión. Inténtalo de nuevo.</target>
       </trans-unit>
-      <trans-unit id="auth.verificationSent" datatype="html">
-        <source>Verification email sent. Check your inbox.</source>
-        <target>Correo de verificación enviado. Revisa tu bandeja de entrada.</target>
-      </trans-unit>
       <trans-unit id="auth.emailVerifiedNow" datatype="html">
         <source>Your email is verified.</source>
         <target>Tu correo está verificado.</target>
+      </trans-unit>
+      <trans-unit id="auth.verificationSent" datatype="html">
+        <source>Verification email sent. Check your inbox.</source>
+        <target>Correo de verificación enviado. Revisa tu bandeja de entrada.</target>
       </trans-unit>
       <trans-unit id="auth.emailNotVerifiedYet" datatype="html">
         <source>Email not verified yet. Check your inbox and try again.</source>
@@ -975,16 +975,16 @@
         <target>Verifica tu correo</target>
       </trans-unit>
       <trans-unit id="auth.verifyEmailBody" datatype="html">
-        <source>We sent a verification link to your email. Verifying it helps secure your account and enables password recovery.</source>
-        <target>Enviamos un enlace de verificación a tu correo. Verificarlo ayuda a proteger tu cuenta y habilita la recuperación de contraseña.</target>
+        <source>We sent a verification link to your email. Verify it to secure your account and enable password recovery. This page updates automatically when you return after verifying.</source>
+        <target>Enviamos un enlace de verificación a tu correo. Verifícalo para proteger tu cuenta y habilitar la recuperación de contraseña. Esta página se actualiza automáticamente cuando vuelves después de verificarlo.</target>
       </trans-unit>
       <trans-unit id="auth.resendEmail" datatype="html">
         <source>Resend email</source>
         <target>Reenviar correo</target>
       </trans-unit>
       <trans-unit id="auth.checkVerified" datatype="html">
-        <source>I've verified my email</source>
-        <target>Ya verifiqué mi correo</target>
+        <source>Check verification status</source>
+        <target>Comprobar estado de verificación</target>
       </trans-unit>
       <trans-unit id="dashboard.premiumStatus" datatype="html">
         <source>Premium status</source>

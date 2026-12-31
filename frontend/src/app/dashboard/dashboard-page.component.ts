@@ -77,11 +77,11 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
         @if (auth.user() && !auth.user()!.emailVerified) {
           <div class="card panel verify-banner">
             <strong i18n="@@auth.verifyEmailTitle">Verify your email</strong>
-            <p class="muted small" i18n="@@auth.verifyEmailBody">We sent a verification link to your email. Verifying it helps secure your account and enables password recovery.</p>
+            <p class="muted small" i18n="@@auth.verifyEmailBody">We sent a verification link to your email. Verify it to secure your account and enable password recovery. This page updates automatically when you return after verifying.</p>
             <p class="muted small">{{ auth.user()?.email }}</p>
             <div class="badges">
               <button type="button" class="btn btn-secondary small-btn" (click)="auth.resendVerificationEmail()" [disabled]="auth.emailActionBusy()" i18n="@@auth.resendEmail">Resend email</button>
-              <button type="button" class="btn small-btn" (click)="auth.reloadUser()" [disabled]="auth.emailActionBusy()" i18n="@@auth.checkVerified">I've verified my email</button>
+              <button type="button" class="btn small-btn" (click)="auth.reloadUser()" [disabled]="auth.emailActionBusy()" i18n="@@auth.checkVerified">Check verification status</button>
             </div>
             @if (auth.emailActionOk()) {
               <p class="ok-text">{{ auth.emailActionOk() }}</p>
