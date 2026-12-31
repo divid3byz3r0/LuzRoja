@@ -245,7 +245,8 @@ Future (post-traction): a payment provider may be added, but premium activation 
   - Forgot password / reset email
   - Secondary **Email me a sign-in link** option (one-time passwordless magic link; sends via `sendSignInLinkToEmail`, stores email locally for same-device completion, prompts for email when opened on another device/browser; continue URL `/en|es/login` with `handleCodeInApp: true`; handles invalid/expired links)
   - Continue with Google
-  - Email verification email sent on signup; Dashboard shows a resend/“Check verification status” banner that auto-refreshes on focus/visibility change and reloads the user profile
+  - Email verification email sent on signup; Dashboard shows a resend/“Check verification status” banner that auto-refreshes on focus/visibility change (forces token refresh after verify)
+  - **Verified email required** for high-impact actions: uploading media metadata/signing, requesting verification, and publishing an ad (admins bypass). Draft creation/profile editing still allowed so users can prepare before verifying; backend raises 403 and frontend shows localized guidance + disables upload/verification buttons.
 - AuthService maps Firebase error codes to localized EN/ES messages; email/password sign-in forces a token refresh after setting displayName so the backend receives the chosen name.
 - Frontend signs in with Firebase SDK and sends the Firebase ID token to the API; backend verifies with Firebase Admin SDK and maps the user to a local `models` profile (login email stays private; public contact is phone/WhatsApp only).
 - Authorization (ownership/admin roles) is enforced in the backend.
@@ -313,7 +314,8 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - Public bilingual SSR pages:
   - `/en|es/faq` — client and model FAQ grouped in expandable sections, with localized `FAQPage` JSON-LD structured data, contact CTA, and links to the model guide.
   - `/en|es/how-it-works` — step-by-step model guide covering profile setup, gallery limits, verification, free ad expiry, premium, referrals, safety rules, plus quick facts and CTAs.
-- Both are linked from the footer, the dashboard header help line, and empty listing states; both are included in `sitemap.xml` with canonical/hreflang handling.
+  - `/en|es/why-premium` — public **Why Premium?** page explaining ranking/visibility benefits, Silver/Gold/Platinum tiers, 7/15/30-day durations, pending-review note, manual proof verification, audited admin grants, and CTA to `/contact?category=premium`. Linked from footer, dashboard premium card, FAQ/guide flow, included in `sitemap.xml`.
+- Help pages and Why Premium are linked from the footer, dashboard help/premium areas, and empty listing states, and included in `sitemap.xml` with canonical/hreflang handling.
 - Empty listing states now offer a model-guide link and FAQ link.
 
 ## Contact the platform

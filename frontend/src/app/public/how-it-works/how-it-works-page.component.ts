@@ -101,7 +101,7 @@ export class HowItWorksPageComponent {
     {
       id: 'signin',
       title: $localize`:@@guide.step1Title:1. Sign in or create an account`,
-      body: $localize`:@@guide.step1Body:Use Google or your email and password to access My Profile. Your sign-in email stays private; add a public display name for clients.`,
+      body: $localize`:@@guide.step1Body:Use Google or your email and password to access My Profile. If you sign up with email and password, verify your email from the dashboard banner before uploading media, requesting verification or publishing ads. Your sign-in email stays private; add a public display name for clients.`,
     },
     {
       id: 'profile',

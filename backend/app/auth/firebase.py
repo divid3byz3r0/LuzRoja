@@ -103,6 +103,16 @@ def _resolve_referrer(acquisition: dict[str, str] | None) -> Model | None:
     return db.session.scalar(db.select(Model).where(Model.referral_code == code))
 
 
+def require_verified_email() -> None:
+    """Block high-impact actions for accounts that have not verified their email."""
+    model = getattr(g, "current_model", None)
+    if model and (model.is_admin or model.role == "admin"):
+        return
+    identity = getattr(g, "auth_identity", None)
+    if identity is None or not _email_is_verified(identity):
+        raise Forbidden("Please verify your email address before performing this action")
+
+
 def _apply_acquisition(model: Model, acquisition: dict[str, str]) -> None:
     if acquisition and not (model.acquisition or {}):
         model.acquisition = acquisition

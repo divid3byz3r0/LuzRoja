@@ -718,6 +718,10 @@
         <source>DMCA</source>
         <target>DMCA</target>
       </trans-unit>
+      <trans-unit id="footer.whyPremium" datatype="html">
+        <source>Why Premium</source>
+        <target>¿Por qué Premium?</target>
+      </trans-unit>
       <trans-unit id="footer.howItWorks" datatype="html">
         <source>How it works</source>
         <target>Cómo funciona</target>
@@ -757,6 +761,10 @@
       <trans-unit id="route.contact" datatype="html">
         <source>Luz Roja — Contact</source>
         <target>Luz Roja — Contacto</target>
+      </trans-unit>
+      <trans-unit id="route.whyPremium" datatype="html">
+        <source>Luz Roja — Why Premium?</source>
+        <target>Luz Roja — ¿Por qué Premium?</target>
       </trans-unit>
       <trans-unit id="route.faq" datatype="html">
         <source>Luz Roja — FAQ</source>
@@ -1010,6 +1018,10 @@
         <source> Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action. </source>
         <target>Niveles premium: silver, gold, platinum (7/15/30 días). La activación se realiza solo en el servidor mediante una acción de administrador auditada.</target>
       </trans-unit>
+      <trans-unit id="dashboard.whyPremium" datatype="html">
+        <source>Why Premium?</source>
+        <target>¿Por qué Premium?</target>
+      </trans-unit>
       <trans-unit id="dashboard.premiumContact" datatype="html">
         <source>To request premium, contact the admin via the</source>
         <target>Para solicitar premium, contacta al administrador mediante el</target>
@@ -1192,6 +1204,10 @@
         <source>I confirm I am 18+ and consent to identity/age verification and record keeping.</source>
         <target>Confirmo que soy mayor de 18 años y doy mi consentimiento para la verificación de identidad/edad y el mantenimiento de registros.</target>
       </trans-unit>
+      <trans-unit id="verification.emailVerificationRequired" datatype="html">
+        <source>Verify your email address before requesting verification.</source>
+        <target>Verifica tu correo electrónico antes de solicitar la verificación.</target>
+      </trans-unit>
       <trans-unit id="verification.submitting" datatype="html">
         <source>Submitting...</source>
         <target>Enviando...</target>
@@ -1227,6 +1243,10 @@
       <trans-unit id="media.addVideos" datatype="html">
         <source>Add videos</source>
         <target>Añadir videos</target>
+      </trans-unit>
+      <trans-unit id="media.emailVerificationRequired" datatype="html">
+        <source>Verify your email address before uploading media.</source>
+        <target>Verifica tu correo electrónico antes de subir medios.</target>
       </trans-unit>
       <trans-unit id="media.none" datatype="html">
         <source>No media uploaded yet.</source>
@@ -1497,6 +1517,10 @@
       <trans-unit id="media.deleteError" datatype="html">
         <source>Could not delete media.</source>
         <target>No se pudo eliminar el contenido multimedia.</target>
+      </trans-unit>
+      <trans-unit id="form.emailVerificationRequired" datatype="html">
+        <source>Verify your email address before publishing an ad.</source>
+        <target>Verifica tu correo electrónico antes de publicar un anuncio.</target>
       </trans-unit>
       <trans-unit id="form.locationRequired" datatype="html">
         <source>Country and city are required to publish an ad.</source>
@@ -1975,8 +1999,8 @@
         <target>P: ¿Cómo creo mi perfil y publico un anuncio?</target>
       </trans-unit>
       <trans-unit id="faq.a.publish" datatype="html">
-        <source>A: Sign in with Google or create an account with email and password, complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.</source>
-        <target>R: Inicia sesión con Google o crea una cuenta con correo y contraseña, completa tu perfil (el nombre visible y el teléfono son obligatorios), sube medios a tu galería y crea un anuncio con título, descripción, servicios, país y ciudad, y ponlo en Publicado. Las cuentas no verificadas pasan primero a revisión; las verificadas se publican directamente.</target>
+        <source>A: Sign in with Google or create an account with email and password. Verify your email address from the dashboard banner before uploading media, requesting verification or publishing. Complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.</source>
+        <target>R: Inicia sesión con Google o crea una cuenta con correo y contraseña. Verifica tu correo desde el aviso del panel antes de subir medios, solicitar la verificación o publicar. Completa tu perfil (el nombre visible y el teléfono son obligatorios), sube medios a tu galería y crea un anuncio con título, descripción, servicios, país y ciudad, y ponlo en Publicado. Las cuentas no verificadas pasan primero a revisión; las verificadas se publican directamente.</target>
       </trans-unit>
       <trans-unit id="faq.q.media" datatype="html">
         <source>Q: What are the media limits?</source>
@@ -2007,8 +2031,8 @@
         <target>P: ¿Cómo me verifico?</target>
       </trans-unit>
       <trans-unit id="faq.a.verification" datatype="html">
-        <source>A: In My Profile, request verification to receive a reference code. Write the code on paper, take a photo holding it and upload it. The photo with the code is required but your face is optional; legal ID is optional for now. Documents stay private and admins never publish them.</source>
-        <target>R: En Mi Perfil, solicita la verificación para recibir un código de referencia. Escribe el código en un papel, toma una foto sosteniéndolo y súbela. La foto con el código es obligatoria pero tu cara es opcional; la identificación oficial es opcional por ahora. Los documentos se guardan de forma privada y los administradores nunca los publican.</target>
+        <source>A: Verify your email address first. Then, in My Profile, request verification to receive a reference code. Write the code on paper, take a photo holding it and upload it. The photo with the code is required but your face is optional; legal ID is optional for now. Documents stay private and admins never publish them.</source>
+        <target>R: Verifica primero tu correo electrónico. Después, en Mi Perfil, solicita la verificación para recibir un código de referencia. Escribe el código en un papel, toma una foto sosteniéndolo y súbela. La foto con el código es obligatoria pero tu cara es opcional; la identificación oficial es opcional por ahora. Los documentos se guardan de forma privada y los administradores nunca los publican.</target>
       </trans-unit>
       <trans-unit id="faq.q.referrals" datatype="html">
         <source>Q: How do referral codes work?</source>
@@ -2063,8 +2087,8 @@
         <target>1. Inicia sesión o crea una cuenta</target>
       </trans-unit>
       <trans-unit id="guide.step1Body" datatype="html">
-        <source>Use Google or your email and password to access My Profile. Your sign-in email stays private; add a public display name for clients.</source>
-        <target>Usa Google o tu correo y contraseña para acceder a Mi Perfil. Tu correo de inicio de sesión permanece privado; agrega un nombre visible para los clientes.</target>
+        <source>Use Google or your email and password to access My Profile. If you sign up with email and password, verify your email from the dashboard banner before uploading media, requesting verification or publishing ads. Your sign-in email stays private; add a public display name for clients.</source>
+        <target>Usa Google o tu correo y contraseña para acceder a Mi Perfil. Si te registras con correo y contraseña, verifica tu correo desde el aviso del panel antes de subir medios, solicitar la verificación o publicar anuncios. Tu correo de inicio de sesión permanece privado; agrega un nombre visible para los clientes.</target>
       </trans-unit>
       <trans-unit id="guide.step2Title" datatype="html">
         <source>2. Complete your profile</source>
@@ -2451,6 +2475,118 @@
       <trans-unit id="seo.loginDescription" datatype="html">
         <source>Sign in or create a Luz Roja account with email and password, Google, or a one-time email link.</source>
         <target>Inicia sesión o crea una cuenta de Luz Roja con correo y contraseña, Google o un enlace de correo de un solo uso.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.eyebrow" datatype="html">
+        <source>Premium</source>
+        <target>Premium</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.title" datatype="html">
+        <source>Why Premium?</source>
+        <target>¿Por qué Premium?</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.lead" datatype="html">
+        <source> Premium ads get higher visibility on Luz Roja. Activation is manual and audited by our admin team — no automatic payment gateway yet. </source>
+        <target>Los anuncios premium tienen mayor visibilidad en Luz Roja. La activación es manual y auditada por nuestro equipo de administración; aún no hay pasarela de pago automática.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.tiersTitle" datatype="html">
+        <source>Premium tiers</source>
+        <target>Niveles premium</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.tiersLead" datatype="html">
+        <source> Choose a tier and duration when contacting the admin. Tier weight determines how high your ad ranks above free ads. </source>
+        <target>Elige un nivel y una duración al contactar al administrador. El peso del nivel determina qué tan alto se posiciona tu anuncio sobre los gratuitos.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.durations" datatype="html">
+        <source> Durations available: 7, 15 or 30 days. If your ad already has active premium, the new grant extends from its current expiry date. </source>
+        <target>Duraciones disponibles: 7, 15 o 30 días. Si tu anuncio ya tiene premium activo, la nueva concesión se extiende desde su fecha de vencimiento actual.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.howTitle" datatype="html">
+        <source>How to request premium</source>
+        <target>Cómo solicitar premium</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.contactCta" datatype="html">
+        <source>Contact admin for premium</source>
+        <target>Contactar al administrador para premium</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.faqCta" datatype="html">
+        <source>Read FAQ</source>
+        <target>Leer preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.note" datatype="html">
+        <source> Premium grants are performed only by platform administrators after off-platform proof verification and are recorded in the admin audit log. Ads must still follow moderation rules and can be rejected or removed if they violate them. </source>
+        <target>Las concesiones premium las realizan únicamente los administradores de la plataforma tras verificar el comprobante fuera de la plataforma y quedan registradas en la auditoría de administración. Los anuncios deben seguir las normas de moderación y pueden ser rechazados o eliminados si las incumplen.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.b1Title" datatype="html">
+        <source>Higher ranking</source>
+        <target>Mayor posicionamiento</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.b1Body" datatype="html">
+        <source>Premium ads appear above free ads in category and city listings. Ranking weights tier first (Platinum &gt; Gold &gt; Silver &gt; Free), then remaining premium time, engagement and freshness.</source>
+        <target>Los anuncios premium aparecen por encima de los gratuitos en listados de categoría y ciudad. El posicionamiento pondera primero el nivel (Platinum &gt; Gold &gt; Silver &gt; Free), luego el tiempo premium restante, la interacción y la novedad.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.b2Title" datatype="html">
+        <source>More visibility</source>
+        <target>Más visibilidad</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.b2Body" datatype="html">
+        <source>Your ad shows its premium tier badge in listings and on the ad page, making it easier for clients to notice among free profiles.</source>
+        <target>Tu anuncio muestra su insignia de nivel premium en los listados y en la página del anuncio, facilitando que los clientes lo noten entre perfiles gratuitos.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.b3Title" datatype="html">
+        <source>No 3-day free expiry while premium</source>
+        <target>Sin caducidad gratuita de 3 días mientras es premium</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.b3Body" datatype="html">
+        <source>Free ads expire after 3 days. Premium clears the free expiry for the granted period; when premium ends, the ad starts a fresh 3-day free window.</source>
+        <target>Los anuncios gratuitos caducan a los 3 días. Premium elimina la caducidad gratuita durante el periodo concedido; cuando termina el premium, el anuncio inicia un nuevo plazo gratuito de 3 días.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.b4Title" datatype="html">
+        <source>Manual, audited activation</source>
+        <target>Activación manual y auditada</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.b4Body" datatype="html">
+        <source>Premium is never activated from the frontend. An admin verifies off-platform proof and grants the tier manually; every grant is recorded in the audit log.</source>
+        <target>Premium nunca se activa desde el frontend. Un administrador verifica el comprobante fuera de la plataforma y otorga el nivel manualmente; cada concesión queda registrada en la auditoría.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.silverNote" datatype="html">
+        <source>Entry premium visibility</source>
+        <target>Visibilidad premium inicial</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.goldNote" datatype="html">
+        <source>Strong premium visibility</source>
+        <target>Visibilidad premium fuerte</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.platinumNote" datatype="html">
+        <source>Maximum premium visibility</source>
+        <target>Máxima visibilidad premium</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.s1Title" datatype="html">
+        <source>1. Publish your ad</source>
+        <target>1. Publica tu anuncio</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.s1Body" datatype="html">
+        <source>Create and publish your ad from My Profile. Unverified accounts go to review first; verified accounts publish directly.</source>
+        <target>Crea y publica tu anuncio desde Mi Perfil. Las cuentas no verificadas pasan primero a revisión; las verificadas se publican directamente.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.s2Title" datatype="html">
+        <source>2. Contact the admin</source>
+        <target>2. Contacta al administrador</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.s2Body" datatype="html">
+        <source>Use the contact form (category Premium) or write to soporte@luzroja.vip. Tell us the ad, tier (Silver/Gold/Platinum) and duration (7/15/30 days) and include your proof reference.</source>
+        <target>Usa el formulario de contacto (categoría Premium) o escribe a soporte@luzroja.vip. Indícanos el anuncio, el nivel (Silver/Gold/Platinum) y la duración (7/15/30 días) e incluye tu referencia de comprobante.</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.s3Title" datatype="html">
+        <source>3. Admin verifies and grants</source>
+        <target>3. El administrador verifica y otorga</target>
+      </trans-unit>
+      <trans-unit id="premiumPage.s3Body" datatype="html">
+        <source>After verifying the proof off-platform, an admin activates premium manually and records the grant. If the ad already has active premium, the new period extends from its current expiry.</source>
+        <target>Tras verificar el comprobante fuera de la plataforma, un administrador activa premium manualmente y registra la concesión. Si el anuncio ya tiene premium activo, el nuevo periodo se extiende desde su vencimiento actual.</target>
+      </trans-unit>
+      <trans-unit id="seo.whyPremiumDescription" datatype="html">
+        <source>Why upgrade to premium on Luz Roja: higher ranking, more visibility, longer runway and manual audited activation.</source>
+        <target>Por qué mejorar a premium en Luz Roja: mayor posicionamiento, más visibilidad, mayor duración y activación manual auditada.</target>
       </trans-unit>
       <trans-unit id="auth.emailLinkCompleteTitle" datatype="html">
         <source>Complete email link sign-in</source>

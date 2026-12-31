@@ -47,6 +47,7 @@ import { AttributionService } from './core/services/attribution.service';
             <a routerLink="/legal/terms" i18n="@@footer.terms">Terms</a>
             <a routerLink="/legal/privacy" i18n="@@footer.privacy">Privacy</a>
             <a routerLink="/legal/dmca" i18n="@@footer.dmca">DMCA</a>
+            <a routerLink="/why-premium" i18n="@@footer.whyPremium">Why Premium</a>
             <a routerLink="/how-it-works" i18n="@@footer.howItWorks">How it works</a>
             <a routerLink="/faq" i18n="@@footer.faq">FAQ</a>
             <a routerLink="/contact" i18n="@@footer.contact">Contact</a>

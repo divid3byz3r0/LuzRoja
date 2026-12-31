@@ -13,6 +13,8 @@ This is the working backlog for Luz Roja (Angular SSR + Flask + PostgreSQL + Fir
 - Mandatory phone/WhatsApp on profile save and ad publishing; public contact email removed (phone-only contact); validation + EN/ES copy
 - Email/password registration + sign-in alongside Google (password reset, auto-refreshing email verification banner, display-name sync, EN/ES error messages)
 - Optional email-link (passwordless) sign-in as secondary option in AuthPanel
+- Verified-email enforcement for media uploads, verification requests/uploads and ad publishing (draft/profile prep still allowed; admins bypass)
+- Public bilingual `/why-premium` page (benefits, tiers, durations, manual proof/audit flow, contact CTA); linked from footer/dashboard/sitemap
 - Verification UX simplification: explainer callout, face optional, ID optional for now, required photo with code
 - Admin **Grant premium** current-plan column + modal current plan (prevents duplicate tier grants)
 - Admin **Models** table **View profile** link (`profile_ad_id`)
@@ -90,7 +92,7 @@ If not already applied on production:
   - provider signups → first published ad → verified
   - client sessions → ad views → contact reveals → WhatsApp clicks
   - channel attribution via UTM/referral source
-- [ ] Public "Why Premium" / premium funnel page + tracked manual grants
+- [x] Public "Why Premium" funnel page (`/en|es/why-premium`) + manual audited grants tracking
 - [ ] Paid adult-friendly traffic tests only after supply density + tracking are validated (not before)
 - [ ] Later: direct featured placements / non-intrusive ad slots
 

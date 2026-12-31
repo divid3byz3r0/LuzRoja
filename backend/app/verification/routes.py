@@ -5,7 +5,7 @@ from flask.views import MethodView
 from flask_smorest import Blueprint
 from werkzeug.exceptions import BadRequest, Conflict, Forbidden, NotFound, ServiceUnavailable
 
-from app.auth.firebase import firebase_auth_required
+from app.auth.firebase import firebase_auth_required, require_verified_email
 from app.extensions import db, limiter
 from app.models.verification_request import VerificationRequest
 from app.verification import service as verification_service
@@ -45,6 +45,7 @@ class VerificationRequestsResource(MethodView):
     @blp.response(201, VerificationRequestSchema)
     @limiter.limit("10 per hour")
     def post(self, payload):
+        require_verified_email()
         if payload.get("attestation_accepted") is not True:
             raise BadRequest("Attestation (18+ / record-keeping consent) must be accepted")
 
@@ -100,6 +101,7 @@ class VerificationUploadSignResource(MethodView):
     @limiter.limit("20 per minute")
     def post(self, payload):
         """Sign a private verification upload. Files must never enter the public pull zone."""
+        require_verified_email()
         pending = db.session.scalar(
             db.select(VerificationRequest).where(
                 VerificationRequest.model_id == g.current_model.id,

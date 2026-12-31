@@ -64,6 +64,11 @@ export const routes: Routes = [
     title: $localize`:@@route.contact:Luz Roja — Contact`,
   },
   {
+    path: 'why-premium',
+    loadComponent: () => import('./public/why-premium/why-premium-page.component').then((m) => m.WhyPremiumPageComponent),
+    title: $localize`:@@route.whyPremium:Luz Roja — Why Premium?`,
+  },
+  {
     path: 'faq',
     loadComponent: () => import('./public/faq/faq-page.component').then((m) => m.FaqPageComponent),
     title: $localize`:@@route.faq:Luz Roja — FAQ`,

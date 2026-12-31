@@ -4,7 +4,7 @@ from flask_smorest import Blueprint
 from sqlalchemy import func, select
 from werkzeug.exceptions import BadRequest, Forbidden, NotFound, ServiceUnavailable
 
-from app.auth.firebase import firebase_auth_required
+from app.auth.firebase import firebase_auth_required, require_verified_email
 from app.extensions import db, limiter
 from app.media.schemas import MediaCreateSchema, MediaQuerySchema, MediaSchema, MediaSignResponseSchema, MediaSignSchema
 from app.media.service import check_count_limit, create_signed_upload, delete_stored_object, validate_media_payload
@@ -33,6 +33,7 @@ class MediaSignResource(MethodView):
     @limiter.limit("20 per minute")
     def post(self, payload):
         """Return a presigned direct-upload URL. API never proxies media bytes."""
+        require_verified_email()
         try:
             validate_media_payload(
                 media_type=payload["type"],
@@ -87,6 +88,7 @@ class MediaResource(MethodView):
     @limiter.limit("40 per minute")
     def post(self, payload):
         """Store media metadata after the client uploaded directly to Bunny."""
+        require_verified_email()
         photos, videos = _media_counts(g.current_model.id)
         try:
             check_count_limit(photos, videos, payload["type"])

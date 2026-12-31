@@ -22,7 +22,7 @@ from app.ads.service import (
     serialize_ad,
     validate_location,
 )
-from app.auth.firebase import firebase_auth_required
+from app.auth.firebase import firebase_auth_required, require_verified_email
 from app.extensions import db, limiter
 from app.models.ad import Ad
 from app.models.model import Model
@@ -78,6 +78,9 @@ class AdsResource(MethodView):
     @limiter.limit("10 per hour")
     def post(self, payload):
         model = g.current_model
+        requested_status = payload.get("status", "draft")
+        if requested_status == "published":
+            require_verified_email()
         try:
             country, city = validate_location(payload.get("country_code"), payload.get("city_id"))
         except ValueError as exc:
@@ -93,7 +96,6 @@ class AdsResource(MethodView):
             country_code=country.code if country else None,
             city_id=city.id if city else None,
         )
-        requested_status = payload.get("status", "draft")
         try:
             ad.status = apply_publication_policy(ad, model, requested_status)
         except ValueError as exc:
@@ -136,6 +138,8 @@ class AdResource(MethodView):
     def patch(self, payload, ad_id):
         ad = _load_ad(ad_id)
         _ad_owner_required(ad)
+        if payload.get("status") == "published":
+            require_verified_email()
         previous_status = ad.status
 
         for field in ["title", "description", "services"]:

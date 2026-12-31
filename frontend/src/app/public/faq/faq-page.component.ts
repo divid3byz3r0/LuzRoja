@@ -113,7 +113,7 @@ export class FaqPageComponent {
     {
       id: 'publish-first-ad',
       question: $localize`:@@faq.q.publish:Q: How do I create my profile and publish an ad?`,
-      answer: $localize`:@@faq.a.publish:A: Sign in with Google or create an account with email and password, complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.`,
+      answer: $localize`:@@faq.a.publish:A: Sign in with Google or create an account with email and password. Verify your email address from the dashboard banner before uploading media, requesting verification or publishing. Complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.`,
     },
     {
       id: 'media-limits',
@@ -133,7 +133,7 @@ export class FaqPageComponent {
     {
       id: 'verification-for-models',
       question: $localize`:@@faq.q.verification:Q: How do I get verified?`,
-      answer: $localize`:@@faq.a.verification:A: In My Profile, request verification to receive a reference code. Write the code on paper, take a photo holding it and upload it. The photo with the code is required but your face is optional; legal ID is optional for now. Documents stay private and admins never publish them.`,
+      answer: $localize`:@@faq.a.verification:A: Verify your email address first. Then, in My Profile, request verification to receive a reference code. Write the code on paper, take a photo holding it and upload it. The photo with the code is required but your face is optional; legal ID is optional for now. Documents stay private and admins never publish them.`,
     },
     {
       id: 'referrals',

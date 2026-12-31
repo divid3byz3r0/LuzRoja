@@ -262,6 +262,11 @@ export class AuthService {
       await current.reload();
       const fresh = this.authInstance?.currentUser;
       if (fresh?.emailVerified) {
+        try {
+          await fresh.getIdToken(true);
+        } catch {
+          // Token refresh is best-effort; the next API request retries it.
+        }
         this.user.set(this.mapUser(fresh));
         this.emailActionOk.set($localize`:@@auth.emailVerifiedNow:Your email is verified.`);
         this.analytics.track('email_verified');
@@ -376,8 +381,16 @@ export class AuthService {
       const current = auth.currentUser;
       if (!current) return;
       await current.reload();
-      this.user.set(this.mapUser(auth.currentUser));
-      if (auth.currentUser?.emailVerified) {
+      const fresh = auth.currentUser;
+      if (fresh?.emailVerified) {
+        try {
+          await fresh.getIdToken(true);
+        } catch {
+          // Token refresh is best-effort; the next API request retries it.
+        }
+      }
+      this.user.set(this.mapUser(fresh));
+      if (fresh?.emailVerified) {
         this.emailActionOk.set($localize`:@@auth.emailVerifiedNow:Your email is verified.`);
         this.analytics.track('email_verified');
       } else {

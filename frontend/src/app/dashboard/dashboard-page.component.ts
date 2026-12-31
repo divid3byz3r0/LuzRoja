@@ -98,6 +98,7 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
             <p class="muted" i18n="@@dashboard.premiumInfo">
               Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action.
             </p>
+            <p class="muted small"><a routerLink="/why-premium" i18n="@@dashboard.whyPremium">Why Premium?</a></p>
             <p class="note">
               <span i18n="@@dashboard.premiumContact">To request premium, contact the admin via the</span>
               <a routerLink="/contact" [queryParams]="{ category: 'premium' }" i18n="@@dashboard.contactFormLink">contact form</a>
@@ -261,7 +262,10 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
               @if (verificationError()) {
                 <p class="error-text">{{ verificationError() }}</p>
               }
-              <button type="button" class="btn" [disabled]="!attestation() || verificationPending()" (click)="requestVerification()">
+              @if (!auth.user()?.emailVerified) {
+                <p class="error-text" i18n="@@verification.emailVerificationRequired">Verify your email address before requesting verification.</p>
+              }
+              <button type="button" class="btn" [disabled]="!attestation() || verificationPending() || !auth.user()?.emailVerified" (click)="requestVerification()">
                 @if (verificationPending()) {<span i18n="@@verification.submitting">Submitting...</span>} @else {<span i18n="@@verification.requestButton">Request verification</span>}
               </button>
               }
@@ -280,11 +284,14 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
               <span i18n="@@media.videos">Videos</span>: {{ videos().length }}/2
             </p>
             <div class="media-upload-row">
-              <input id="photo-upload" type="file" accept="image/*" multiple (change)="onPhotosSelected($event)" [disabled]="mediaUploading() || photos().length >= 12" class="sr-only-input" />
-              <label for="photo-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || photos().length >= 12" i18n="@@media.addPhotos">Add photos</label>
-              <input id="video-upload" type="file" accept="video/*" multiple (change)="onVideosSelected($event)" [disabled]="mediaUploading() || videos().length >= 2" class="sr-only-input" />
-              <label for="video-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || videos().length >= 2" i18n="@@media.addVideos">Add videos</label>
+              <input id="photo-upload" type="file" accept="image/*" multiple (change)="onPhotosSelected($event)" [disabled]="mediaUploading() || photos().length >= 12 || !auth.user()?.emailVerified" class="sr-only-input" />
+              <label for="photo-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || photos().length >= 12 || !auth.user()?.emailVerified" i18n="@@media.addPhotos">Add photos</label>
+              <input id="video-upload" type="file" accept="video/*" multiple (change)="onVideosSelected($event)" [disabled]="mediaUploading() || videos().length >= 2 || !auth.user()?.emailVerified" class="sr-only-input" />
+              <label for="video-upload" class="btn btn-secondary" [class.disabled]="mediaUploading() || videos().length >= 2 || !auth.user()?.emailVerified" i18n="@@media.addVideos">Add videos</label>
             </div>
+            @if (!auth.user()?.emailVerified) {
+              <p class="error-text" i18n="@@media.emailVerificationRequired">Verify your email address before uploading media.</p>
+            }
             @if (mediaError()) {
               <p class="error-text">{{ mediaError() }}</p>
             }
@@ -771,6 +778,10 @@ export class DashboardPageComponent {
   }
 
   requestVerification(): void {
+    if (!this.auth.user()?.emailVerified) {
+      this.verificationError.set($localize`:@@verification.emailVerificationRequired:Verify your email address before requesting verification.`);
+      return;
+    }
     this.verificationPending.set(true);
     this.verificationError.set(null);
     this.verification.createRequest(this.attestation()).subscribe({
@@ -1056,6 +1067,10 @@ export class DashboardPageComponent {
 
   private async uploadMediaFiles(files: File[], type: 'photo' | 'video'): Promise<void> {
     if (!files.length) return;
+    if (!this.auth.user()?.emailVerified) {
+      this.mediaError.set($localize`:@@media.emailVerificationRequired:Verify your email address before uploading media.`);
+      return;
+    }
     this.mediaError.set(null);
     this.mediaOk.set(null);
     this.mediaUploading.set(true);
@@ -1192,6 +1207,10 @@ export class DashboardPageComponent {
       return;
     }
     const value = this.adForm.getRawValue();
+    if (value.status === 'published' && !this.auth.user()?.emailVerified) {
+      this.submitError.set($localize`:@@form.emailVerificationRequired:Verify your email address before publishing an ad.`);
+      return;
+    }
     if (value.status === 'published' && (!value.country_code || !value.city_id)) {
       this.submitError.set($localize`:@@form.locationRequired:Country and city are required to publish an ad.`);
       return;
