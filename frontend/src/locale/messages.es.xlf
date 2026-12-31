@@ -786,6 +786,22 @@
         <source>Luz Roja — Admin</source>
         <target>Luz Roja — Admin</target>
       </trans-unit>
+      <trans-unit id="seo.categoryMen" datatype="html">
+        <source>Men models</source>
+        <target>Modelos hombres</target>
+      </trans-unit>
+      <trans-unit id="seo.categoryTrans" datatype="html">
+        <source>Trans models</source>
+        <target>Modelos trans</target>
+      </trans-unit>
+      <trans-unit id="seo.categoryWomen" datatype="html">
+        <source>Women models</source>
+        <target>Modelos mujeres</target>
+      </trans-unit>
+      <trans-unit id="seo.in" datatype="html">
+        <source>in</source>
+        <target>en</target>
+      </trans-unit>
       <trans-unit id="auth.errorInvalidCredentials" datatype="html">
         <source>Incorrect email or password.</source>
         <target>Correo o contraseña incorrectos.</target>
@@ -2346,14 +2362,6 @@
         <source>Premium visibility. Private control.</source>
         <target>Visibilidad premium. Control privado.</target>
       </trans-unit>
-      <trans-unit id="home.heroTitle" datatype="html">
-        <source>Follow the red light.</source>
-        <target>Sigue la luz roja.</target>
-      </trans-unit>
-      <trans-unit id="home.heroLead" datatype="html">
-        <source> Luz Roja is a curated classifieds platform where models publish free or premium profiles. Premium listings receive higher visibility and are activated by our team after private verification. </source>
-        <target>Luz Roja es una plataforma de anuncios curada donde los modelos publican perfiles gratuitos o premium. Los anuncios premium reciben mayor visibilidad y son activados por nuestro equipo tras una verificación privada.</target>
-      </trans-unit>
       <trans-unit id="home.browseListings" datatype="html">
         <source>Browse listings</source>
         <target>Ver anuncios</target>
@@ -2440,21 +2448,13 @@
         <source> View profile </source>
         <target>Ver perfil</target>
       </trans-unit>
-      <trans-unit id="seo.listingsDescription" datatype="html">
-        <source>Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.</source>
-        <target>Explora perfiles clasificados y moderados en Luz Roja. Descubre modelos por ciudad y país.</target>
+      <trans-unit id="listings.browseLocations" datatype="html">
+        <source>Browse active locations</source>
+        <target>Explorar ubicaciones activas</target>
       </trans-unit>
-      <trans-unit id="route.women" datatype="html">
-        <source>Luz Roja — Women</source>
-        <target>Luz Roja — Mujeres</target>
-      </trans-unit>
-      <trans-unit id="route.men" datatype="html">
-        <source>Luz Roja — Men</source>
-        <target>Luz Roja — Hombres</target>
-      </trans-unit>
-      <trans-unit id="route.trans" datatype="html">
-        <source>Luz Roja — Trans</source>
-        <target>Luz Roja — Trans</target>
+      <trans-unit id="seo.listingsDescriptionTail" datatype="html">
+        <source>Compare profiles, photos, services and contact details on Luz Roja. 18+ only.</source>
+        <target>Compara perfiles, fotos, servicios y datos de contacto en Luz Roja. Solo mayores de 18 años.</target>
       </trans-unit>
       <trans-unit id="listings.loadError" datatype="html">
         <source>The API may be offline. Please try again shortly.</source>

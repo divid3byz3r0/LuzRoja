@@ -7,7 +7,8 @@ import { LocationsService } from '../../core/services/locations.service';
 import { LabelsService } from '../../core/services/labels.service';
 import { SeoService } from '../../core/services/seo.service';
 import { AnalyticsService } from '../../core/services/analytics.service';
-import { Ad, AdCategory, LocationCity, LocationCountry } from '../../core/services/api.types';
+import { ActiveLocation, Ad, AdCategory, LocationCity, LocationCountry } from '../../core/services/api.types';
+import { locationHeading, slugToTitle } from '../../core/seo-phrases';
 import { setCookie } from '../../core/services/cookie.util';
 
 const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men', trans: 'trans' };
@@ -21,11 +22,8 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow" i18n="@@home.heroEyebrow">Premium visibility. Private control.</p>
-          <h1 i18n="@@home.heroTitle">Follow the red light.</h1>
-          <p class="muted hero-lead" i18n="@@home.heroLead">
-            Luz Roja is a curated classifieds platform where models publish free or premium profiles.
-            Premium listings receive higher visibility and are activated by our team after private verification.
-          </p>
+          <h1>{{ pageHeading() }}</h1>
+          <p class="muted hero-lead">{{ pageIntro() }}</p>
           <div class="hero-actions">
             <a class="btn" href="#listings" i18n="@@home.browseListings">Browse listings</a>
             <a class="btn btn-secondary" href="/dashboard" i18n="@@home.publishAd">Publish an ad</a>
@@ -178,12 +176,23 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           }
         </div>
       }
+
+      @if (activeLinks().length) {
+        <div class="browse-locations card">
+          <h2 i18n="@@listings.browseLocations">Browse active locations</h2>
+          <div class="browse-location-links">
+            @for (link of activeLinks(); track link.key) {
+              <a [routerLink]="link.path">{{ link.label }}</a>
+            }
+          </div>
+        </div>
+      }
     </section>
   `,
   styles: `
     .hero { padding: 3.5rem 0 2rem; border-bottom: 1px solid var(--border); background: radial-gradient(ellipse at 70% 20%, rgba(215,38,45,0.18), transparent 45%); }
     .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: stretch; }
-    h1 { font-size: clamp(2rem, 6vw, 4.2rem); line-height: 0.95; margin: 0.5rem 0 1rem; max-width: 12ch; text-transform: uppercase; }
+    h1 { font-size: clamp(1.8rem, 5vw, 3.8rem); line-height: 0.95; margin: 0.5rem 0 1rem; max-width: 22ch; text-transform: uppercase; }
     h2 { margin: 0.4rem 0 0; font-size: clamp(1.5rem, 3vw, 2.2rem); }
     .hero-lead { max-width: 60ch; font-size: 1.05rem; }
     .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1.5rem 0 1rem; }
@@ -231,6 +240,11 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .location { margin: 0; font-size: 0.88rem; color: var(--text); }
     .meta { display: flex; gap: 0.75rem; color: var(--text-dim); font-size: 0.85rem; text-transform: capitalize; }
     .view-btn { margin-top: auto; width: 100%; }
+    .browse-locations { margin-top: 1.5rem; padding: 1rem 1.1rem; }
+    .browse-locations h2 { margin: 0 0 0.6rem; font-size: 1rem; }
+    .browse-location-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .browse-location-links a { display: inline-flex; align-items: center; padding: 0.4rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 0.82rem; text-decoration: none; }
+    .browse-location-links a:hover { border-color: var(--accent); color: #fff; }
     @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero-media { min-height: 240px; } }
     @media (max-width: 640px) {
       .grid { grid-template-columns: 1fr; }
@@ -257,6 +271,7 @@ export class ListingsPageComponent {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly countries = signal<LocationCountry[]>([]);
+  readonly activeLocations = signal<ActiveLocation[]>([]);
   readonly country = signal<string>('');
   readonly city = signal<string>('');
 
@@ -265,12 +280,50 @@ export class ListingsPageComponent {
     return selected ? selected.cities : [];
   });
 
+  readonly cityLabel = computed(() => {
+    const slug = this.city();
+    if (!slug) return '';
+    const found = this.cities().find((c) => c.slug === slug);
+    return found ? this.localized(found) : slugToTitle(slug);
+  });
+
+  readonly countryLabel = computed(() => {
+    const code = this.country();
+    if (!code) return '';
+    const found = this.countries().find((c) => c.code === code);
+    return found ? this.localized(found) : code;
+  });
+
+  readonly pageHeading = computed(() =>
+    locationHeading(this.category(), this.cityLabel(), this.countryLabel())
+  );
+
+  readonly pageIntro = computed(() =>
+    `${this.pageHeading()}. ${$localize`:@@seo.listingsDescriptionTail:Compare profiles, photos, services and contact details on Luz Roja. 18+ only.`}`
+  );
+
+  readonly activeLinks = computed(() =>
+    this.activeLocations().map((loc) => ({
+      key: `${loc.category}-${loc.country_code}-${loc.city_slug}`,
+      label: locationHeading(
+        loc.category,
+        this.locale.startsWith('es') ? loc.city_name_es : loc.city_name_en,
+        this.locale.startsWith('es') ? loc.country_name_es : loc.country_name_en
+      ),
+      path: ['/', CATEGORY_PATHS[loc.category], loc.country_code.toLowerCase(), loc.city_slug],
+    }))
+  );
+
   constructor() {
     this.syncFromRoute();
 
     this.locationsService.getLocations().subscribe({
       next: (countries) => this.countries.set(countries),
       error: () => this.countries.set([]),
+    });
+    this.locationsService.getActiveLocations().subscribe({
+      next: (locations) => this.activeLocations.set(locations),
+      error: () => this.activeLocations.set([]),
     });
 
     merge(this.route.paramMap, this.route.queryParamMap)
@@ -282,10 +335,16 @@ export class ListingsPageComponent {
       const country = this.country();
       const city = this.city();
       this.loadAds(cat, country, city);
+    });
+
+    effect(() => {
+      const heading = this.pageHeading();
+      const description = this.pageIntro();
+      const hasAds = !this.loading() && this.ads().length > 0;
       this.seo.setPage({
-        title: this.categoryTitle(cat),
-        description: $localize`:@@seo.listingsDescription:Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.`,
-        robots: 'noindex,follow',
+        title: `${heading} — Luz Roja`,
+        description,
+        robots: hasAds ? 'index,follow' : 'noindex,follow',
       });
     });
   }
@@ -297,17 +356,6 @@ export class ListingsPageComponent {
     const city = params.get('city') || query.get('city') || '';
     this.country.set(country.toUpperCase());
     this.city.set(city.toLowerCase());
-  }
-
-  private categoryTitle(category: AdCategory): string {
-    switch (category) {
-      case 'female':
-        return $localize`:@@route.women:Luz Roja — Women`;
-      case 'male':
-        return $localize`:@@route.men:Luz Roja — Men`;
-      default:
-        return $localize`:@@route.trans:Luz Roja — Trans`;
-    }
   }
 
   localized(item: LocationCountry | LocationCity): string {
@@ -374,20 +422,11 @@ export class ListingsPageComponent {
           const items = res.items ?? [];
           this.ads.set(items);
           this.loading.set(false);
-          this.seo.setPage({
-            title: this.categoryTitle(category),
-            description: $localize`:@@seo.listingsDescription:Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.`,
-            robots: items.length > 0 ? 'index,follow' : 'noindex,follow',
-          });
         },
         error: () => {
+          this.ads.set([]);
           this.loading.set(false);
           this.error.set($localize`:@@listings.loadError:The API may be offline. Please try again shortly.`);
-          this.seo.setPage({
-            title: this.categoryTitle(category),
-            description: $localize`:@@seo.listingsDescription:Browse ranked, moderated profiles on Luz Roja. Discover models by city and country.`,
-            robots: 'noindex,follow',
-          });
         },
       });
   }

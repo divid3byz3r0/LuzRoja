@@ -100,6 +100,16 @@ export interface LocationCountry {
   cities: LocationCity[];
 }
 
+export interface ActiveLocation {
+  category: AdCategory;
+  country_code: string;
+  city_slug: string;
+  city_name_en: string;
+  city_name_es: string;
+  country_name_en: string;
+  country_name_es: string;
+}
+
 export interface VerificationRequest {
   id: string;
   model_id: string;

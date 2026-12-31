@@ -364,9 +364,12 @@ Firebase web config is public client config (not a server secret), but it is sti
 
 ## SEO
 
-- **Dynamic `sitemap.xml` and `robots.txt`** served by the frontend SSR wrapper (`server-wrapper.mjs`), using `PUBLIC_SITE_URL` (default `https://luzroja.vip`). The sitemap includes only category/country/city landing URLs that currently have at least one published ad (plus legal pages and all published ad detail pages) with `hreflang` alternates. Listing pages with zero ads set `noindex,follow` to avoid thin/empty pages being indexed.
+- **Dynamic `sitemap.xml` and `robots.txt`** served by the frontend SSR wrapper (`server-wrapper.mjs`), using `PUBLIC_SITE_URL` (default `https://luzroja.vip`). The sitemap includes only category/country/city landing URLs that currently have at least one published ad (plus legal/help/premium pages and all published ad detail pages) with `hreflang` alternates. Listing pages with zero ads set `noindex,follow` to avoid thin/empty pages being indexed.
 - **Clean landing URLs:** `/en|es/{women|men|trans}/{country}/{city}/` (e.g. `/en/women/mx/mexico-city/`); filter selects navigate to these paths.
-- **SSR head tags:** localized titles/descriptions, Open Graph/Twitter metas, canonical + en/es/x-default hreflang links; dashboard/admin are `noindex,nofollow`.
+- **Dynamic SFW listing metadata/H1:** listing pages build localized title/description/H1 from category + country + city names (e.g. `Women models in Mexico City, Honduras — Luz Roja` / `Modelos mujeres en Tegucigalpa, Honduras — Luz Roja`) using safe vocabulary (`Women/Men/Trans models`, `Modelos mujeres/hombres/trans`). Empty pages remain noindex.
+- **Ad detail SEO:** localized title combines ad title + model name + city/country + brand; meta description uses ad text (≤160 chars) with a keyword-rich fallback including model/category/location; published ads `index,follow`, non-published `noindex,nofollow`.
+- **Crawlable active-location links:** `GET /api/locations/active` returns category/country/city combos with published ads; listing pages render internal links (`Browse active locations` block) to those landing pages for stronger discovery/internal linking.
+- **SSR head tags:** localized titles/descriptions, Open Graph/Twitter metas, canonical + en/es/x-default hreflang links; dashboard/admin/login are `noindex`.
 - Submit `https://luzroja.vip/sitemap.xml` in Google Search Console and Bing Webmaster Tools after launch; verify `robots.txt` points to the sitemap.
 
 ## Reporting, Media Moderation & Legal Pages

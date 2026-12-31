@@ -12,6 +12,7 @@ import { MediaService } from '../../core/services/media.service';
 import { ReportsService } from '../../core/services/reports.service';
 import { SeoService } from '../../core/services/seo.service';
 import { AnalyticsService } from '../../core/services/analytics.service';
+import { categoryModelsLabel } from '../../core/seo-phrases';
 import { UserService } from '../../core/services/user.service';
 import { Ad, AdCategory, AdContact, Comment, CurrentUser, MediaItem } from '../../core/services/api.types';
 
@@ -440,11 +441,27 @@ export class AdDetailPageComponent {
     effect(() => {
       const ad = this.ad();
       if (!ad) return;
-      const fallback = $localize`:@@seo.adFallback:View this profile on Luz Roja.`;
-      const description = (ad.description || '').trim().slice(0, 160) || fallback;
+      const cityCountry = [ad.city_name, ad.country_name].filter(Boolean).join(', ');
+      const titleSuffix = [ad.model_display_name, cityCountry].filter(Boolean).join(' · ');
+      const title = titleSuffix ? `${ad.title} — ${titleSuffix} | Luz Roja` : `${ad.title} | Luz Roja`;
+      const body = (ad.description || '').trim();
+      const fallbackParts = [
+        ad.title,
+        ad.model_display_name,
+        categoryModelsLabel(ad.category),
+        cityCountry,
+      ].filter(Boolean);
+      const fallback = fallbackParts.length
+        ? `${fallbackParts.join(' — ')}. ${$localize`:@@seo.adFallback:View this profile on Luz Roja.`}`
+        : $localize`:@@seo.adFallback:View this profile on Luz Roja.`;
+      let description = body || fallback;
+      const cityName = (ad.city_name || '').trim();
+      if (body && cityCountry && cityName && !body.toLowerCase().includes(cityName.toLowerCase())) {
+        description = `${description} — ${cityCountry}`;
+      }
       this.seo.setPage({
-        title: `${ad.title} — Luz Roja`,
-        description,
+        title,
+        description: description.slice(0, 160),
         robots: ad.status === 'published' ? 'index,follow' : 'noindex,nofollow',
       });
     });
