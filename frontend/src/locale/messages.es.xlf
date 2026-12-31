@@ -950,33 +950,17 @@
         <source>Display name must be 2–120 characters.</source>
         <target>El nombre visible debe tener entre 2 y 120 caracteres.</target>
       </trans-unit>
-      <trans-unit id="form.contactEmail" datatype="html">
-        <source>Contact email</source>
-        <target>Correo de contacto</target>
-      </trans-unit>
-      <trans-unit id="form.contactEmailPlaceholder" datatype="html">
-        <source>name@example.com</source>
-        <target>nombre@ejemplo.com</target>
-      </trans-unit>
-      <trans-unit id="form.contactEmailRequired" datatype="html">
-        <source>Contact email is required.</source>
-        <target>El correo de contacto es obligatorio.</target>
-      </trans-unit>
-      <trans-unit id="form.contactEmailError" datatype="html">
-        <source>Enter a valid email address.</source>
-        <target>Introduce una dirección de correo válida.</target>
-      </trans-unit>
       <trans-unit id="form.phoneNumber" datatype="html">
-        <source>Phone number</source>
-        <target>Número de teléfono</target>
+        <source>Phone / WhatsApp</source>
+        <target>Teléfono / WhatsApp</target>
       </trans-unit>
       <trans-unit id="form.phonePlaceholder" datatype="html">
         <source>+52 55 1234 5678</source>
         <target>+52 55 1234 5678</target>
       </trans-unit>
       <trans-unit id="form.phoneRequired" datatype="html">
-        <source>Phone number is required.</source>
-        <target>El número de teléfono es obligatorio.</target>
+        <source>Phone / WhatsApp is required.</source>
+        <target>El teléfono / WhatsApp es obligatorio.</target>
       </trans-unit>
       <trans-unit id="form.phoneError" datatype="html">
         <source>Enter a valid phone in international format, e.g. +52 55 1234 5678.</source>
@@ -1003,8 +987,12 @@
         <target>Color de ojos</target>
       </trans-unit>
       <trans-unit id="form.contactHint" datatype="html">
-        <source>Contact email and phone number are required and shown publicly on your published ads.</source>
-        <target>El correo de contacto y el número de teléfono son obligatorios y se muestran públicamente en tus anuncios publicados.</target>
+        <source>Phone / WhatsApp is required and shown publicly on your published ads after a client taps Contact model.</source>
+        <target>El teléfono / WhatsApp es obligatorio y se muestra públicamente en tus anuncios publicados cuando un cliente pulsa Contactar modelo.</target>
+      </trans-unit>
+      <trans-unit id="form.privateEmailHint" datatype="html">
+        <source>Your sign-in email stays private and is never shown publicly.</source>
+        <target>Tu correo de inicio de sesión es privado y nunca se muestra públicamente.</target>
       </trans-unit>
       <trans-unit id="form.saveProfile" datatype="html">
         <source>Save profile</source>
@@ -1431,8 +1419,8 @@
         <target>Se requieren país y ciudad para publicar un anuncio.</target>
       </trans-unit>
       <trans-unit id="form.contactRequiredToPublish" datatype="html">
-        <source>Add a contact email and phone number in your profile before publishing an ad.</source>
-        <target>Agrega un correo de contacto y un número de teléfono en tu perfil antes de publicar un anuncio.</target>
+        <source>Add a phone number in your profile before publishing an ad.</source>
+        <target>Agrega un número de teléfono en tu perfil antes de publicar un anuncio.</target>
       </trans-unit>
       <trans-unit id="dashboard.adReviewSubmitted" datatype="html">
         <source>Ad submitted for review.</source>
@@ -1502,10 +1490,6 @@
         <source>Report this ad</source>
         <target>Reportar este anuncio</target>
       </trans-unit>
-      <trans-unit id="adDetail.emailLabel" datatype="html">
-        <source>Email:</source>
-        <target>Correo:</target>
-      </trans-unit>
       <trans-unit id="adDetail.phoneLabel" datatype="html">
         <source>Phone:</source>
         <target>Teléfono:</target>
@@ -1515,8 +1499,8 @@
         <target>Escribir por WhatsApp</target>
       </trans-unit>
       <trans-unit id="adDetail.noContact" datatype="html">
-        <source>Contact not provided.</source>
-        <target>El modelo no proporcionó datos de contacto.</target>
+        <source>Phone not provided.</source>
+        <target>Teléfono no proporcionado.</target>
       </trans-unit>
       <trans-unit id="adDetail.shareTitle" datatype="html">
         <source>Share this profile</source>
@@ -1875,8 +1859,8 @@
         <target>P: ¿Cómo contacto a un modelo?</target>
       </trans-unit>
       <trans-unit id="faq.a.contact" datatype="html">
-        <source>A: Open a published profile and tap "Contact model". Contact details are revealed on demand and rate-limited, and are never embedded in listing HTML. If a phone number is available, a WhatsApp shortcut is also shown.</source>
-        <target>R: Abre un perfil publicado y pulsa «Contactar modelo». Los datos de contacto se revelan bajo demanda y tienen límite de frecuencia; nunca se incluyen en el HTML de los listados. Si hay un número de teléfono disponible, también se muestra un acceso directo a WhatsApp.</target>
+        <source>A: Open a published profile and tap "Contact model". The phone number is revealed on demand and rate-limited, and is never embedded in listing HTML. A WhatsApp shortcut is also shown.</source>
+        <target>R: Abre un perfil publicado y pulsa «Contactar modelo». El número de teléfono se revela bajo demanda y tiene límite de frecuencia; nunca se incluye en el HTML de los listados. También se muestra un acceso directo a WhatsApp.</target>
       </trans-unit>
       <trans-unit id="faq.q.report" datatype="html">
         <source>Q: How do I report content?</source>
@@ -1907,8 +1891,8 @@
         <target>P: ¿Cómo creo mi perfil y publico un anuncio?</target>
       </trans-unit>
       <trans-unit id="faq.a.publish" datatype="html">
-        <source>A: Sign in with Google, complete your profile (display name, contact email and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.</source>
-        <target>R: Inicia sesión con Google, completa tu perfil (el nombre visible, correo de contacto y teléfono son obligatorios), sube medios a tu galería y crea un anuncio con título, descripción, servicios, país y ciudad, y ponlo en Publicado. Las cuentas no verificadas pasan primero a revisión; las verificadas se publican directamente.</target>
+        <source>A: Sign in with Google, complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.</source>
+        <target>R: Inicia sesión con Google, completa tu perfil (el nombre visible y el teléfono son obligatorios), sube medios a tu galería y crea un anuncio con título, descripción, servicios, país y ciudad, y ponlo en Publicado. Las cuentas no verificadas pasan primero a revisión; las verificadas se publican directamente.</target>
       </trans-unit>
       <trans-unit id="faq.q.media" datatype="html">
         <source>Q: What are the media limits?</source>
@@ -2003,8 +1987,8 @@
         <target>2. Completa tu perfil</target>
       </trans-unit>
       <trans-unit id="guide.step2Body" datatype="html">
-        <source>Display name, contact email and phone number are required. You can also add your category, height (100–250 cm), hair color and eye color. Contact details are only revealed when a client taps Contact model.</source>
-        <target>El nombre visible, correo de contacto y número de teléfono son obligatorios. También puedes añadir tu categoría, estatura (100–250 cm), color de cabello y color de ojos. Los datos de contacto solo se revelan cuando un cliente pulsa Contactar modelo.</target>
+        <source>Display name and phone / WhatsApp are required. You can also add your category, height (100–250 cm), hair color and eye color. Your sign-in email stays private; your phone is only revealed when a client taps Contact model.</source>
+        <target>El nombre visible y el teléfono / WhatsApp son obligatorios. También puedes añadir tu categoría, estatura (100–250 cm), color de cabello y color de ojos. Tu correo de inicio de sesión permanece privado; tu teléfono solo se revela cuando un cliente pulsa Contactar modelo.</target>
       </trans-unit>
       <trans-unit id="guide.step3Title" datatype="html">
         <source>3. Upload your gallery</source>
@@ -2159,16 +2143,16 @@
         <target>Información que recopilamos</target>
       </trans-unit>
       <trans-unit id="legal.privacy.collectBody" datatype="html">
-        <source> We collect the email address and display name from your sign-in provider (such as Google via Firebase Authentication), profile details you choose to add (display name, gender, contact email, phone number, physical attributes), your ads, gallery media, comments, and any reports you submit. </source>
-        <target>Recopilamos la dirección de correo y el nombre visible de tu proveedor de inicio de sesión (como Google mediante Firebase Authentication), los datos de perfil que decidas añadir (nombre visible, género, correo de contacto, teléfono, atributos físicos), tus anuncios, el contenido multimedia de tu galería, comentarios y cualquier reporte que envíes.</target>
+        <source> We collect the email address and display name from your sign-in provider (such as Google via Firebase Authentication), profile details you choose to add (display name, gender, phone number, physical attributes), your ads, gallery media, comments, and any reports you submit. </source>
+        <target>Recopilamos la dirección de correo y el nombre visible de tu proveedor de inicio de sesión (como Google mediante Firebase Authentication), los datos de perfil que decidas añadir (nombre visible, género, teléfono, atributos físicos), tus anuncios, el contenido multimedia de tu galería, comentarios y cualquier reporte que envíes.</target>
       </trans-unit>
       <trans-unit id="legal.privacy.publicTitle" datatype="html">
         <source>Information shown publicly</source>
         <target>Información visible públicamente</target>
       </trans-unit>
       <trans-unit id="legal.privacy.publicBody" datatype="html">
-        <source> Published ads, your chosen display name, gallery media approved by moderators, and public contact details you add to your profile can be seen by visitors. Your sign-in email is not published unless you choose to enter it as public contact email. Contact details are only revealed through the ad's contact action. </source>
-        <target>Los anuncios publicados, tu nombre visible, el contenido multimedia de tu galería aprobado por moderadores y los datos de contacto públicos que añadas a tu perfil pueden ser vistos por visitantes. Tu correo de inicio de sesión no se publica salvo que decidas introducirlo como correo de contacto público. Los datos de contacto solo se muestran mediante la acción de contacto del anuncio.</target>
+        <source> Published ads, your chosen display name, gallery media approved by moderators, and your public phone number can be seen by visitors after they tap the ad's contact action. Your sign-in email is never published. </source>
+        <target>Los anuncios publicados, tu nombre visible, el contenido multimedia de tu galería aprobado por moderadores y tu número de teléfono público pueden ser vistos por visitantes después de pulsar la acción de contacto del anuncio. Tu correo de inicio de sesión nunca se publica.</target>
       </trans-unit>
       <trans-unit id="legal.privacy.verificationTitle" datatype="html">
         <source>Verification documents</source>

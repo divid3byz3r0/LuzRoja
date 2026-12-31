@@ -46,28 +46,17 @@ def test_profile_physical_field_validation(client):
     assert too_long.status_code in (400, 422)
 
 
-def test_profile_contact_fields_are_required_on_profile_save(client):
+def test_profile_phone_is_required_on_profile_save(client):
     headers = auth_headers("profile-required-contact")
     client.get("/api/auth/me", headers=headers)
 
-    missing_email = client.patch(
-        "/api/auth/me",
-        json={"contact_email": None, "phone_number": "+525500000001"},
-        headers=headers,
-    )
-    assert missing_email.status_code in (400, 422)
-
-    missing_phone = client.patch(
-        "/api/auth/me",
-        json={"contact_email": "owner@example.com", "phone_number": None},
-        headers=headers,
-    )
+    missing_phone = client.patch("/api/auth/me", json={"phone_number": None}, headers=headers)
     assert missing_phone.status_code in (400, 422)
 
-    complete_profile(client, headers, email="owner@example.com", phone="+52 55 0000 0001")
+    complete_profile(client, headers, phone="+52 55 0000 0001")
     me = client.get("/api/auth/me", headers=headers).get_json()
-    assert me["contact_email"] == "owner@example.com"
     assert me["phone_number"] == "+525500000001"
+    assert "contact_email" not in me
 
 
 def test_admin_models_include_profile_ad_id(client):

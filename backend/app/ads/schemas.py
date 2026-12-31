@@ -69,7 +69,6 @@ class RankedAdsResponseSchema(Schema):
 
 
 class AdContactSchema(Schema):
-    contact_email = fields.String(allow_none=True)
     phone_number = fields.String(allow_none=True)
 
 

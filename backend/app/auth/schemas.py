@@ -56,7 +56,6 @@ class ProfileSchema(Schema):
     verified = fields.Method("get_verified")
     verified_at = fields.DateTime(allow_none=True)
     age_verified_at = fields.DateTime(allow_none=True)
-    contact_email = fields.String(allow_none=True)
     phone_number = fields.String(allow_none=True)
     phone_verified_at = fields.DateTime(allow_none=True)
     physical = fields.Dict()
@@ -82,22 +81,20 @@ class ProfileUpdateSchema(Schema):
     display_name = fields.String(validate=validate.Length(min=1, max=120))
     category = fields.String(validate=validate.OneOf(CATEGORIES))
     physical = fields.Dict()
-    # Contact fields are optional in partial PATCHes, but when supplied they
-    # must contain non-empty values (mandatory profile data).
-    contact_email = fields.Email(validate=validate.Length(max=320))
+    # Phone is optional in partial PATCHes, but when supplied it must contain
+    # a non-empty value (mandatory public contact data).
     phone_number = fields.String(validate=validate.Length(min=1, max=32))
 
     @pre_load
     def strip_and_normalize_input(self, data, **kwargs):
         if isinstance(data, dict):
             cleaned = dict(data)
-            for field in ("display_name", "contact_email", "phone_number"):
+            for field in ("display_name", "phone_number"):
                 if isinstance(cleaned.get(field), str):
                     cleaned[field] = cleaned[field].strip()
-            for field in ("contact_email", "phone_number"):
-                if field in cleaned and cleaned[field] in ("", None):
-                    # Keep the key so marshmallow rejects explicit empties.
-                    cleaned[field] = None
+            if "phone_number" in cleaned and cleaned["phone_number"] in ("", None):
+                # Keep the key so marshmallow rejects explicit empties.
+                cleaned["phone_number"] = None
             if "physical" in cleaned:
                 cleaned["physical"] = _normalize_physical(cleaned["physical"])
             return cleaned

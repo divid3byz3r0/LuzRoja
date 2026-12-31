@@ -200,7 +200,4 @@ class AdContactResource(MethodView):
         model = ad.model
         if model and getattr(model, "account_status", "active") != "active":
             raise NotFound("Ad not found")
-        return {
-            "contact_email": model.contact_email if model else None,
-            "phone_number": model.phone_number if model else None,
-        }
+        return {"phone_number": model.phone_number if model else None}

@@ -17,7 +17,7 @@ def _make_published_ad(client, uid, name, email, phone, country, city, title, cr
     client.get("/api/auth/me", headers=headers)
     client.patch(
         "/api/auth/me",
-        json={"contact_email": email, "phone_number": phone},
+        json={"phone_number": phone},
         headers=headers,
     )
     model = db.session.scalar(db.select(Model).where(Model.firebase_uid == uid))

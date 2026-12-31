@@ -41,7 +41,7 @@
 
 ## Privacy & data handling
 
-- Sign-in email is private; public contact email/phone are separate profile fields,
+- Sign-in email is private; the only public contact field is the phone/WhatsApp number,
   revealed only via the ad's contact endpoint (published ads, rate-limited).
 - Verification documents are private, short-lived presigned admin GET links (5 min),
   access logged.

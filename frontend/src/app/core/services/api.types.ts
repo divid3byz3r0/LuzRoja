@@ -34,7 +34,6 @@ export interface Ad {
 
 export interface AdminAd extends Ad {
   model_email: string | null;
-  model_contact_email: string | null;
   model_phone_number: string | null;
 }
 
@@ -57,7 +56,6 @@ export interface CurrentUser {
   verified: boolean;
   verified_at: string | null;
   age_verified_at: string | null;
-  contact_email: string | null;
   phone_number: string | null;
   phone_verified_at: string | null;
   physical: Record<string, unknown>;
@@ -136,7 +134,6 @@ export interface AdminModel {
   verified: boolean;
   verified_at: string | null;
   age_verified_at: string | null;
-  contact_email: string | null;
   phone_number: string | null;
   phone_verified_at: string | null;
   account_status: 'active' | 'suspended' | 'banned';
@@ -178,7 +175,6 @@ export interface MediaItem {
 }
 
 export interface AdContact {
-  contact_email: string | null;
   phone_number: string | null;
 }
 

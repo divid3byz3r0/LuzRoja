@@ -53,15 +53,14 @@ import { SeoService } from '../../core/services/seo.service';
           <h2 i18n="@@legal.privacy.collectTitle">Information we collect</h2>
           <p i18n="@@legal.privacy.collectBody">
             We collect the email address and display name from your sign-in provider (such as Google via Firebase Authentication),
-            profile details you choose to add (display name, gender, contact email, phone number, physical attributes), your ads,
+            profile details you choose to add (display name, gender, phone number, physical attributes), your ads,
             gallery media, comments, and any reports you submit.
           </p>
 
           <h2 i18n="@@legal.privacy.publicTitle">Information shown publicly</h2>
           <p i18n="@@legal.privacy.publicBody">
-            Published ads, your chosen display name, gallery media approved by moderators, and public contact details you add
-            to your profile can be seen by visitors. Your sign-in email is not published unless you choose to enter it as public
-            contact email. Contact details are only revealed through the ad's contact action.
+            Published ads, your chosen display name, gallery media approved by moderators, and your public phone number can be
+            seen by visitors after they tap the ad's contact action. Your sign-in email is never published.
           </p>
 
           <h2 i18n="@@legal.privacy.verificationTitle">Verification documents</h2>

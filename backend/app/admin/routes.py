@@ -112,7 +112,7 @@ class AdminAdsResource(MethodView):
             conditions.append(Model.display_name.ilike(f"%{args['model_name'].strip()}%"))
         if args.get("model_email"):
             pattern = f"%{args['model_email'].strip()}%"
-            conditions.append((Model.email.ilike(pattern)) | (Model.contact_email.ilike(pattern)))
+            conditions.append(Model.email.ilike(pattern))
         if args.get("model_phone"):
             cleaned = re.sub(r"[^\d+]", "", args["model_phone"])
             if cleaned:
@@ -147,7 +147,6 @@ class AdminAdsResource(MethodView):
         for ad in ads:
             data = serialize_ad(ad, lang=lang)
             data["model_email"] = ad.model.email if ad.model else None
-            data["model_contact_email"] = ad.model.contact_email if ad.model else None
             data["model_phone_number"] = ad.model.phone_number if ad.model else None
             result.append(data)
         return {"items": result, "total": int(total), "page": page, "pageSize": page_size}

@@ -16,7 +16,6 @@ export class UserService {
     display_name?: string;
     category?: AdCategory;
     physical?: Record<string, unknown>;
-    contact_email?: string | null;
     phone_number?: string | null;
   }): Observable<CurrentUser> {
     return this.http.patch<CurrentUser>(`${environment.apiUrl}/auth/me`, payload);

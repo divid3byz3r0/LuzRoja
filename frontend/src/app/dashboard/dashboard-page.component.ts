@@ -101,14 +101,14 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
                   }
                 </div>
                 <div>
-                  <label for="profile-contact-email"><span i18n="@@form.contactEmail">Contact email</span> <span class="required-mark" aria-hidden="true">*</span></label>
-                  <input id="profile-contact-email" type="email" formControlName="contact_email" placeholder="name@example.com" i18n-placeholder="@@form.contactEmailPlaceholder" autocomplete="email" required />
-                  @if (profileForm.controls.contact_email.invalid && profileForm.controls.contact_email.touched) {
+                  <label for="profile-phone"><span i18n="@@form.phoneNumber">Phone / WhatsApp</span> <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input id="profile-phone" type="tel" formControlName="phone_number" placeholder="+52 55 1234 5678" i18n-placeholder="@@form.phonePlaceholder" autocomplete="tel" required />
+                  @if (profileForm.controls.phone_number.invalid && profileForm.controls.phone_number.touched) {
                     <p class="error-text">
-                      @if (profileForm.controls.contact_email.hasError('required')) {
-                        <span i18n="@@form.contactEmailRequired">Contact email is required.</span>
+                      @if (profileForm.controls.phone_number.hasError('required')) {
+                        <span i18n="@@form.phoneRequired">Phone / WhatsApp is required.</span>
                       } @else {
-                        <span i18n="@@form.contactEmailError">Enter a valid email address.</span>
+                        <span i18n="@@form.phoneError">Enter a valid phone in international format, e.g. +52 55 1234 5678.</span>
                       }
                     </p>
                   }
@@ -117,19 +117,6 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
 
               <div class="row">
                 <div>
-                  <label for="profile-phone"><span i18n="@@form.phoneNumber">Phone number</span> <span class="required-mark" aria-hidden="true">*</span></label>
-                  <input id="profile-phone" type="tel" formControlName="phone_number" placeholder="+52 55 1234 5678" i18n-placeholder="@@form.phonePlaceholder" autocomplete="tel" required />
-                  @if (profileForm.controls.phone_number.invalid && profileForm.controls.phone_number.touched) {
-                    <p class="error-text">
-                      @if (profileForm.controls.phone_number.hasError('required')) {
-                        <span i18n="@@form.phoneRequired">Phone number is required.</span>
-                      } @else {
-                        <span i18n="@@form.phoneError">Enter a valid phone in international format, e.g. +52 55 1234 5678.</span>
-                      }
-                    </p>
-                  }
-                </div>
-                <div>
                   <label for="profile-category" i18n="@@form.category">Gender</label>
                   <select id="profile-category" formControlName="category">
                     <option value="female" i18n="@@category.female">Woman</option>
@@ -137,8 +124,6 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
                     <option value="trans" i18n="@@category.trans">Trans</option>
                   </select>
                 </div>
-              </div>
-              <div class="row row-3">
                 <div>
                   <label for="profile-height" i18n="@@form.height">Height (cm)</label>
                   <input id="profile-height" type="number" min="100" max="250" formControlName="height_cm" />
@@ -146,6 +131,8 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
                     <p class="error-text" i18n="@@form.heightError">Height must be between 100 and 250 cm.</p>
                   }
                 </div>
+              </div>
+              <div class="row">
                 <div>
                   <label for="profile-hair" i18n="@@form.hairColor">Hair color</label>
                   <input id="profile-hair" type="text" formControlName="hair_color" maxlength="40" />
@@ -155,7 +142,8 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
                   <input id="profile-eyes" type="text" formControlName="eye_color" maxlength="40" />
                 </div>
               </div>
-              <p class="muted small" i18n="@@form.contactHint">Contact email and phone number are required and shown publicly on your published ads.</p>
+              <p class="muted small" i18n="@@form.contactHint">Phone / WhatsApp is required and shown publicly on your published ads after a client taps Contact model.</p>
+              <p class="muted small" i18n="@@form.privateEmailHint">Your sign-in email stays private and is never shown publicly.</p>
 
               @if (profileOk()) {
                 <p class="ok-text">{{ profileOk() }}</p>
@@ -575,7 +563,6 @@ export class DashboardPageComponent {
 
   readonly profileForm = this.fb.group({
     display_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    contact_email: ['', [Validators.required, Validators.email]],
     phone_number: ['', [Validators.required, internationalPhoneValidator]],
     height_cm: ['', [Validators.pattern(/^$|^(1\d{2}|2[0-4]\d|250)$/)]],
     hair_color: ['', [Validators.maxLength(40)]],
@@ -681,7 +668,6 @@ export class DashboardPageComponent {
     const physical = (profile.physical ?? {}) as Record<string, unknown>;
     this.profileForm.patchValue({
       display_name: profile.display_name ?? '',
-      contact_email: profile.contact_email ?? '',
       phone_number: profile.phone_number ?? '',
       height_cm: physical['height_cm'] != null ? String(physical['height_cm']) : '',
       hair_color: typeof physical['hair_color'] === 'string' ? physical['hair_color'] : '',
@@ -704,7 +690,6 @@ export class DashboardPageComponent {
     this.users.updateMe({
       display_name: String(value.display_name ?? '').trim(),
       category: value.category,
-      contact_email: String(value.contact_email ?? '').trim(),
       phone_number: String(value.phone_number ?? '').trim(),
       physical: {
         ...((this.profile()?.physical ?? {}) as Record<string, unknown>),
@@ -1195,9 +1180,9 @@ export class DashboardPageComponent {
       this.submitError.set($localize`:@@form.locationRequired:Country and city are required to publish an ad.`);
       return;
     }
-    if (value.status === 'published' && (!this.profile()?.contact_email || !this.profile()?.phone_number)) {
+    if (value.status === 'published' && !this.profile()?.phone_number) {
       this.submitError.set(
-        $localize`:@@form.contactRequiredToPublish:Add a contact email and phone number in your profile before publishing an ad.`
+        $localize`:@@form.contactRequiredToPublish:Add a phone number in your profile before publishing an ad.`
       );
       return;
     }

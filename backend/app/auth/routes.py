@@ -40,8 +40,6 @@ class MeResource(MethodView):
         for field in ["display_name", "category", "physical"]:
             if field in payload:
                 setattr(model, field, payload[field])
-        if "contact_email" in payload:
-            model.contact_email = payload["contact_email"].strip().lower()
         if "phone_number" in payload:
             new_phone = normalize_phone_number(payload["phone_number"])
             if new_phone != model.phone_number:

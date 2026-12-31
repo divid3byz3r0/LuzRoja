@@ -316,9 +316,8 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 
 ## Public contact info
 
-- Models must set a public **contact email** and **phone number** (E.164, e.g. `+525512345678`) on their profile (not per ad). Both are required to save the profile and to publish an ad; `PATCH /api/auth/me` rejects empty values when supplied.
-- `PATCH /api/auth/me` validates/normalizes these fields; the login/auth email stays private.
-- Ad detail pages show a **Contact model** button that reveals the details via `GET /api/ads/:id/contact` (published ads only, rate-limited) rather than embedding them in listing payloads/SSR HTML.
+- Models must set a public **phone / WhatsApp number** (E.164, e.g. `+525512345678`) on their profile (not per ad); it is required to save the profile and to publish an ad, and `PATCH /api/auth/me` rejects empty values when supplied.
+- Public contact email was removed (`models.contact_email` dropped): the phone number is the only public contact method, revealed via **Contact model** / `GET /api/ads/:id/contact` (published ads only, rate-limited) and never embedded in listing payloads/SSR HTML. The Firebase login email (`models.email`) stays private and is never shown publicly.
 - Phone ownership verification (OTP) is planned (`phone_verified_at` column is ready).
 
 

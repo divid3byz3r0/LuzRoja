@@ -10,7 +10,7 @@ This is the working backlog for Luz Roja (Angular SSR + Flask + PostgreSQL + Fir
 
 - Contact form page (`/contact`), admin **Contact messages** inbox, premium contact links (`soporte@luzroja.vip`)
 - Profile physical attributes saving (`height_cm`, `hair_color`, `eye_color` JSONB) with backend validation
-- Mandatory contact email/phone on profile save and ad publishing; validation + EN/ES copy
+- Mandatory phone/WhatsApp on profile save and ad publishing; public contact email removed (phone-only contact); validation + EN/ES copy
 - Verification UX simplification: explainer callout, face optional, ID optional for now, required photo with code
 - Admin **Grant premium** current-plan column + modal current plan (prevents duplicate tier grants)
 - Admin **Models** table **View profile** link (`profile_ad_id`)

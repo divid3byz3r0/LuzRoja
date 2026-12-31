@@ -106,7 +106,7 @@ export class HowItWorksPageComponent {
     {
       id: 'profile',
       title: $localize`:@@guide.step2Title:2. Complete your profile`,
-      body: $localize`:@@guide.step2Body:Display name, contact email and phone number are required. You can also add your category, height (100–250 cm), hair color and eye color. Contact details are only revealed when a client taps Contact model.`,
+      body: $localize`:@@guide.step2Body:Display name and phone / WhatsApp are required. You can also add your category, height (100–250 cm), hair color and eye color. Your sign-in email stays private; your phone is only revealed when a client taps Contact model.`,
     },
     {
       id: 'gallery',

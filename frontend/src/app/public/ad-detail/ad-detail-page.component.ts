@@ -87,18 +87,13 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
               }
               @if (contactOpen()) {
                 <div class="contact-card">
-                  @if (contact()?.contact_email || contact()?.phone_number) {
-                    @if (contact()?.contact_email; as email) {
-                      <p><span i18n="@@adDetail.emailLabel">Email:</span> <a [href]="'mailto:' + email">{{ email }}</a></p>
-                    }
-                    @if (contact()?.phone_number; as phone) {
-                      <p><span i18n="@@adDetail.phoneLabel">Phone:</span> <a [href]="'tel:' + phone">{{ phone }}</a></p>
-                      <p class="contact-actions">
-                        <a class="btn btn-secondary small-btn" [href]="'https://wa.me/' + whatsAppPhone(phone)" target="_blank" rel="noopener noreferrer" (click)="trackWhatsAppContact(item.id)" i18n="@@adDetail.whatsAppContact">Message on WhatsApp</a>
-                      </p>
-                    }
+                  @if (contact()?.phone_number; as phone) {
+                    <p><span i18n="@@adDetail.phoneLabel">Phone:</span> <a [href]="'tel:' + phone">{{ phone }}</a></p>
+                    <p class="contact-actions">
+                      <a class="btn btn-secondary small-btn" [href]="'https://wa.me/' + whatsAppPhone(phone)" target="_blank" rel="noopener noreferrer" (click)="trackWhatsAppContact(item.id)" i18n="@@adDetail.whatsAppContact">Message on WhatsApp</a>
+                    </p>
                   } @else {
-                    <p class="muted" i18n="@@adDetail.noContact">Contact not provided.</p>
+                    <p class="muted" i18n="@@adDetail.noContact">Phone not provided.</p>
                   }
                 </div>
               }
