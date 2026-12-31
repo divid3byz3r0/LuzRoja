@@ -43,7 +43,7 @@ after off-platform proof verification through private communication.
 - Feature folders under `src/app/{public,dashboard,admin}`.
 - All HTTP calls go through services in `src/app/core/services/`.
 - Use `HttpInterceptor` for Firebase ID token injection and error handling.
-- Auth UI: `/login` + shared `AuthPanel` (email/password sign-in/register, password reset, Google option, email verification banner); enable Email/Password provider in Firebase Console.
+- Auth UI: `/login` + shared `AuthPanel` (email/password sign-in/register, password reset, optional email-link passwordless sign-in, Google option, auto-refreshing email verification banner); enable Email/Password and Email link providers in Firebase Console.
 - SSR-safe code: guard `window` / `document` / `localStorage` access with
   `isPlatformBrowser()`.
 - Reactive forms only for registration/profile, ad creation, and media upload.

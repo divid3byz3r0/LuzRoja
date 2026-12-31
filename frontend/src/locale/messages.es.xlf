@@ -803,8 +803,8 @@
         <target>Error de conexión. Revisa tu conexión e inténtalo de nuevo.</target>
       </trans-unit>
       <trans-unit id="auth.errorProviderDisabled" datatype="html">
-        <source>Email/password sign-in is not enabled yet. Please contact support.</source>
-        <target>El inicio de sesión con correo y contraseña aún no está habilitado. Contacta con soporte.</target>
+        <source>This sign-in method is not enabled yet. Please contact support.</source>
+        <target>Este método de inicio de sesión aún no está habilitado. Contacta con soporte.</target>
       </trans-unit>
       <trans-unit id="auth.errorDifferentMethod" datatype="html">
         <source>An account already exists for this email with another sign-in method. Try that method instead.</source>
@@ -814,6 +814,18 @@
         <source>Sign-in was cancelled.</source>
         <target>Se canceló el inicio de sesión.</target>
       </trans-unit>
+      <trans-unit id="auth.errorEmailLinkInvalid" datatype="html">
+        <source>This sign-in link is invalid or has expired. Request a new one.</source>
+        <target>Este enlace de inicio de sesión no es válido o ha caducado. Solicita uno nuevo.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorContinueUri" datatype="html">
+        <source>Sign-in link configuration is not authorized. Please contact support.</source>
+        <target>La configuración del enlace de inicio de sesión no está autorizada. Contacta con soporte.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorQuota" datatype="html">
+        <source>Too many requests. Please try again later.</source>
+        <target>Demasiadas solicitudes. Inténtalo de nuevo más tarde.</target>
+      </trans-unit>
       <trans-unit id="auth.signInFailed" datatype="html">
         <source>Sign-in failed. Please try again.</source>
         <target>No se pudo iniciar sesión. Inténtalo de nuevo.</target>
@@ -821,6 +833,10 @@
       <trans-unit id="auth.emailVerifiedNow" datatype="html">
         <source>Your email is verified.</source>
         <target>Tu correo está verificado.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorEmailLinkNeedsEmail" datatype="html">
+        <source>Enter the email address you used to request the sign-in link.</source>
+        <target>Introduce el correo que usaste para solicitar el enlace de inicio de sesión.</target>
       </trans-unit>
       <trans-unit id="auth.verificationSent" datatype="html">
         <source>Verification email sent. Check your inbox.</source>
@@ -2429,12 +2445,44 @@
         <target>Inicia sesión o crea una cuenta</target>
       </trans-unit>
       <trans-unit id="login.lead" datatype="html">
-        <source> Use your email and password or continue with Google. Your sign-in email stays private and is never shown publicly. </source>
-        <target>Usa tu correo y contraseña o continúa con Google. Tu correo de inicio de sesión es privado y nunca se muestra públicamente.</target>
+        <source> Use your email and password, continue with Google, or request a one-time email sign-in link. Your sign-in email stays private and is never shown publicly. </source>
+        <target>Usa tu correo y contraseña, continúa con Google o solicita un enlace de inicio de sesión de un solo uso. Tu correo de inicio de sesión es privado y nunca se muestra públicamente.</target>
       </trans-unit>
       <trans-unit id="seo.loginDescription" datatype="html">
-        <source>Sign in or create a Luz Roja account with email and password or Google.</source>
-        <target>Inicia sesión o crea una cuenta de Luz Roja con correo y contraseña o Google.</target>
+        <source>Sign in or create a Luz Roja account with email and password, Google, or a one-time email link.</source>
+        <target>Inicia sesión o crea una cuenta de Luz Roja con correo y contraseña, Google o un enlace de correo de un solo uso.</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLinkCompleteTitle" datatype="html">
+        <source>Complete email link sign-in</source>
+        <target>Completar inicio de sesión con enlace de correo</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLinkSigningIn" datatype="html">
+        <source>Signing you in with your email link...</source>
+        <target>Iniciando sesión con tu enlace de correo...</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLinkCompleting" datatype="html">
+        <source>Signing in...</source>
+        <target>Iniciando sesión...</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLinkContinue" datatype="html">
+        <source>Continue sign-in</source>
+        <target>Continuar inicio de sesión</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLinkEmailPrompt" datatype="html">
+        <source>We couldn't find the email on this device. Enter the email you used to request the sign-in link.</source>
+        <target>No encontramos el correo en este dispositivo. Introduce el correo que usaste para solicitar el enlace de inicio de sesión.</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLabel" datatype="html">
+        <source>Email</source>
+        <target>Correo</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLinkCompleteButton" datatype="html">
+        <source>Complete sign-in</source>
+        <target>Completar inicio de sesión</target>
+      </trans-unit>
+      <trans-unit id="auth.backToSignIn" datatype="html">
+        <source>Back to sign in</source>
+        <target>Volver a iniciar sesión</target>
       </trans-unit>
       <trans-unit id="auth.alreadySignedIn" datatype="html">
         <source>You are already signed in.</source>
@@ -2448,10 +2496,6 @@
         <source>Create account</source>
         <target>Crear cuenta</target>
       </trans-unit>
-      <trans-unit id="auth.emailLabel" datatype="html">
-        <source>Email</source>
-        <target>Correo</target>
-      </trans-unit>
       <trans-unit id="auth.passwordLabel" datatype="html">
         <source>Password</source>
         <target>Contraseña</target>
@@ -2463,6 +2507,10 @@
       <trans-unit id="auth.forgotPassword" datatype="html">
         <source>Forgot password?</source>
         <target>¿Olvidaste tu contraseña?</target>
+      </trans-unit>
+      <trans-unit id="auth.useEmailLink" datatype="html">
+        <source>Email me a sign-in link</source>
+        <target>Enviarme un enlace de inicio de sesión</target>
       </trans-unit>
       <trans-unit id="auth.signInButton" datatype="html">
         <source>Sign in</source>
@@ -2508,6 +2556,26 @@
         <source>Create account</source>
         <target>Crear cuenta</target>
       </trans-unit>
+      <trans-unit id="auth.emailLinkTitle" datatype="html">
+        <source>Sign in with an email link</source>
+        <target>Iniciar sesión con un enlace de correo</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLinkHelp" datatype="html">
+        <source>No password needed. Enter your email and we'll send you a one-time sign-in link.</source>
+        <target>No necesitas contraseña. Introduce tu correo y te enviaremos un enlace de inicio de sesión de un solo uso.</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLinkSent" datatype="html">
+        <source>Check your inbox for the sign-in link. Open it on this same browser to finish signing in.</source>
+        <target>Revisa tu bandeja de entrada para el enlace de inicio de sesión. Ábrelo en este mismo navegador para completar el inicio de sesión.</target>
+      </trans-unit>
+      <trans-unit id="auth.sendingLink" datatype="html">
+        <source>Sending link...</source>
+        <target>Enviando enlace...</target>
+      </trans-unit>
+      <trans-unit id="auth.sendLinkButton" datatype="html">
+        <source>Send sign-in link</source>
+        <target>Enviar enlace de inicio de sesión</target>
+      </trans-unit>
       <trans-unit id="auth.resetTitle" datatype="html">
         <source>Reset password</source>
         <target>Restablecer contraseña</target>
@@ -2527,10 +2595,6 @@
       <trans-unit id="auth.sendResetButton" datatype="html">
         <source>Send reset link</source>
         <target>Enviar enlace</target>
-      </trans-unit>
-      <trans-unit id="auth.backToSignIn" datatype="html">
-        <source>Back to sign in</source>
-        <target>Volver a iniciar sesión</target>
       </trans-unit>
       <trans-unit id="auth.or" datatype="html">
         <source>or</source>

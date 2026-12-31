@@ -11,7 +11,7 @@ import { AuthPanelComponent } from '../../shared/auth-panel/auth-panel.component
       <p class="eyebrow" i18n="@@login.eyebrow">Account</p>
       <h1 i18n="@@login.title">Sign in or create an account</h1>
       <p class="muted lead" i18n="@@login.lead">
-        Use your email and password or continue with Google. Your sign-in email stays private and is never shown publicly.
+        Use your email and password, continue with Google, or request a one-time email sign-in link. Your sign-in email stays private and is never shown publicly.
       </p>
       <div class="card panel auth-card">
         <app-auth-panel />
@@ -31,7 +31,7 @@ export class LoginPageComponent {
   constructor() {
     this.seo.setPage({
       title: $localize`:@@route.login:Luz Roja — Sign in`,
-      description: $localize`:@@seo.loginDescription:Sign in or create a Luz Roja account with email and password or Google.`,
+      description: $localize`:@@seo.loginDescription:Sign in or create a Luz Roja account with email and password, Google, or a one-time email link.`,
       robots: 'noindex,follow',
     });
   }

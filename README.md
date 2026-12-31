@@ -237,14 +237,15 @@ Future (post-traction): a payment provider may be added, but premium activation 
 
 ## Auth
 
-- Firebase Auth handles user identity with **Google** and **email/password** providers.
-- Enable **Email/Password** in Firebase Console → Authentication → Sign-in method (Google remains enabled). Without it, email/password returns a friendly “not enabled” message.
+- Firebase Auth handles user identity with **Google**, **email/password**, and optional **Email link (passwordless)** providers.
+- Enable **Email/Password** and **Email link (passwordless sign-in)** in Firebase Console → Authentication → Sign-in method (Google remains enabled). Without them, corresponding methods return friendly “not enabled” messages.
 - Frontend `/login` page + reusable `AuthPanel` (used in Dashboard/Admin sign-in states) provides:
   - Sign in with email/password
   - Create account: display name, email, password (min 8), confirm password, 18+/Terms/Privacy checkbox
   - Forgot password / reset email
+  - Secondary **Email me a sign-in link** option (one-time passwordless magic link; sends via `sendSignInLinkToEmail`, stores email locally for same-device completion, prompts for email when opened on another device/browser; continue URL `/en|es/login` with `handleCodeInApp: true`; handles invalid/expired links)
   - Continue with Google
-  - Email verification email sent on signup; Dashboard shows a resend/“I've verified my email” banner until verified
+  - Email verification email sent on signup; Dashboard shows a resend/“Check verification status” banner that auto-refreshes on focus/visibility change and reloads the user profile
 - AuthService maps Firebase error codes to localized EN/ES messages; email/password sign-in forces a token refresh after setting displayName so the backend receives the chosen name.
 - Frontend signs in with Firebase SDK and sends the Firebase ID token to the API; backend verifies with Firebase Admin SDK and maps the user to a local `models` profile (login email stays private; public contact is phone/WhatsApp only).
 - Authorization (ownership/admin roles) is enforced in the backend.

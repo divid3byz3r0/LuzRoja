@@ -9,7 +9,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   return password === confirm ? null : { passwordMismatch: true };
 }
 
-type AuthMode = 'signin' | 'register' | 'reset';
+type AuthMode = 'signin' | 'register' | 'reset' | 'email_link';
 
 @Component({
   selector: 'app-auth-panel',
@@ -17,7 +17,34 @@ type AuthMode = 'signin' | 'register' | 'reset';
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="auth-panel">
-      @if (auth.user()) {
+      @if (auth.emailLinkPending()) {
+        <div class="email-link-box">
+          <h3 i18n="@@auth.emailLinkCompleteTitle">Complete email link sign-in</h3>
+          @if (auth.emailLinkEmail()) {
+            <p class="muted small" i18n="@@auth.emailLinkSigningIn">Signing you in with your email link...</p>
+            <p class="muted small">{{ auth.emailLinkEmail() }}</p>
+            <button type="button" class="btn btn-full" (click)="continueEmailLink()" [disabled]="auth.emailActionBusy()">
+              @if (auth.emailActionBusy()) {<span i18n="@@auth.emailLinkCompleting">Signing in...</span>} @else {<span i18n="@@auth.emailLinkContinue">Continue sign-in</span>}
+            </button>
+          } @else {
+            <p class="muted small" i18n="@@auth.emailLinkEmailPrompt">We couldn't find the email on this device. Enter the email you used to request the sign-in link.</p>
+            <form [formGroup]="emailLinkForm" (ngSubmit)="submitEmailLinkEmail()" novalidate>
+              <label for="auth-link-email" i18n="@@auth.emailLabel">Email</label>
+              <input id="auth-link-email" type="email" formControlName="email" autocomplete="email" />
+              @if (emailLinkForm.controls.email.invalid && emailLinkForm.controls.email.touched) {
+                <p class="error-text" i18n="@@auth.emailError">Enter a valid email address.</p>
+              }
+              <button type="submit" class="btn btn-full" [disabled]="auth.emailActionBusy()">
+                @if (auth.emailActionBusy()) {<span i18n="@@auth.emailLinkCompleting">Signing in...</span>} @else {<span i18n="@@auth.emailLinkCompleteButton">Complete sign-in</span>}
+              </button>
+            </form>
+          }
+          @if (auth.authError()) {
+            <p class="error-text" role="alert">{{ auth.authError() }}</p>
+          }
+          <button type="button" class="link-btn back-link" (click)="cancelEmailLink()" i18n="@@auth.backToSignIn">Back to sign in</button>
+        </div>
+      } @else if (auth.user()) {
         <div class="signed-in">
           <p class="muted" i18n="@@auth.alreadySignedIn">You are already signed in.</p>
           <p><strong>{{ auth.user()?.displayName || auth.user()?.email }}</strong></p>
@@ -45,6 +72,7 @@ type AuthMode = 'signin' | 'register' | 'reset';
 
             <div class="auth-link-row">
               <button type="button" class="link-btn" (click)="setMode('reset')" i18n="@@auth.forgotPassword">Forgot password?</button>
+              <button type="button" class="link-btn" (click)="setMode('email_link')" i18n="@@auth.useEmailLink">Email me a sign-in link</button>
             </div>
 
             <button type="submit" class="btn btn-full" [disabled]="auth.signingIn()">
@@ -98,6 +126,28 @@ type AuthMode = 'signin' | 'register' | 'reset';
           </form>
         }
 
+        @if (mode() === 'email_link') {
+          <div class="reset-box">
+            <h3 i18n="@@auth.emailLinkTitle">Sign in with an email link</h3>
+            <p class="muted small" i18n="@@auth.emailLinkHelp">No password needed. Enter your email and we'll send you a one-time sign-in link.</p>
+            @if (linkSent()) {
+              <p class="ok-text" i18n="@@auth.emailLinkSent">Check your inbox for the sign-in link. Open it on this same browser to finish signing in.</p>
+            } @else {
+              <form [formGroup]="emailLinkForm" (ngSubmit)="submitEmailLink()" novalidate>
+                <label for="auth-email-link" i18n="@@auth.emailLabel">Email</label>
+                <input id="auth-email-link" type="email" formControlName="email" autocomplete="email" />
+                @if (emailLinkForm.controls.email.invalid && emailLinkForm.controls.email.touched) {
+                  <p class="error-text" i18n="@@auth.emailError">Enter a valid email address.</p>
+                }
+                <button type="submit" class="btn btn-full" [disabled]="auth.signingIn()">
+                  @if (auth.signingIn()) {<span i18n="@@auth.sendingLink">Sending link...</span>} @else {<span i18n="@@auth.sendLinkButton">Send sign-in link</span>}
+                </button>
+              </form>
+            }
+            <button type="button" class="link-btn back-link" (click)="setMode('signin')" i18n="@@auth.backToSignIn">Back to sign in</button>
+          </div>
+        }
+
         @if (mode() === 'reset') {
           <div class="reset-box">
             <h3 i18n="@@auth.resetTitle">Reset password</h3>
@@ -142,13 +192,15 @@ type AuthMode = 'signin' | 'register' | 'reset';
     .auth-check input { width: auto; margin-top: 0.2rem; }
     .auth-check a { color: #fff; text-decoration: underline; }
     .btn-full { width: 100%; margin-top: 0.85rem; }
-    .auth-link-row { display: flex; justify-content: flex-end; margin-top: 0.45rem; }
+    .auth-link-row { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.45rem; }
     .link-btn { background: none; border: none; padding: 0; color: var(--text-muted); font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
     .link-btn:hover { color: #fff; }
     .auth-divider { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0.25rem; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
     .auth-divider::before, .auth-divider::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
-    .reset-box h3 { margin: 0.25rem 0 0.4rem; font-size: 1rem; }
-    .reset-box p { margin: 0 0 0.5rem; }
+    .reset-box h3, .email-link-box h3 { margin: 0.25rem 0 0.4rem; font-size: 1rem; }
+    .reset-box p, .email-link-box p { margin: 0 0 0.5rem; }
+    .email-link-box label { margin-top: 0.5rem; }
+    .email-link-box .btn { margin-top: 0.75rem; }
     .back-link { margin-top: 0.7rem; }
     .error-text { color: #ff8a8a; font-size: 0.83rem; margin: 0.4rem 0 0; }
     .ok-text { color: #8affb0; font-size: 0.85rem; margin: 0.4rem 0 0; }
@@ -162,6 +214,7 @@ export class AuthPanelComponent {
 
   readonly mode = signal<AuthMode>('signin');
   readonly resetSent = signal(false);
+  readonly linkSent = signal(false);
 
   readonly signInForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -183,13 +236,21 @@ export class AuthPanelComponent {
     email: ['', [Validators.required, Validators.email]],
   });
 
+  readonly emailLinkForm = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+  });
+
   setMode(next: AuthMode): void {
     this.mode.set(next);
     this.resetSent.set(false);
+    this.linkSent.set(false);
     this.auth.clearAuthError();
-    if (next === 'reset' && !this.resetForm.controls.email.value) {
-      const email = this.signInForm.controls.email.value;
-      if (email) this.resetForm.patchValue({ email });
+    const email = this.signInForm.controls.email.value;
+    if (next === 'reset' && !this.resetForm.controls.email.value && email) {
+      this.resetForm.patchValue({ email });
+    }
+    if (next === 'email_link' && !this.emailLinkForm.controls.email.value && email) {
+      this.emailLinkForm.patchValue({ email });
     }
   }
 
@@ -214,6 +275,31 @@ export class AuthPanelComponent {
     }
     const value = this.registerForm.getRawValue();
     await this.auth.registerWithEmail(value.display_name, value.email, value.password);
+  }
+
+  async submitEmailLink(): Promise<void> {
+    if (this.emailLinkForm.invalid) {
+      this.emailLinkForm.markAllAsTouched();
+      return;
+    }
+    const ok = await this.auth.sendSignInLink(this.emailLinkForm.controls.email.value);
+    if (ok) this.linkSent.set(true);
+  }
+
+  continueEmailLink(): void {
+    void this.auth.completeEmailLinkSignIn();
+  }
+
+  async submitEmailLinkEmail(): Promise<void> {
+    if (this.emailLinkForm.invalid) {
+      this.emailLinkForm.markAllAsTouched();
+      return;
+    }
+    await this.auth.completeEmailLinkSignIn(this.emailLinkForm.controls.email.value);
+  }
+
+  cancelEmailLink(): void {
+    this.auth.cancelEmailLinkSignIn();
   }
 
   async submitReset(): Promise<void> {

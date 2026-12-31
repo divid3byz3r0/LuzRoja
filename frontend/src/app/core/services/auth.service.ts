@@ -13,6 +13,8 @@ export interface AuthUser {
 
 type FirebaseAuthModule = typeof import('firebase/auth');
 
+const EMAIL_FOR_SIGNIN_KEY = 'luzroja_email_for_signin';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly platformId = inject(PLATFORM_ID);
@@ -28,6 +30,8 @@ export class AuthService {
   readonly authError = signal<string | null>(null);
   readonly emailActionBusy = signal(false);
   readonly emailActionOk = signal<string | null>(null);
+  readonly emailLinkPending = signal(false);
+  readonly emailLinkEmail = signal<string | null>(null);
 
   private authModule: FirebaseAuthModule | null = null;
   private authInstance: import('firebase/auth').Auth | null = null;
@@ -35,7 +39,11 @@ export class AuthService {
 
   constructor() {
     if (this.browser) {
-      void this.init();
+      void this.init().then(() => {
+        if (this.emailLinkPending() && this.emailLinkEmail()) {
+          void this.completeEmailLinkSignIn();
+        }
+      });
       const onFocus = () => void this.reloadUserSilently();
       const onVisibility = () => {
         if (!document.hidden) void this.reloadUserSilently();
@@ -67,6 +75,15 @@ export class AuthService {
           void this.reloadUserSilently(true);
         }
       });
+      if (authModule.isSignInWithEmailLink(auth, window.location.href)) {
+        this.emailLinkPending.set(true);
+        try {
+          const stored = window.localStorage.getItem(EMAIL_FOR_SIGNIN_KEY);
+          if (stored) this.emailLinkEmail.set(stored);
+        } catch {
+          // localStorage may be unavailable in private mode.
+        }
+      }
     })();
     return this.initPromise;
   }
@@ -89,9 +106,12 @@ export class AuthService {
       : null;
   }
 
-  private actionCodeSettings(path: string): import('firebase/auth').ActionCodeSettings {
+  private actionCodeSettings(path: string, handleCodeInApp = false): import('firebase/auth').ActionCodeSettings {
     const lang = this.locale.startsWith('es') ? 'es' : 'en';
-    return { url: `${window.location.origin}/${lang}${path}` };
+    return {
+      url: `${window.location.origin}/${lang}${path}`,
+      handleCodeInApp,
+    };
   }
 
   clearAuthError(): void {
@@ -121,12 +141,22 @@ export class AuthService {
       case 'auth/network-request-failed':
         return $localize`:@@auth.errorNetwork:Network error. Check your connection and try again.`;
       case 'auth/operation-not-allowed':
-        return $localize`:@@auth.errorProviderDisabled:Email/password sign-in is not enabled yet. Please contact support.`;
+        return $localize`:@@auth.errorProviderDisabled:This sign-in method is not enabled yet. Please contact support.`;
       case 'auth/account-exists-with-different-credential':
         return $localize`:@@auth.errorDifferentMethod:An account already exists for this email with another sign-in method. Try that method instead.`;
       case 'auth/popup-closed-by-user':
       case 'auth/cancelled-popup-request':
         return $localize`:@@auth.errorPopupClosed:Sign-in was cancelled.`;
+      case 'auth/invalid-action-code':
+      case 'auth/expired-action-code':
+        return $localize`:@@auth.errorEmailLinkInvalid:This sign-in link is invalid or has expired. Request a new one.`;
+      case 'auth/unauthorized-continue-uri':
+      case 'auth/invalid-continue-uri':
+        return $localize`:@@auth.errorContinueUri:Sign-in link configuration is not authorized. Please contact support.`;
+      case 'auth/quota-exceeded':
+        return $localize`:@@auth.errorQuota:Too many requests. Please try again later.`;
+      case 'auth/missing-email':
+        return $localize`:@@auth.emailError:Enter a valid email address.`;
       default:
         return $localize`:@@auth.signInFailed:Sign-in failed. Please try again.`;
     }
@@ -238,6 +268,80 @@ export class AuthService {
       }
     } catch {
       // Silent refresh should never interrupt the user.
+    }
+  }
+
+  async sendSignInLink(email: string): Promise<boolean> {
+    if (!this.browser || this.signingIn()) return false;
+    this.authError.set(null);
+    this.signingIn.set(true);
+    this.analytics.track('signin_started', { provider: 'email_link' });
+    try {
+      const { authModule, auth } = await this.ensureAuth();
+      const normalized = email.trim().toLowerCase();
+      await authModule.sendSignInLinkToEmail(auth, normalized, this.actionCodeSettings('/login', true));
+      try {
+        window.localStorage.setItem(EMAIL_FOR_SIGNIN_KEY, normalized);
+      } catch {
+        // localStorage may be unavailable in private mode; user can re-enter email on link page.
+      }
+      this.analytics.track('email_link_sent', { provider: 'email_link' });
+      return true;
+    } catch (err) {
+      this.authError.set(this.friendlyAuthError(err));
+      return false;
+    } finally {
+      this.signingIn.set(false);
+    }
+  }
+
+  async completeEmailLinkSignIn(email?: string): Promise<boolean> {
+    if (!this.browser || this.emailActionBusy()) return false;
+    const targetEmail = (email || this.emailLinkEmail() || '').trim().toLowerCase();
+    if (!targetEmail) {
+      this.authError.set($localize`:@@auth.errorEmailLinkNeedsEmail:Enter the email address you used to request the sign-in link.`);
+      return false;
+    }
+    this.emailActionBusy.set(true);
+    this.authError.set(null);
+    try {
+      const { authModule, auth } = await this.ensureAuth();
+      if (!authModule.isSignInWithEmailLink(auth, window.location.href)) {
+        this.authError.set($localize`:@@auth.errorEmailLinkInvalid:This sign-in link is invalid or has expired. Request a new one.`);
+        return false;
+      }
+      const credential = await authModule.signInWithEmailLink(auth, targetEmail, window.location.href);
+      try {
+        window.localStorage.removeItem(EMAIL_FOR_SIGNIN_KEY);
+        window.history.replaceState({}, '', window.location.pathname);
+      } catch {
+        // Ignore storage/history failures.
+      }
+      this.emailLinkPending.set(false);
+      this.emailLinkEmail.set(null);
+      this.user.set(this.mapUser(credential.user));
+      this.ready.set(true);
+      this.analytics.track('email_link_completed', { provider: 'email_link' });
+      this.analytics.track('signin_completed', { provider: 'email_link' });
+      return true;
+    } catch (err) {
+      this.authError.set(this.friendlyAuthError(err));
+      return false;
+    } finally {
+      this.emailActionBusy.set(false);
+    }
+  }
+
+  cancelEmailLinkSignIn(): void {
+    this.emailLinkPending.set(false);
+    this.emailLinkEmail.set(null);
+    this.authError.set(null);
+    if (!this.browser) return;
+    try {
+      window.localStorage.removeItem(EMAIL_FOR_SIGNIN_KEY);
+      window.history.replaceState({}, '', window.location.pathname);
+    } catch {
+      // Ignore storage/history failures.
     }
   }
 
