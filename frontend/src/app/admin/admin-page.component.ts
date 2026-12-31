@@ -7,6 +7,7 @@ import { AuthService } from '../core/services/auth.service';
 import { AdminService, PremiumGrantPayload } from '../core/services/admin.service';
 import { UserService } from '../core/services/user.service';
 import { LabelsService } from '../core/services/labels.service';
+import { AuthPanelComponent } from '../shared/auth-panel/auth-panel.component';
 import { LocationsService } from '../core/services/locations.service';
 import { SeoService } from '../core/services/seo.service';
 import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, AdminStats, AdminVerificationRequest, AuditLogEntry, Comment, ContactCategory, ContactMessage, ContactStatus, CurrentUser, LocationCity, LocationCountry, PremiumGrant, Report } from '../core/services/api.types';
@@ -14,7 +15,7 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
 @Component({
   selector: 'app-admin-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, RouterLink],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink, AuthPanelComponent],
   template: `
     <section class="container page">
       <p class="eyebrow" i18n="@@admin.eyebrow">Admin</p>
@@ -23,19 +24,16 @@ import { AdCategory, AdminAd, AdminDuplicateMediaGroup, AdminMedia, AdminModel, 
         Admin actions are server-side and audited. Premium is granted only after private off-platform proof verification.
       </p>
 
-      @if (!auth.ready() || auth.signingIn()) {
+      @if (!auth.ready()) {
         <div class="card state auth-loading-card" role="status" aria-live="polite" aria-busy="true">
           <span class="auth-spinner" aria-hidden="true"></span>
           <p>@if (auth.signingIn()) {<span i18n="@@auth.signingIn">Signing in...</span>} @else {<span i18n="@@admin.checkingSession">Checking session...</span>}</p>
         </div>
       } @else if (!auth.user()) {
-        <div class="card state">
+        <div class="card state auth-card-wrap">
           <h2 i18n="@@admin.signIn">Admin sign in</h2>
           <p class="muted" i18n="@@admin.signInHint">Sign in with an admin account to continue.</p>
-          @if (auth.authError()) {
-            <p class="error-text">{{ auth.authError() }}</p>
-          }
-          <button type="button" class="btn" (click)="auth.signInWithGoogle()" i18n="@@auth.continueGoogle">Continue with Google</button>
+          <app-auth-panel />
         </div>
       } @else if (profileLoading()) {
         <div class="card state auth-loading-card" role="status" aria-live="polite" aria-busy="true">

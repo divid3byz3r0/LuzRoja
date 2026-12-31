@@ -44,3 +44,16 @@ def test_new_google_user_is_created(client):
     assert data["email"] == "brandnew@example.com"
     assert data["category"] == "female"
     assert data["verification_status"] == "unverified"
+
+
+def test_email_password_user_gets_email_prefix_then_can_sync_display_name(client):
+    # Email/password accounts may briefly have no display-name claim right after signup.
+    no_name = {"Authorization": "Bearer email-uid|newuser@example.com|"}
+    first = client.get("/api/auth/me", headers=no_name)
+    assert first.status_code == 200, first.get_json()
+    assert first.get_json()["display_name"] == "newuser"
+
+    named = {"Authorization": "Bearer email-uid|newuser@example.com|Chosen Name"}
+    second = client.get("/api/auth/me", headers=named)
+    assert second.status_code == 200
+    assert second.get_json()["display_name"] == "Chosen Name"

@@ -52,7 +52,7 @@ def verify_firebase_token(id_token: str) -> AuthIdentity:
     return AuthIdentity(
         uid=decoded["uid"],
         email=decoded.get("email"),
-        name=decoded.get("name") or decoded.get("email"),
+        name=decoded.get("name") or None,
         claims=decoded,
     )
 
@@ -139,7 +139,11 @@ def get_or_create_model(identity: AuthIdentity) -> Model:
             )
             if not existing_by_email:
                 model.email = identity.email
-        if identity.name and not model.display_name:
+        if identity.name and (
+            not model.display_name
+            or model.display_name == model.email
+            or model.display_name == model.email.split("@")[0]
+        ):
             model.display_name = identity.name
         _apply_acquisition(model, acquisition)
         db.session.commit()

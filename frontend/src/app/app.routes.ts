@@ -74,6 +74,11 @@ export const routes: Routes = [
     title: $localize`:@@route.howItWorks:Luz Roja — How it works for models`,
   },
   {
+    path: 'login',
+    loadComponent: () => import('./public/login/login-page.component').then((m) => m.LoginPageComponent),
+    title: $localize`:@@route.login:Luz Roja — Sign in`,
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent),
     title: $localize`:@@route.dashboard:Luz Roja — My Profile`,

@@ -11,7 +11,7 @@ Premium ads receive better ranking and can run for 7, 15, or 30 days.
 | Frontend       | Angular + Angular Universal (SSR)            |
 | Backend        | Python + Flask + Flask-Smorest (REST API)    |
 | Database       | PostgreSQL                                   |
-| Auth           | Firebase Auth (Google/Gmail + social login)  |
+| Auth           | Firebase Auth (Google + email/password)      |
 | Payments       | None for MVP (manual premium grants)         |
 | Media          | Bunny.net (images + video CDN)               |
 | Hosting        | Private VPS (Docker, self-contained)         |
@@ -25,7 +25,7 @@ Premium ads receive better ranking and can run for 7, 15, or 30 days.
 - Premium ads ranked above free ads
 
 ### Model Dashboard
-- Self-registration and login via Firebase Auth (Google/Gmail/social)
+- Self-registration and login via Firebase Auth (Google + email/password, password reset, email verification)
 - Create and edit ads (physical characteristics, services, media)
 - Publish free ads
 - Request premium upgrade via private communication with admin (off-platform proof)
@@ -77,7 +77,7 @@ Premium ads receive better ranking and can run for 7, 15, or 30 days.
 - Node.js 24+ recommended for local frontend development (Docker images use `node:24-alpine`)
 - Python 3.12+ (for local backend development)
 - PostgreSQL 15+ (or use Docker)
-- Firebase project (Auth enabled: Google/social providers)
+- Firebase project (Auth enabled: Google + Email/Password providers, verified-email sign-in)
 - Bunny.net account (storage zone + pull zone) when enabling media uploads
 
 ## Getting Started
@@ -237,9 +237,16 @@ Future (post-traction): a payment provider may be added, but premium activation 
 
 ## Auth
 
-- Firebase Auth handles user identity (Google/Gmail and social providers).
-- Frontend signs in with Firebase SDK and sends the Firebase ID token to the API.
-- Backend verifies the token with Firebase Admin SDK, then maps the Firebase user to a local `models` profile.
+- Firebase Auth handles user identity with **Google** and **email/password** providers.
+- Enable **Email/Password** in Firebase Console → Authentication → Sign-in method (Google remains enabled). Without it, email/password returns a friendly “not enabled” message.
+- Frontend `/login` page + reusable `AuthPanel` (used in Dashboard/Admin sign-in states) provides:
+  - Sign in with email/password
+  - Create account: display name, email, password (min 8), confirm password, 18+/Terms/Privacy checkbox
+  - Forgot password / reset email
+  - Continue with Google
+  - Email verification email sent on signup; Dashboard shows a resend/“I've verified my email” banner until verified
+- AuthService maps Firebase error codes to localized EN/ES messages; email/password sign-in forces a token refresh after setting displayName so the backend receives the chosen name.
+- Frontend signs in with Firebase SDK and sends the Firebase ID token to the API; backend verifies with Firebase Admin SDK and maps the user to a local `models` profile (login email stays private; public contact is phone/WhatsApp only).
 - Authorization (ownership/admin roles) is enforced in the backend.
 
 ## Testing

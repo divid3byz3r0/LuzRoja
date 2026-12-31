@@ -113,7 +113,7 @@ export class FaqPageComponent {
     {
       id: 'publish-first-ad',
       question: $localize`:@@faq.q.publish:Q: How do I create my profile and publish an ad?`,
-      answer: $localize`:@@faq.a.publish:A: Sign in with Google, complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.`,
+      answer: $localize`:@@faq.a.publish:A: Sign in with Google or create an account with email and password, complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.`,
     },
     {
       id: 'media-limits',

@@ -100,8 +100,8 @@ export class HowItWorksPageComponent {
   readonly steps: readonly GuideStep[] = [
     {
       id: 'signin',
-      title: $localize`:@@guide.step1Title:1. Sign in with Google`,
-      body: $localize`:@@guide.step1Body:Use your Google account to access My Profile. Your sign-in email stays private; add a public display name for clients.`,
+      title: $localize`:@@guide.step1Title:1. Sign in or create an account`,
+      body: $localize`:@@guide.step1Body:Use Google or your email and password to access My Profile. Your sign-in email stays private; add a public display name for clients.`,
     },
     {
       id: 'profile',

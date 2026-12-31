@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Injectable, LOCALE_ID, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../../environments/environment';
 import { AnalyticsService } from './analytics.service';
@@ -8,6 +8,7 @@ export interface AuthUser {
   email: string | null;
   displayName: string | null;
   photoURL: string | null;
+  emailVerified: boolean;
 }
 
 type FirebaseAuthModule = typeof import('firebase/auth');
@@ -16,12 +17,15 @@ type FirebaseAuthModule = typeof import('firebase/auth');
 export class AuthService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly analytics = inject(AnalyticsService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly browser = isPlatformBrowser(this.platformId);
 
   readonly user = signal<AuthUser | null>(null);
   readonly ready = signal(!this.browser);
   readonly signingIn = signal(false);
   readonly authError = signal<string | null>(null);
+  readonly emailActionBusy = signal(false);
+  readonly emailActionOk = signal<string | null>(null);
 
   private authModule: FirebaseAuthModule | null = null;
   private authInstance: import('firebase/auth').Auth | null = null;
@@ -52,44 +56,213 @@ export class AuthService {
     return this.initPromise;
   }
 
+  private async ensureAuth(): Promise<{ authModule: FirebaseAuthModule; auth: import('firebase/auth').Auth }> {
+    await this.init();
+    if (!this.authModule || !this.authInstance) throw new Error('Auth not initialized');
+    return { authModule: this.authModule, auth: this.authInstance };
+  }
+
   private mapUser(user: import('firebase/auth').User | null): AuthUser | null {
     return user
-      ? { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL }
+      ? {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+          photoURL: user.photoURL,
+          emailVerified: user.emailVerified,
+        }
       : null;
   }
 
-  async signInWithGoogle(): Promise<void> {
-    if (!this.browser || this.signingIn()) return;
+  private actionCodeSettings(path: string): import('firebase/auth').ActionCodeSettings {
+    const lang = this.locale.startsWith('es') ? 'es' : 'en';
+    return { url: `${window.location.origin}/${lang}${path}` };
+  }
+
+  clearAuthError(): void {
+    this.authError.set(null);
+  }
+
+  clearEmailActionMessages(): void {
+    this.authError.set(null);
+    this.emailActionOk.set(null);
+  }
+
+  private friendlyAuthError(err: unknown): string {
+    const code = (err as { code?: string } | null)?.code ?? '';
+    switch (code) {
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return $localize`:@@auth.errorInvalidCredentials:Incorrect email or password.`;
+      case 'auth/invalid-email':
+        return $localize`:@@auth.emailError:Enter a valid email address.`;
+      case 'auth/email-already-in-use':
+        return $localize`:@@auth.errorEmailInUse:An account already exists for this email. Try signing in or reset your password.`;
+      case 'auth/weak-password':
+        return $localize`:@@auth.passwordError:Password must be at least 8 characters.`;
+      case 'auth/too-many-requests':
+        return $localize`:@@auth.errorTooMany:Too many attempts. Please wait a moment and try again.`;
+      case 'auth/network-request-failed':
+        return $localize`:@@auth.errorNetwork:Network error. Check your connection and try again.`;
+      case 'auth/operation-not-allowed':
+        return $localize`:@@auth.errorProviderDisabled:Email/password sign-in is not enabled yet. Please contact support.`;
+      case 'auth/account-exists-with-different-credential':
+        return $localize`:@@auth.errorDifferentMethod:An account already exists for this email with another sign-in method. Try that method instead.`;
+      case 'auth/popup-closed-by-user':
+      case 'auth/cancelled-popup-request':
+        return $localize`:@@auth.errorPopupClosed:Sign-in was cancelled.`;
+      default:
+        return $localize`:@@auth.signInFailed:Sign-in failed. Please try again.`;
+    }
+  }
+
+  async signInWithGoogle(): Promise<boolean> {
+    if (!this.browser || this.signingIn()) return false;
     this.authError.set(null);
     this.signingIn.set(true);
     this.analytics.track('signin_started', { provider: 'google' });
     try {
-      await this.init();
-      if (!this.authModule || !this.authInstance) throw new Error('Auth not initialized');
-      const provider = new this.authModule.GoogleAuthProvider();
-      const credential = await this.authModule.signInWithPopup(this.authInstance, provider);
+      const { authModule, auth } = await this.ensureAuth();
+      const provider = new authModule.GoogleAuthProvider();
+      const credential = await authModule.signInWithPopup(auth, provider);
       this.user.set(this.mapUser(credential.user));
       this.ready.set(true);
       this.analytics.track('signin_completed', { provider: 'google' });
+      return true;
     } catch (err) {
-      this.authError.set(err instanceof Error ? err.message : $localize`:@@auth.signInFailed:Sign-in failed`);
+      this.authError.set(this.friendlyAuthError(err));
+      return false;
     } finally {
       this.signingIn.set(false);
     }
   }
 
+  async signInWithEmail(email: string, password: string): Promise<boolean> {
+    if (!this.browser || this.signingIn()) return false;
+    this.authError.set(null);
+    this.signingIn.set(true);
+    this.analytics.track('signin_started', { provider: 'email' });
+    try {
+      const { authModule, auth } = await this.ensureAuth();
+      const credential = await authModule.signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+      this.user.set(this.mapUser(credential.user));
+      this.ready.set(true);
+      this.analytics.track('signin_completed', { provider: 'email' });
+      return true;
+    } catch (err) {
+      this.authError.set(this.friendlyAuthError(err));
+      return false;
+    } finally {
+      this.signingIn.set(false);
+    }
+  }
+
+  async registerWithEmail(displayName: string, email: string, password: string): Promise<boolean> {
+    if (!this.browser || this.signingIn()) return false;
+    this.authError.set(null);
+    this.signingIn.set(true);
+    this.analytics.track('signup_started', { provider: 'email' });
+    try {
+      const { authModule, auth } = await this.ensureAuth();
+      const credential = await authModule.createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+      await authModule.updateProfile(credential.user, { displayName: displayName.trim() });
+      // Refresh the token so the backend receives the display name claim.
+      await credential.user.getIdToken(true);
+      try {
+        await authModule.sendEmailVerification(credential.user, this.actionCodeSettings('/dashboard'));
+        this.analytics.track('verification_email_sent', { provider: 'email' });
+      } catch {
+        // Registration should succeed even if the verification email cannot be sent now.
+      }
+      await credential.user.reload();
+      this.user.set(this.mapUser(credential.user));
+      this.ready.set(true);
+      this.analytics.track('signup_completed', { provider: 'email' });
+      return true;
+    } catch (err) {
+      this.authError.set(this.friendlyAuthError(err));
+      return false;
+    } finally {
+      this.signingIn.set(false);
+    }
+  }
+
+  async sendPasswordReset(email: string): Promise<boolean> {
+    if (!this.browser || this.signingIn()) return false;
+    this.authError.set(null);
+    this.signingIn.set(true);
+    try {
+      const { authModule, auth } = await this.ensureAuth();
+      await authModule.sendPasswordResetEmail(auth, email.trim().toLowerCase(), this.actionCodeSettings('/login'));
+      this.analytics.track('password_reset_requested', { provider: 'email' });
+      return true;
+    } catch (err) {
+      const code = (err as { code?: string } | null)?.code ?? '';
+      if (code === 'auth/user-not-found') return true;
+      this.authError.set(this.friendlyAuthError(err));
+      return false;
+    } finally {
+      this.signingIn.set(false);
+    }
+  }
+
+  async resendVerificationEmail(): Promise<boolean> {
+    if (!this.browser || this.emailActionBusy()) return false;
+    this.emailActionBusy.set(true);
+    this.authError.set(null);
+    this.emailActionOk.set(null);
+    try {
+      const { authModule, auth } = await this.ensureAuth();
+      const current = auth.currentUser;
+      if (!current) return false;
+      await authModule.sendEmailVerification(current, this.actionCodeSettings('/dashboard'));
+      this.emailActionOk.set($localize`:@@auth.verificationSent:Verification email sent. Check your inbox.`);
+      return true;
+    } catch (err) {
+      this.authError.set(this.friendlyAuthError(err));
+      return false;
+    } finally {
+      this.emailActionBusy.set(false);
+    }
+  }
+
+  async reloadUser(): Promise<void> {
+    if (!this.browser || this.emailActionBusy()) return;
+    this.emailActionBusy.set(true);
+    this.authError.set(null);
+    this.emailActionOk.set(null);
+    try {
+      const { auth } = await this.ensureAuth();
+      const current = auth.currentUser;
+      if (!current) return;
+      await current.reload();
+      this.user.set(this.mapUser(auth.currentUser));
+      if (auth.currentUser?.emailVerified) {
+        this.emailActionOk.set($localize`:@@auth.emailVerifiedNow:Your email is verified.`);
+        this.analytics.track('email_verified');
+      } else {
+        this.emailActionOk.set($localize`:@@auth.emailNotVerifiedYet:Email not verified yet. Check your inbox and try again.`);
+      }
+    } catch (err) {
+      this.authError.set(this.friendlyAuthError(err));
+    } finally {
+      this.emailActionBusy.set(false);
+    }
+  }
+
   async signOut(): Promise<void> {
     if (!this.browser) return;
-    await this.init();
-    if (this.authModule && this.authInstance) {
-      await this.authModule.signOut(this.authInstance);
-    }
+    this.authError.set(null);
+    this.emailActionOk.set(null);
+    const { authModule, auth } = await this.ensureAuth();
+    await authModule.signOut(auth);
   }
 
   async getIdToken(): Promise<string | null> {
     if (!this.browser) return null;
-    await this.init();
-    const current = this.authInstance?.currentUser;
+    const { auth } = await this.ensureAuth();
+    const current = auth.currentUser;
     if (!current) return null;
     return current.getIdToken();
   }

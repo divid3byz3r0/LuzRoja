@@ -257,6 +257,7 @@ $COMPOSE up -d --force-recreate --no-build --remove-orphans
 
 - **Firebase Auth → Authorized domains:** add `luzroja.vip` (and `www.luzroja.vip`).
   Ensure backend service account and frontend config point to the same Firebase project.
+- **Firebase Auth → Sign-in method:** enable **Email/Password** in addition to Google, so the `/login` email/password registration/reset/verification flow works. Keep the Firebase email templates/authorized domains configured for both `luzroja.vip` and localhost (dev).
 - **Bunny:** public storage zone (`luzroja-media`) + private zone (`luzroja-private`),
   both with S3 compatibility enabled; set passwords/regions in `backend/.env`.
 - **Google Search Console / Bing Webmaster Tools:** after TLS works, submit

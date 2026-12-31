@@ -30,10 +30,6 @@
         <source>Sign in with an admin account to continue.</source>
         <target>Inicia sesión con una cuenta de administrador para continuar.</target>
       </trans-unit>
-      <trans-unit id="auth.continueGoogle" datatype="html">
-        <source>Continue with Google</source>
-        <target>Continuar con Google</target>
-      </trans-unit>
       <trans-unit id="admin.verifying" datatype="html">
         <source>Verifying admin access...</source>
         <target>Verificando acceso de administrador...</target>
@@ -694,6 +690,10 @@
         <source>Listings</source>
         <target>Anuncios</target>
       </trans-unit>
+      <trans-unit id="nav.signIn" datatype="html">
+        <source>Sign in</source>
+        <target>Iniciar sesión</target>
+      </trans-unit>
       <trans-unit id="nav.dashboard" datatype="html">
         <source>My Profile</source>
         <target>Mi Perfil</target>
@@ -766,6 +766,10 @@
         <source>Luz Roja — How it works for models</source>
         <target>Luz Roja — Cómo funciona para modelos</target>
       </trans-unit>
+      <trans-unit id="route.login" datatype="html">
+        <source>Luz Roja — Sign in</source>
+        <target>Luz Roja — Iniciar sesión</target>
+      </trans-unit>
       <trans-unit id="route.dashboard" datatype="html">
         <source>Luz Roja — My Profile</source>
         <target>Luz Roja — Mi Perfil</target>
@@ -774,9 +778,57 @@
         <source>Luz Roja — Admin</source>
         <target>Luz Roja — Admin</target>
       </trans-unit>
+      <trans-unit id="auth.errorInvalidCredentials" datatype="html">
+        <source>Incorrect email or password.</source>
+        <target>Correo o contraseña incorrectos.</target>
+      </trans-unit>
+      <trans-unit id="auth.emailError" datatype="html">
+        <source>Enter a valid email address.</source>
+        <target>Introduce una dirección de correo válida.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorEmailInUse" datatype="html">
+        <source>An account already exists for this email. Try signing in or reset your password.</source>
+        <target>Ya existe una cuenta con este correo. Inicia sesión o restablece tu contraseña.</target>
+      </trans-unit>
+      <trans-unit id="auth.passwordError" datatype="html">
+        <source>Password must be at least 8 characters.</source>
+        <target>La contraseña debe tener al menos 8 caracteres.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorTooMany" datatype="html">
+        <source>Too many attempts. Please wait a moment and try again.</source>
+        <target>Demasiados intentos. Espera un momento e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorNetwork" datatype="html">
+        <source>Network error. Check your connection and try again.</source>
+        <target>Error de conexión. Revisa tu conexión e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorProviderDisabled" datatype="html">
+        <source>Email/password sign-in is not enabled yet. Please contact support.</source>
+        <target>El inicio de sesión con correo y contraseña aún no está habilitado. Contacta con soporte.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorDifferentMethod" datatype="html">
+        <source>An account already exists for this email with another sign-in method. Try that method instead.</source>
+        <target>Ya existe una cuenta con este correo usando otro método de inicio de sesión. Prueba ese método.</target>
+      </trans-unit>
+      <trans-unit id="auth.errorPopupClosed" datatype="html">
+        <source>Sign-in was cancelled.</source>
+        <target>Se canceló el inicio de sesión.</target>
+      </trans-unit>
       <trans-unit id="auth.signInFailed" datatype="html">
-        <source>Sign-in failed</source>
-        <target>Error al iniciar sesión</target>
+        <source>Sign-in failed. Please try again.</source>
+        <target>No se pudo iniciar sesión. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="auth.verificationSent" datatype="html">
+        <source>Verification email sent. Check your inbox.</source>
+        <target>Correo de verificación enviado. Revisa tu bandeja de entrada.</target>
+      </trans-unit>
+      <trans-unit id="auth.emailVerifiedNow" datatype="html">
+        <source>Your email is verified.</source>
+        <target>Tu correo está verificado.</target>
+      </trans-unit>
+      <trans-unit id="auth.emailNotVerifiedYet" datatype="html">
+        <source>Email not verified yet. Check your inbox and try again.</source>
+        <target>El correo aún no está verificado. Revisa tu bandeja de entrada e inténtalo de nuevo.</target>
       </trans-unit>
       <trans-unit id="tier.free" datatype="html">
         <source>Free</source>
@@ -899,12 +951,12 @@
         <target>Comprobando sesión...</target>
       </trans-unit>
       <trans-unit id="dashboard.signInRequired" datatype="html">
-        <source>Sign in required</source>
-        <target>Inicio de sesión requerido</target>
+        <source>Sign in or create an account</source>
+        <target>Inicia sesión o crea una cuenta</target>
       </trans-unit>
       <trans-unit id="dashboard.signInHint" datatype="html">
-        <source>Use your Google account to access the model dashboard.</source>
-        <target>Usa tu cuenta de Google para acceder al panel del modelo.</target>
+        <source>Use your email and password or continue with Google to access the model dashboard.</source>
+        <target>Usa tu correo y contraseña o continúa con Google para acceder al panel de modelos.</target>
       </trans-unit>
       <trans-unit id="account.suspendedTitle" datatype="html">
         <source>Account suspended</source>
@@ -917,6 +969,22 @@
       <trans-unit id="dashboard.signedIn" datatype="html">
         <source>Signed in</source>
         <target>Sesión iniciada</target>
+      </trans-unit>
+      <trans-unit id="auth.verifyEmailTitle" datatype="html">
+        <source>Verify your email</source>
+        <target>Verifica tu correo</target>
+      </trans-unit>
+      <trans-unit id="auth.verifyEmailBody" datatype="html">
+        <source>We sent a verification link to your email. Verifying it helps secure your account and enables password recovery.</source>
+        <target>Enviamos un enlace de verificación a tu correo. Verificarlo ayuda a proteger tu cuenta y habilita la recuperación de contraseña.</target>
+      </trans-unit>
+      <trans-unit id="auth.resendEmail" datatype="html">
+        <source>Resend email</source>
+        <target>Reenviar correo</target>
+      </trans-unit>
+      <trans-unit id="auth.checkVerified" datatype="html">
+        <source>I've verified my email</source>
+        <target>Ya verifiqué mi correo</target>
       </trans-unit>
       <trans-unit id="dashboard.premiumStatus" datatype="html">
         <source>Premium status</source>
@@ -1891,8 +1959,8 @@
         <target>P: ¿Cómo creo mi perfil y publico un anuncio?</target>
       </trans-unit>
       <trans-unit id="faq.a.publish" datatype="html">
-        <source>A: Sign in with Google, complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.</source>
-        <target>R: Inicia sesión con Google, completa tu perfil (el nombre visible y el teléfono son obligatorios), sube medios a tu galería y crea un anuncio con título, descripción, servicios, país y ciudad, y ponlo en Publicado. Las cuentas no verificadas pasan primero a revisión; las verificadas se publican directamente.</target>
+        <source>A: Sign in with Google or create an account with email and password, complete your profile (display name and phone number are required), upload gallery media, then create an ad with title, description, services, country and city and set it to Published. Unverified accounts go to review first; verified accounts publish directly.</source>
+        <target>R: Inicia sesión con Google o crea una cuenta con correo y contraseña, completa tu perfil (el nombre visible y el teléfono son obligatorios), sube medios a tu galería y crea un anuncio con título, descripción, servicios, país y ciudad, y ponlo en Publicado. Las cuentas no verificadas pasan primero a revisión; las verificadas se publican directamente.</target>
       </trans-unit>
       <trans-unit id="faq.q.media" datatype="html">
         <source>Q: What are the media limits?</source>
@@ -1975,12 +2043,12 @@
         <target>Debes ser mayor de 18 años y subir solo contenido propio. Están estrictamente prohibidos los menores, el contenido no consentido, el material extremo y los servicios ilegales; se eliminarán y reportarán. Las infracciones pueden suspender o bloquear tu cuenta.</target>
       </trans-unit>
       <trans-unit id="guide.step1Title" datatype="html">
-        <source>1. Sign in with Google</source>
-        <target>1. Inicia sesión con Google</target>
+        <source>1. Sign in or create an account</source>
+        <target>1. Inicia sesión o crea una cuenta</target>
       </trans-unit>
       <trans-unit id="guide.step1Body" datatype="html">
-        <source>Use your Google account to access My Profile. Your sign-in email stays private; add a public display name for clients.</source>
-        <target>Usa tu cuenta de Google para acceder a Mi Perfil. Tu correo de inicio de sesión permanece privado; agrega un nombre visible para los clientes.</target>
+        <source>Use Google or your email and password to access My Profile. Your sign-in email stays private; add a public display name for clients.</source>
+        <target>Usa Google o tu correo y contraseña para acceder a Mi Perfil. Tu correo de inicio de sesión permanece privado; agrega un nombre visible para los clientes.</target>
       </trans-unit>
       <trans-unit id="guide.step2Title" datatype="html">
         <source>2. Complete your profile</source>
@@ -2143,8 +2211,8 @@
         <target>Información que recopilamos</target>
       </trans-unit>
       <trans-unit id="legal.privacy.collectBody" datatype="html">
-        <source> We collect the email address and display name from your sign-in provider (such as Google via Firebase Authentication), profile details you choose to add (display name, gender, phone number, physical attributes), your ads, gallery media, comments, and any reports you submit. </source>
-        <target>Recopilamos la dirección de correo y el nombre visible de tu proveedor de inicio de sesión (como Google mediante Firebase Authentication), los datos de perfil que decidas añadir (nombre visible, género, teléfono, atributos físicos), tus anuncios, el contenido multimedia de tu galería, comentarios y cualquier reporte que envíes.</target>
+        <source> We collect the email address and display name from your sign-in method (Google or email/password via Firebase Authentication), profile details you choose to add (display name, gender, phone number, physical attributes), your ads, gallery media, comments, and any reports you submit. </source>
+        <target>Recopilamos la dirección de correo y el nombre visible de tu método de inicio de sesión (Google o correo/contraseña mediante Firebase Authentication), los datos de perfil que decidas añadir (nombre visible, género, teléfono, atributos físicos), tus anuncios, el contenido multimedia de tu galería, comentarios y cualquier reporte que envíes.</target>
       </trans-unit>
       <trans-unit id="legal.privacy.publicTitle" datatype="html">
         <source>Information shown publicly</source>
@@ -2351,6 +2419,126 @@
       <trans-unit id="listings.loadError" datatype="html">
         <source>The API may be offline. Please try again shortly.</source>
         <target>La API puede estar desconectada. Inténtalo de nuevo en breve.</target>
+      </trans-unit>
+      <trans-unit id="login.eyebrow" datatype="html">
+        <source>Account</source>
+        <target>Cuenta</target>
+      </trans-unit>
+      <trans-unit id="login.title" datatype="html">
+        <source>Sign in or create an account</source>
+        <target>Inicia sesión o crea una cuenta</target>
+      </trans-unit>
+      <trans-unit id="login.lead" datatype="html">
+        <source> Use your email and password or continue with Google. Your sign-in email stays private and is never shown publicly. </source>
+        <target>Usa tu correo y contraseña o continúa con Google. Tu correo de inicio de sesión es privado y nunca se muestra públicamente.</target>
+      </trans-unit>
+      <trans-unit id="seo.loginDescription" datatype="html">
+        <source>Sign in or create a Luz Roja account with email and password or Google.</source>
+        <target>Inicia sesión o crea una cuenta de Luz Roja con correo y contraseña o Google.</target>
+      </trans-unit>
+      <trans-unit id="auth.alreadySignedIn" datatype="html">
+        <source>You are already signed in.</source>
+        <target>Ya tienes una sesión iniciada.</target>
+      </trans-unit>
+      <trans-unit id="auth.signInTab" datatype="html">
+        <source>Sign in</source>
+        <target>Iniciar sesión</target>
+      </trans-unit>
+      <trans-unit id="auth.registerTab" datatype="html">
+        <source>Create account</source>
+        <target>Crear cuenta</target>
+      </trans-unit>
+      <trans-unit id="auth.emailLabel" datatype="html">
+        <source>Email</source>
+        <target>Correo</target>
+      </trans-unit>
+      <trans-unit id="auth.passwordLabel" datatype="html">
+        <source>Password</source>
+        <target>Contraseña</target>
+      </trans-unit>
+      <trans-unit id="auth.passwordRequired" datatype="html">
+        <source>Password is required.</source>
+        <target>La contraseña es obligatoria.</target>
+      </trans-unit>
+      <trans-unit id="auth.forgotPassword" datatype="html">
+        <source>Forgot password?</source>
+        <target>¿Olvidaste tu contraseña?</target>
+      </trans-unit>
+      <trans-unit id="auth.signInButton" datatype="html">
+        <source>Sign in</source>
+        <target>Iniciar sesión</target>
+      </trans-unit>
+      <trans-unit id="auth.displayNameLabel" datatype="html">
+        <source>Display name</source>
+        <target>Nombre visible</target>
+      </trans-unit>
+      <trans-unit id="auth.confirmPasswordLabel" datatype="html">
+        <source>Confirm password</source>
+        <target>Confirmar contraseña</target>
+      </trans-unit>
+      <trans-unit id="auth.passwordMismatch" datatype="html">
+        <source>Passwords do not match.</source>
+        <target>Las contraseñas no coinciden.</target>
+      </trans-unit>
+      <trans-unit id="auth.acceptTermsPrefix" datatype="html">
+        <source>I confirm I am 18+ and accept the</source>
+        <target>Confirmo que soy mayor de 18 años y acepto los</target>
+      </trans-unit>
+      <trans-unit id="auth.termsLink" datatype="html">
+        <source>Terms</source>
+        <target>Términos</target>
+      </trans-unit>
+      <trans-unit id="auth.andLabel" datatype="html">
+        <source>and</source>
+        <target>y</target>
+      </trans-unit>
+      <trans-unit id="auth.privacyLink" datatype="html">
+        <source>Privacy Policy</source>
+        <target>Política de Privacidad</target>
+      </trans-unit>
+      <trans-unit id="auth.acceptTermsRequired" datatype="html">
+        <source>You must accept the terms to create an account.</source>
+        <target>Debes aceptar los términos para crear una cuenta.</target>
+      </trans-unit>
+      <trans-unit id="auth.creatingAccount" datatype="html">
+        <source>Creating account...</source>
+        <target>Creando cuenta...</target>
+      </trans-unit>
+      <trans-unit id="auth.registerButton" datatype="html">
+        <source>Create account</source>
+        <target>Crear cuenta</target>
+      </trans-unit>
+      <trans-unit id="auth.resetTitle" datatype="html">
+        <source>Reset password</source>
+        <target>Restablecer contraseña</target>
+      </trans-unit>
+      <trans-unit id="auth.resetHelp" datatype="html">
+        <source>Enter your account email and we'll send you a password reset link.</source>
+        <target>Introduce el correo de tu cuenta y te enviaremos un enlace para restablecer tu contraseña.</target>
+      </trans-unit>
+      <trans-unit id="auth.resetSent" datatype="html">
+        <source>If an account exists for that email, a password reset link is on its way.</source>
+        <target>Si existe una cuenta con ese correo, el enlace para restablecer la contraseña está en camino.</target>
+      </trans-unit>
+      <trans-unit id="auth.sendingReset" datatype="html">
+        <source>Sending...</source>
+        <target>Enviando...</target>
+      </trans-unit>
+      <trans-unit id="auth.sendResetButton" datatype="html">
+        <source>Send reset link</source>
+        <target>Enviar enlace</target>
+      </trans-unit>
+      <trans-unit id="auth.backToSignIn" datatype="html">
+        <source>Back to sign in</source>
+        <target>Volver a iniciar sesión</target>
+      </trans-unit>
+      <trans-unit id="auth.or" datatype="html">
+        <source>or</source>
+        <target>o</target>
+      </trans-unit>
+      <trans-unit id="auth.continueGoogle" datatype="html">
+        <source>Continue with Google</source>
+        <target>Continuar con Google</target>
       </trans-unit>
     </body>
   </file>

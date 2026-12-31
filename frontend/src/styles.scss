@@ -103,3 +103,10 @@ button { font: inherit; }
 .referral-box p { margin: 0 0 0.45rem; }
 .referral-code { font-size: 0.9rem; }
 .referral-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+
+/* Auth sign-in card + email verification banner */
+.auth-card-wrap { max-width: 460px; }
+.auth-card-wrap h2 { margin-top: 0; }
+.verify-banner { margin-top: 1rem; border-left: 3px solid var(--accent); }
+.verify-banner p { margin: 0.35rem 0 0.6rem; }

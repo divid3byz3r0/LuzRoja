@@ -7,7 +7,7 @@ Read this before making changes.
 
 Model ads platform: Angular (SSR) frontend, Python Flask backend (Flask-Smorest),
 PostgreSQL, Firebase Auth, Bunny.net media. The app is self-hosted on a private
-VPS using Docker. Models self-register (Google/Gmail/social via Firebase), publish
+VPS using Docker. Models self-register (Google or email/password via Firebase), publish
 free/premium ads with media, and respond to guest comments. Premium ads rank higher
 and expire after 7, 15, or 30 days.
 
@@ -43,6 +43,7 @@ after off-platform proof verification through private communication.
 - Feature folders under `src/app/{public,dashboard,admin}`.
 - All HTTP calls go through services in `src/app/core/services/`.
 - Use `HttpInterceptor` for Firebase ID token injection and error handling.
+- Auth UI: `/login` + shared `AuthPanel` (email/password sign-in/register, password reset, Google option, email verification banner); enable Email/Password provider in Firebase Console.
 - SSR-safe code: guard `window` / `document` / `localStorage` access with
   `isPlatformBrowser()`.
 - Reactive forms only for registration/profile, ad creation, and media upload.

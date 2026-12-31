@@ -22,6 +22,9 @@ import { AttributionService } from './core/services/attribution.service';
           </a>
           <nav class="main-nav" aria-label="Primary" i18n-aria-label="@@nav.primaryAria">
             <a href="/" class="nav-link" i18n="@@nav.listings">Listings</a>
+            @if (!auth.user()) {
+              <a routerLink="/login" class="nav-link" i18n="@@nav.signIn">Sign in</a>
+            }
             <a routerLink="/dashboard" class="nav-link" i18n="@@nav.dashboard">My Profile</a>
             @if (isAdmin()) {
               <a routerLink="/admin" class="nav-link" i18n="@@nav.admin">Admin</a>
@@ -78,7 +81,7 @@ import { AttributionService } from './core/services/attribution.service';
 export class AppComponent {
   readonly locale = inject(LOCALE_ID);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
   private readonly router = inject(Router);
   private readonly analytics = inject(AnalyticsService);

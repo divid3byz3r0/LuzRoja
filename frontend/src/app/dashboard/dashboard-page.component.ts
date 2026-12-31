@@ -14,6 +14,7 @@ import { LabelsService } from '../core/services/labels.service';
 import { SeoService } from '../core/services/seo.service';
 import { MediaService } from '../core/services/media.service';
 import { AnalyticsService } from '../core/services/analytics.service';
+import { AuthPanelComponent } from '../shared/auth-panel/auth-panel.component';
 import { Ad, AdCategory, AdStatus, CurrentUser, LocationCity, LocationCountry, MediaItem, VerificationRequest } from '../core/services/api.types';
 
 function internationalPhoneValidator(control: AbstractControl): ValidationErrors | null {
@@ -26,7 +27,7 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
 @Component({
   selector: 'app-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, RouterLink],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink, AuthPanelComponent],
   template: `
     <section class="container page">
       <p class="eyebrow" i18n="@@dashboard.eyebrow">My Profile</p>
@@ -41,19 +42,16 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
         <a routerLink="/faq" i18n="@@dashboard.helpFaq">See the FAQ</a>
       </p>
 
-      @if (!auth.ready() || auth.signingIn()) {
+      @if (!auth.ready()) {
         <div class="card state auth-loading-card" role="status" aria-live="polite" aria-busy="true">
           <span class="auth-spinner" aria-hidden="true"></span>
           <p>@if (auth.signingIn()) {<span i18n="@@auth.signingIn">Signing in...</span>} @else {<span i18n="@@dashboard.checkingSession">Checking session...</span>}</p>
         </div>
       } @else if (!auth.user()) {
-        <div class="card state">
-          <h2 i18n="@@dashboard.signInRequired">Sign in required</h2>
-          <p class="muted" i18n="@@dashboard.signInHint">Use your Google account to access the model dashboard.</p>
-          @if (auth.authError()) {
-            <p class="error-text">{{ auth.authError() }}</p>
-          }
-          <button type="button" class="btn" (click)="auth.signInWithGoogle()" i18n="@@auth.continueGoogle">Continue with Google</button>
+        <div class="card state auth-card-wrap">
+          <h2 i18n="@@dashboard.signInRequired">Sign in or create an account</h2>
+          <p class="muted" i18n="@@dashboard.signInHint">Use your email and password or continue with Google to access the model dashboard.</p>
+          <app-auth-panel />
         </div>
       } @else if (accountSuspended()) {
         <div class="card state">
@@ -75,6 +73,24 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
           </div>
           <button type="button" class="btn btn-secondary" (click)="auth.signOut()" i18n="@@auth.signOut">Sign out</button>
         </div>
+
+        @if (auth.user() && !auth.user()!.emailVerified) {
+          <div class="card panel verify-banner">
+            <strong i18n="@@auth.verifyEmailTitle">Verify your email</strong>
+            <p class="muted small" i18n="@@auth.verifyEmailBody">We sent a verification link to your email. Verifying it helps secure your account and enables password recovery.</p>
+            <p class="muted small">{{ auth.user()?.email }}</p>
+            <div class="badges">
+              <button type="button" class="btn btn-secondary small-btn" (click)="auth.resendVerificationEmail()" [disabled]="auth.emailActionBusy()" i18n="@@auth.resendEmail">Resend email</button>
+              <button type="button" class="btn small-btn" (click)="auth.reloadUser()" [disabled]="auth.emailActionBusy()" i18n="@@auth.checkVerified">I've verified my email</button>
+            </div>
+            @if (auth.emailActionOk()) {
+              <p class="ok-text">{{ auth.emailActionOk() }}</p>
+            }
+            @if (auth.authError()) {
+              <p class="error-text">{{ auth.authError() }}</p>
+            }
+          </div>
+        }
 
         <div class="stack">
           <div class="card panel">
