@@ -4,6 +4,7 @@ from flask_smorest import Blueprint
 from app.contact.schemas import ContactMessageCreateSchema, ContactMessageSchema
 from app.extensions import db, limiter
 from app.models.contact_message import ContactMessage
+from app.notifications.telegram import notify_contact_message
 
 blp = Blueprint("Contact", __name__, description="Public contact form")
 
@@ -23,4 +24,5 @@ class ContactMessagesResource(MethodView):
         )
         db.session.add(message)
         db.session.commit()
+        notify_contact_message(message)
         return message

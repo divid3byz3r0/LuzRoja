@@ -6,6 +6,7 @@ from app.extensions import db, limiter
 from app.models.ad import Ad
 from app.models.comment import Comment
 from app.models.report import Report
+from app.notifications.telegram import notify_report
 from app.reports.schemas import ReportCreateSchema, ReportSchema
 
 blp = Blueprint("Reports", __name__, description="Public content reports")
@@ -35,4 +36,5 @@ class ReportsResource(MethodView):
         )
         db.session.add(report)
         db.session.commit()
+        notify_report(report)
         return report

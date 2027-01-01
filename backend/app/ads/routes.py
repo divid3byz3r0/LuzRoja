@@ -26,6 +26,7 @@ from app.auth.firebase import firebase_auth_required, require_verified_email
 from app.extensions import db, limiter
 from app.models.ad import Ad
 from app.models.model import Model
+from app.notifications.telegram import notify_ad_submitted
 
 blp = Blueprint("Ads", __name__, description="Ads endpoints")
 
@@ -103,7 +104,10 @@ class AdsResource(MethodView):
         apply_free_ad_expiry(ad)
         db.session.add(ad)
         db.session.commit()
-        return serialize_ad(_load_ad(ad.id), lang=request_lang())
+        loaded_ad = _load_ad(ad.id)
+        if loaded_ad.status == "pending_review":
+            notify_ad_submitted(loaded_ad, model)
+        return serialize_ad(loaded_ad, lang=request_lang())
 
 
 @blp.route("/mine")
@@ -168,6 +172,8 @@ class AdResource(MethodView):
 
         # Never allow premium fields to be changed here.
         db.session.commit()
+        if ad.status == "pending_review" and previous_status != "pending_review":
+            notify_ad_submitted(ad, ad.model)
         return serialize_ad(ad, lang=request_lang())
 
     @firebase_auth_required

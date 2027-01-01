@@ -8,6 +8,7 @@ from werkzeug.exceptions import BadRequest, Conflict, Forbidden, NotFound, Servi
 from app.auth.firebase import firebase_auth_required, require_verified_email
 from app.extensions import db, limiter
 from app.models.verification_request import VerificationRequest
+from app.notifications.telegram import notify_verification_ready
 from app.verification import service as verification_service
 from app.verification.schemas import (
     VerificationRequestCreateSchema,
@@ -86,10 +87,13 @@ class VerificationRequestResource(MethodView):
             raise Forbidden("You do not own this verification request")
         if request.status != "pending":
             raise BadRequest("Only pending verification requests can be updated")
+        had_selfie = bool(request.selfie_ref)
         for field in ["id_document_ref", "selfie_ref", "attestation_accepted", "consent_version"]:
             if field in payload:
                 setattr(request, field, payload[field])
         db.session.commit()
+        if not had_selfie and request.selfie_ref:
+            notify_verification_ready(request, g.current_model)
         return request
 
 

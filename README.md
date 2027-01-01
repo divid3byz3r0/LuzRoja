@@ -119,6 +119,9 @@ BUNNY_STORAGE_REGION=de
 RATELIMIT_STORAGE_URI=memory://
 FRONTEND_URL=http://localhost:4200
 CORS_ORIGINS=http://localhost:4200
+# Optional free Telegram admin notifications (leave token empty to disable):
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_ADMIN_CHAT_IDS=
 ```
 
 Create `frontend/.env.local` (gitignored) from `frontend/.env.example` for local development:
@@ -345,6 +348,26 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - First-touch `ref` is captured by the attribution service and sent via `X-Acquisition`; when a new model signs up with a valid code (case-insensitive, not self), the backend stores `models.referred_by_model_id`.
 - `/api/auth/me` returns `referral_code` and `referral_signups` count; admin Models table shows each model's code, referrer name and signup count.
 - Referral rewards remain **manual admin premium grants** (audited in `premium_grants`) to preserve the server-side-only premium rule.
+
+## Telegram admin notifications (free)
+
+- Optional **Telegram Bot API** alerts let admins receive notifications without keeping the admin panel open. No cost, no Telegram Premium; messages go through `https://api.telegram.org/bot<TOKEN>/sendMessage`.
+- Backend env vars (`backend/.env` — keep it chmod 600 and never commit):
+  - `TELEGRAM_BOT_TOKEN` — bot token from `@BotFather`
+  - `TELEGRAM_ADMIN_CHAT_IDS` — one or more comma-separated chat ids (personal chat, group, or channel)
+  - `FRONTEND_URL` — used to build clickable admin links
+  - Optional `TELEGRAM_TIMEOUT_SECONDS` (default 4)
+- Empty token or chat ids = notifications silently disabled (dev/tests).
+- Alerts are sent best-effort from a background thread so Telegram outages never slow user requests. Message text uses Telegram HTML mode with all user-supplied fields escaped/truncated; **no verification documents/media are ever sent**.
+- Events notified:
+  - 📩 New contact message (💎 marked Premium inquiry for `category=premium`)
+  - 🚩 New content report
+  - 🪪 Verification ready for review (triggered when the required photo with code is uploaded, not on empty request creation)
+  - 📝 Ad submitted for review (transition into `pending_review`)
+- CLI helpers (inside backend container in prod: prefix `docker compose ... exec backend`):
+  - `flask --app app telegram-chat-ids` — send a message to the bot/admin group, then run this to discover recent chat ids
+  - `flask --app app telegram-test` — send a test alert to configured chat ids
+- Setup: create bot via `@BotFather` → put token/chat id(s) in `backend/.env` → restart backend (`docker compose ... up -d backend` or `restart backend`). No migration/frontend rebuild needed.
 
 ## Frontend config & Docker build args
 

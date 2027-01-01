@@ -255,6 +255,7 @@ $COMPOSE up -d --force-recreate --no-build --remove-orphans
 
 ## 7. External services
 
+- **Optional Telegram admin alerts:** create a bot with `@BotFather`, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_IDS` in `backend/.env`, restart backend, then run `docker compose --env-file infra/.env -f infra/docker-compose.prod.yml exec backend flask --app app telegram-test`. Use `telegram-chat-ids` to discover your chat/group id after messaging the bot.
 - **Firebase Auth → Authorized domains:** add `luzroja.vip` (and `www.luzroja.vip`).
   Ensure backend service account and frontend config point to the same Firebase project.
 - **Firebase Auth → Sign-in method:** enable **Email/Password** and **Email link (passwordless sign-in)** in addition to Google, so `/login` email/password registration/reset/verification and optional email magic-link sign-in work. Keep the Firebase email templates/authorized domains configured for both `luzroja.vip` and localhost (dev).

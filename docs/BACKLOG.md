@@ -15,6 +15,7 @@ This is the working backlog for Luz Roja (Angular SSR + Flask + PostgreSQL + Fir
 - Optional email-link (passwordless) sign-in as secondary option in AuthPanel
 - Verified-email enforcement for media uploads, verification requests/uploads and ad publishing (draft/profile prep still allowed; admins bypass)
 - Public bilingual `/why-premium` page (benefits, tiers, durations, manual proof/audit flow, contact CTA); linked from footer/dashboard/sitemap
+- Free Telegram admin notifications with CLI helpers (`telegram-chat-ids`, `telegram-test`) for contact/report/verification/ad-review events
 - Verification UX simplification: explainer callout, face optional, ID optional for now, required photo with code
 - Admin **Grant premium** current-plan column + modal current plan (prevents duplicate tier grants)
 - Admin **Models** table **View profile** link (`profile_ad_id`)
@@ -69,10 +70,10 @@ If not already applied on production:
 
 ## 🟠 P2 — Technical / product
 
-- [ ] **Notifications** (free Telegram bot + optional email):
-  - Telegram Bot API is **free** (bot token + admin chat id; no premium/hosting cost)
-  - Alerts for new contact messages, reports, verification requests, pending ads/media, referral signups
-  - Keep alerts metadata-only (never send private verification documents); email via SMTP/Resend/SES optional
+- [ ] **Notifications** (optional email follow-up; Telegram Bot API done):
+  - [x] Free Telegram bot alerts for contact messages, reports, verification ready (photo uploaded) and pending ads; metadata-only, escaped
+  - [ ] Optional email notifications via SMTP/Resend/SES
+  - [ ] Optional extra Telegram events (new referral signup, pending media/comment digest)
 - [ ] **Video pipeline**: transcoding, thumbnails, metadata stripping (Bunny Stream or worker; currently videos are unprocessed)
 - [ ] **Server-side photo processing/validation** if client-side EXIF strip/watermark/pHash is bypassed by abuse
 - [ ] **Monitoring/alerts**: uptime, disk space, error tracking, backup failure alerts
