@@ -98,12 +98,12 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
             <p class="muted" i18n="@@dashboard.premiumInfo">
               Premium tiers: silver, gold, platinum (7/15/30 days). Activation is server-side only by admin audit action.
             </p>
-            <p class="muted small"><a routerLink="/why-premium" i18n="@@dashboard.whyPremium">Why Premium?</a></p>
+            <p class="muted small"><a routerLink="/why-premium" (click)="trackPremiumCta('why_premium_link')" i18n="@@dashboard.whyPremium">Why Premium?</a></p>
             <p class="note">
               <span i18n="@@dashboard.premiumContact">To request premium, contact the admin via the</span>
-              <a routerLink="/contact" [queryParams]="{ category: 'premium' }" i18n="@@dashboard.contactFormLink">contact form</a>
+              <a routerLink="/contact" [queryParams]="{ category: 'premium' }" (click)="trackPremiumCta('contact_form')" i18n="@@dashboard.contactFormLink">contact form</a>
               <span i18n="@@dashboard.orEmail"> or </span>
-              <a href="mailto:soporte&#64;luzroja.vip">soporte&#64;luzroja.vip</a>
+              <a href="mailto:soporte&#64;luzroja.vip" (click)="trackPremiumCta('email')">soporte&#64;luzroja.vip</a>
             </p>
           </div>
           <div class="card panel">
@@ -882,6 +882,10 @@ export class DashboardPageComponent {
       }
     }
     this.copyReferralLink();
+  }
+
+  trackPremiumCta(source: string): void {
+    this.analytics.track('premium_cta_click', { source: 'dashboard', target: source });
   }
 
   private parseServiceTags(raw: string): string[] {

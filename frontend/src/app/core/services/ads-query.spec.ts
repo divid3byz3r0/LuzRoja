@@ -25,6 +25,7 @@ describe('AdsService', () => {
         country: 'MX',
         city: 'mexico-city',
         service: 'massage',
+        q: 'masaje',
         height_min: 160,
         height_max: 180,
         page: 2,
@@ -38,6 +39,7 @@ describe('AdsService', () => {
     expect(req.request.params.get('country')).toBe('MX');
     expect(req.request.params.get('city')).toBe('mexico-city');
     expect(req.request.params.get('service')).toBe('massage');
+    expect(req.request.params.get('q')).toBe('masaje');
     expect(req.request.params.get('height_min')).toBe('160');
     expect(req.request.params.get('height_max')).toBe('180');
     expect(req.request.params.get('page')).toBe('2');

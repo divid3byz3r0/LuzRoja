@@ -258,8 +258,10 @@ Future (post-traction): a payment provider may be added, but premium activation 
 
 ```bash
 cd backend && pytest
-cd frontend && npm test
+cd frontend && npm test -- --watch=false
 ```
+
+- Frontend Karma tests run headless via `frontend/karma.conf.js` (`ChromeHeadlessNoSandbox`). It auto-detects `/usr/bin/chromium` or uses `CHROME_BIN=/path/to/chromium`; no local Chrome required if Chromium is installed.
 
 Minimum backend coverage: ranking contract/order, premium grant authorization, premium expiration/demotion, and comment/media validation.
 
@@ -341,6 +343,8 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - Custom events: `signin_started`, `signin_completed`, `profile_saved`, `verification_requested`, `media_uploaded`, `ad_published` / `ad_submitted_review` / `ad_saved`, `contact_reveal`, `share_click`, `ad_share`, `whatsapp_contact_click`, `gallery_media_open`, `listing_reveal`, `locale_switch`.
 - **First-touch attribution:** the frontend captures UTM params (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`), `ref`, external referrer and landing path in `localStorage`, sends them via the `X-Acquisition` header on authenticated API calls, and the backend stores them in `models.acquisition` JSONB. Admin Models table shows the **Source** column and `GET /api/admin/models` exposes `acquisition`.
 - Share links already include `utm_source` + `utm_medium=share`; dashboard share/copy links use `utm_source=provider_share` / `provider_copy` and `utm_campaign=provider_share`.
+- Additional events: `search_performed`, `listing_page_change`, `listing_filter_change`, `contact_submitted`, `premium_cta_click`, `referral_copied`, `referral_shared`, `email_verified`, `signup_started`/`signup_completed`.
+- See [`docs/ANALYTICS.md`](docs/ANALYTICS.md) for the full event reference, suggested funnels and the weekly review template (copy/paste checklist).
 
 ## Referral program
 
@@ -367,7 +371,23 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 - CLI helpers (inside backend container in prod: prefix `docker compose ... exec backend`):
   - `flask --app app telegram-chat-ids` — send a message to the bot/admin group, then run this to discover recent chat ids
   - `flask --app app telegram-test` — send a test alert to configured chat ids
+- Daily digest: scheduler sends a single summary at `TELEGRAM_DIGEST_HOUR_UTC` (default `14` = 08:00 Central America/Mexico time) with pending ads/media/comments/verifications, open reports, new contact messages and referral signups (24h). No per-photo/comment spam.
 - Setup: create bot via `@BotFather` → put token/chat id(s) in `backend/.env` → restart backend (`docker compose ... up -d backend` or `restart backend`). No migration/frontend rebuild needed.
+
+## Monitoring & alerts
+
+- `infra/scripts/monitor.sh` checks frontend/backend HTTP, required Docker Compose services, Postgres/Redis readiness, root disk usage, backup freshness in `/var/backups/luzroja`, and TLS certificate expiry.
+- Sends Telegram alerts directly via Bot API (works even if backend container is down), reading `TELEGRAM_BOT_TOKEN`/`TELEGRAM_ADMIN_CHAT_IDS` from `backend/.env` (or environment overrides).
+- State files in `/var/tmp/luzroja-monitor` prevent spam: alerts on OK→FAIL, recovery on FAIL→OK, reminder every 6h while failing (`ALERT_REMINDER_SECONDS`).
+- Test:
+  ```bash
+  infra/scripts/monitor.sh --test
+  infra/scripts/monitor.sh --dry-run
+  ```
+- Suggested cron (every 5 minutes):
+  ```cron
+  */5 * * * * /opt/luzroja/infra/scripts/monitor.sh >> /var/log/luzroja-monitor.log 2>&1
+  ```
 
 ## Frontend config & Docker build args
 

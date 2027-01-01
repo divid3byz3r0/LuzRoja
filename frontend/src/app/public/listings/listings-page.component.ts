@@ -420,14 +420,17 @@ export class ListingsPageComponent {
 
   selectCategory(category: AdCategory): void {
     setCookie('preferred_category', category);
+    this.analytics.track('listing_filter_change', { filter: 'category', value: category });
     this.navigateWithFilters({ category, page: 1 });
   }
 
   onCountryChange(code: string): void {
+    this.analytics.track('listing_filter_change', { filter: 'country', value: code || 'all' });
     this.navigateWithFilters({ country: code, city: '', page: 1 });
   }
 
   onCityChange(slug: string): void {
+    this.analytics.track('listing_filter_change', { filter: 'city', value: slug || 'all' });
     this.navigateWithFilters({ city: slug, page: 1 });
   }
 
@@ -446,18 +449,28 @@ export class ListingsPageComponent {
   private applySearch(term: string): void {
     const normalized = term.trim().slice(0, 100);
     if (normalized === this.query()) return;
+    if (normalized) {
+      this.analytics.track('search_performed', {
+        query: normalized,
+        category: this.category(),
+        country: this.country() || 'all',
+        city: this.city() || 'all',
+      });
+    }
     this.navigateWithFilters({ q: normalized, page: 1 });
   }
 
   goToPage(page: number): void {
     const target = Math.min(Math.max(1, page), this.totalPages());
     if (target === this.page()) return;
+    this.analytics.track('listing_page_change', { kind: 'page', page: target, page_size: this.pageSize() });
     this.navigateWithFilters({ page: target });
   }
 
   onPageSizeChange(value: string): void {
     const size = Number(value);
     if (!(this.pageSizeOptions as readonly number[]).includes(size)) return;
+    this.analytics.track('listing_page_change', { kind: 'page_size', page: 1, page_size: size });
     this.navigateWithFilters({ pageSize: size, page: 1 });
   }
 

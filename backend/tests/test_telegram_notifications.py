@@ -118,3 +118,34 @@ def test_pending_ad_and_report_send_telegram_alerts(client, app, monkeypatch):
     assert len(sent) == 2
     assert "New content report" in sent[1]["text"]
     assert "spam" in sent[1]["text"]
+
+
+def test_daily_digest_sends_pending_counts(client, app, monkeypatch):
+    _configure(monkeypatch, app, chat_ids=("555",))
+    sent = _capture(monkeypatch)
+
+    client.post(
+        "/api/contact/",
+        json={
+            "category": "support",
+            "name": "Digest Tester",
+            "email": "digest@example.com",
+            "message": "Checking the daily digest",
+        },
+    )
+    sent.clear()
+
+    from app.notifications.telegram import notify_daily_digest
+
+    notify_daily_digest()
+    assert len(sent) == 1
+    text = sent[0]["text"]
+    assert "Luz Roja daily digest" in text
+    assert "Pending ads:" in text
+    assert "Pending media:" in text
+    assert "Pending comments:" in text
+    assert "Pending verifications:" in text
+    assert "Open reports:" in text
+    assert "New contact messages: <b>1</b>" in text
+    assert "Referral signups (24h):" in text
+    assert "/admin" in text

@@ -74,13 +74,13 @@ If not already applied on production:
 - [ ] **Notifications** (optional email follow-up; Telegram Bot API done):
   - [x] Free Telegram bot alerts for contact messages, reports, verification ready (photo uploaded) and pending ads; metadata-only, escaped
   - [ ] Optional email notifications via SMTP/Resend/SES
-  - [ ] Optional extra Telegram events (new referral signup, pending media/comment digest)
-- [ ] **Video pipeline**: transcoding, thumbnails, metadata stripping (Bunny Stream or worker; currently videos are unprocessed)
-- [ ] **Server-side photo processing/validation** if client-side EXIF strip/watermark/pHash is bypassed by abuse
-- [ ] **Monitoring/alerts**: uptime, disk space, error tracking, backup failure alerts
-- [ ] **Frontend tests in CI** with headless Chromium/Playwright (Karma specs currently not runnable without Chrome)
+  - [x] Daily Telegram digest via scheduler (pending queues + 24h referral signups); no per-photo/comment spam
+- [ ] **Video pipeline**: deferred until revenue/critical mass (Bunny Stream paid / worker CPU out of current budget); videos remain unprocessed for now
+- [ ] **Server-side photo processing (full worker)**: Pillow worker via Redis/dedicated container, server EXIF strip/re-encode/perceptual hash, prominent diagonal + corner watermark, processing status polling UI, admin queue only after processed
+- [x] **Monitoring/alerts**: uptime, disk space, backup freshness and TLS expiry via `infra/scripts/monitor.sh` + Telegram state alerts; optional external uptime/Sentry later
+- [ ] **Frontend tests in CI** with headless Chromium/Playwright (local Karma now runs headlessly with Chromium; add CI workflow when repo host/CI is chosen)
 - [ ] **Referral reward workflow refinement**: admin marker/filter for rewarded referrals (rewards remain manual audited premium grants)
-- [ ] **Analytics operations**: create Umami Cloud website, verify pageviews + custom events/funnels
+- [x] **Analytics operations**: Umami Cloud configured; extra events added (`search_performed`, `listing_page_change`, `listing_filter_change`, `contact_submitted`, `premium_cta_click`); weekly review template in `docs/ANALYTICS.md`
 - [ ] **SEO growth**: submit `sitemap.xml` to Google Search Console + Bing Webmaster Tools; add visible city directory / unique city content as inventory grows
 
 ---

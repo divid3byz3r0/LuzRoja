@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/services/seo.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 
 interface Benefit {
   id: string;
@@ -71,9 +72,9 @@ interface Step {
           }
         </ol>
         <div class="cta-actions">
-          <a class="btn" routerLink="/contact" [queryParams]="{ category: 'premium' }" i18n="@@premiumPage.contactCta">Contact admin for premium</a>
-          <a class="btn btn-secondary" routerLink="/dashboard" i18n="@@guide.startCta">Go to My Profile</a>
-          <a class="btn btn-secondary" routerLink="/faq" i18n="@@premiumPage.faqCta">Read FAQ</a>
+          <a class="btn" routerLink="/contact" [queryParams]="{ category: 'premium' }" (click)="trackCta('contact')" i18n="@@premiumPage.contactCta">Contact admin for premium</a>
+          <a class="btn btn-secondary" routerLink="/dashboard" (click)="trackCta('dashboard')" i18n="@@guide.startCta">Go to My Profile</a>
+          <a class="btn btn-secondary" routerLink="/faq" (click)="trackCta('faq')" i18n="@@premiumPage.faqCta">Read FAQ</a>
         </div>
       </section>
 
@@ -106,6 +107,7 @@ interface Step {
 })
 export class WhyPremiumPageComponent {
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly benefits: readonly Benefit[] = [
     {
@@ -153,6 +155,10 @@ export class WhyPremiumPageComponent {
       body: $localize`:@@premiumPage.s3Body:After verifying the proof off-platform, an admin activates premium manually and records the grant. If the ad already has active premium, the new period extends from its current expiry.`,
     },
   ];
+
+  trackCta(target: 'contact' | 'dashboard' | 'faq'): void {
+    this.analytics.track('premium_cta_click', { source: 'why_premium', target });
+  }
 
   constructor() {
     this.seo.setPage({

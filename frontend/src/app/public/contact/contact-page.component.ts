@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ContactService } from '../../core/services/contact.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ContactCategory } from '../../core/services/api.types';
+import { AnalyticsService } from '../../core/services/analytics.service';
 
 const CATEGORIES: ContactCategory[] = ['premium', 'verification', 'report', 'support', 'other'];
 
@@ -101,6 +102,7 @@ export class ContactPageComponent {
   private readonly contactService = inject(ContactService);
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly sending = signal(false);
   readonly sent = signal(false);
@@ -133,10 +135,12 @@ export class ContactPageComponent {
     this.sending.set(true);
     this.sent.set(false);
     this.error.set(null);
+    const category = this.contactForm.controls.category.value;
     this.contactService.send(this.contactForm.getRawValue()).subscribe({
       next: () => {
         this.sending.set(false);
         this.sent.set(true);
+        this.analytics.track('contact_submitted', { category });
         this.contactForm.reset({ category: 'support', name: '', email: '', message: '' });
       },
       error: (err: HttpErrorResponse) => {

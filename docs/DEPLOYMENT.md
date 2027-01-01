@@ -255,6 +255,11 @@ $COMPOSE up -d --force-recreate --no-build --remove-orphans
 
 ## 7. External services
 
+- **Host monitoring cron:** install a 5-minute cron job:
+  ```cron
+  */5 * * * * /opt/luzroja/infra/scripts/monitor.sh >> /var/log/luzroja-monitor.log 2>&1
+  ```
+  Verify with `infra/scripts/monitor.sh --test` (sends Telegram test) and `--dry-run`. Checks HTTP endpoints, compose services, Postgres/Redis, disk, backup freshness (`BACKUP_DIR`, default `/var/backups/luzroja`), and TLS cert expiry.
 - **Optional Telegram admin alerts:** create a bot with `@BotFather`, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_IDS` in `backend/.env`, restart backend, then run `docker compose --env-file infra/.env -f infra/docker-compose.prod.yml exec backend flask --app app telegram-test`. Use `telegram-chat-ids` to discover your chat/group id after messaging the bot.
 - **Firebase Auth → Authorized domains:** add `luzroja.vip` (and `www.luzroja.vip`).
   Ensure backend service account and frontend config point to the same Firebase project.

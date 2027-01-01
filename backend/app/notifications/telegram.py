@@ -140,6 +140,55 @@ def notify_ad_submitted(ad, model) -> None:
     notify_admins("\n".join(lines))
 
 
+def notify_daily_digest() -> None:
+    """Send one daily summary alert with pending queues and recent referral signups."""
+    from datetime import datetime, timedelta, timezone
+
+    from sqlalchemy import func
+
+    from app.extensions import db
+    from app.models.ad import Ad
+    from app.models.comment import Comment
+    from app.models.contact_message import ContactMessage
+    from app.models.media import Media
+    from app.models.model import Model
+    from app.models.report import Report
+    from app.models.verification_request import VerificationRequest
+
+    now = datetime.now(timezone.utc)
+    since = now - timedelta(hours=24)
+
+    def count(model, *conditions) -> int:
+        return int(db.session.scalar(db.select(func.count()).select_from(model).where(*conditions)) or 0)
+
+    pending_ads = count(Ad, Ad.status == "pending_review")
+    pending_media = count(Media, Media.status == "pending")
+    pending_comments = count(Comment, Comment.status == "pending")
+    pending_verifications = count(VerificationRequest, VerificationRequest.status == "pending")
+    open_reports = count(Report, Report.status == "open")
+    new_messages = count(ContactMessage, ContactMessage.status == "new")
+    referral_signups_24h = count(
+        Model,
+        Model.referred_by_model_id.is_not(None),
+        Model.created_at >= since,
+    )
+
+    text = "\n".join(
+        [
+            "📊 <b>Luz Roja daily digest</b>",
+            f"Pending ads: <b>{pending_ads}</b>",
+            f"Pending media: <b>{pending_media}</b>",
+            f"Pending comments: <b>{pending_comments}</b>",
+            f"Pending verifications: <b>{pending_verifications}</b>",
+            f"Open reports: <b>{open_reports}</b>",
+            f"New contact messages: <b>{new_messages}</b>",
+            f"Referral signups (24h): <b>{referral_signups_24h}</b>",
+            f'<a href="{_escape(_admin_url("/admin"), 500)}">Open admin panel</a>',
+        ]
+    )
+    notify_admins(text)
+
+
 def send_test_message() -> dict:
     """Send a test alert synchronously; used by the Flask CLI."""
     token = (current_app.config.get("TELEGRAM_BOT_TOKEN") or "").strip()
