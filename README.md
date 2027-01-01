@@ -386,7 +386,7 @@ Production target: **Amazon Lightsail VPS with host Nginx + certbot** and Docker
 
 ## Monitoring & alerts
 
-- `infra/scripts/monitor.sh` checks frontend/backend HTTP, required Docker Compose services, Postgres/Redis readiness, root disk usage, backup freshness in `/var/backups/luzroja`, and TLS certificate expiry **through a live TLS handshake** to `CERT_HOST:CERT_PORT` (default `luzroja.vip:443`), with optional local cert file fallback — so it works as non-root without reading `/etc/letsencrypt/private` permissions.
+- `infra/scripts/monitor.sh` checks frontend/backend HTTP (frontend check follows the expected `/en/` → category landing redirect and requires a final HTTP 200), required Docker Compose services, Postgres/Redis readiness, root disk usage, backup freshness in `/var/backups/luzroja`, and TLS certificate expiry **through a live TLS handshake** to `CERT_HOST:CERT_PORT` (default `luzroja.vip:443`), with optional local cert file fallback — so it works as non-root without reading `/etc/letsencrypt/private` permissions.
 - Sends Telegram alerts directly via Bot API (works even if backend container is down), reading `TELEGRAM_BOT_TOKEN`/`TELEGRAM_ADMIN_CHAT_IDS` from `TELEGRAM_ENV_FILE` if set, then `backend/.env` (or process env). It logs HTTP/error details without printing the bot token on failure.
 - State files in `/var/tmp/luzroja-monitor` prevent spam: alerts only on OK→FAIL, recovery on FAIL→OK, reminder every 6h while failing (`ALERT_REMINDER_SECONDS`). **When every check is healthy no Telegram message is sent by design** — use `--test` to send a test message, or `MONITOR_VERBOSE=1`/`--dry-run` to see check output.
 - Test:

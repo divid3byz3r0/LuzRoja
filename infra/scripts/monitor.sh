@@ -136,7 +136,8 @@ record_check() {
 }
 
 # 1) Frontend HTTP
-front_http="$(curl -fsS -o /dev/null --max-time 10 -w '%{http_code}' "${FRONTEND_CHECK_URL}" 2>/dev/null || true)"
+# Follow expected redirects: /en/ redirects to /en/<preferred-category>/ (e.g. /en/women/).
+front_http="$(curl -fsSL -o /dev/null --max-time 10 -w '%{http_code}' "${FRONTEND_CHECK_URL}" 2>/dev/null || true)"
 front_http="${front_http:-000}"
 if [ "${front_http}" = "200" ]; then
   record_check frontend OK "HTTP 200 ${FRONTEND_CHECK_URL}"
