@@ -9,7 +9,8 @@
 #   --dry-run  run checks and print alerts without sending or updating state
 set -uo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "${SCRIPT_PATH}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 COMPOSE_FILE="${COMPOSE_FILE:-${REPO_ROOT}/infra/docker-compose.prod.yml}"
 COMPOSE_ENV_FILE="${COMPOSE_ENV_FILE:-${REPO_ROOT}/infra/.env}"
@@ -21,10 +22,14 @@ DISK_MAX_PCT="${DISK_MAX_PCT:-85}"
 SITE_URL="${SITE_URL:-https://luzroja.vip}"
 FRONTEND_CHECK_URL="${FRONTEND_CHECK_URL:-${SITE_URL%/}/en/}"
 BACKEND_CHECK_URL="${BACKEND_CHECK_URL:-${SITE_URL%/}/api/health}"
+CERT_HOST="${CERT_HOST:-luzroja.vip}"
+CERT_PORT="${CERT_PORT:-443}"
 CERT_PATH="${CERT_PATH:-/etc/letsencrypt/live/luzroja.vip/fullchain.pem}"
 CERT_WARN_DAYS="${CERT_WARN_DAYS:-14}"
 CERT_CHECK_ENABLED="${CERT_CHECK_ENABLED:-1}"
 ALERT_REMINDER_SECONDS="${ALERT_REMINDER_SECONDS:-21600}"
+TELEGRAM_ENV_FILE="${TELEGRAM_ENV_FILE:-}"
+MONITOR_VERBOSE="${MONITOR_VERBOSE:-0}"
 MODE="${1:-}"
 REQUIRED_SERVICES=(frontend backend scheduler worker postgres redis)
 
@@ -35,19 +40,27 @@ log() {
 }
 
 read_env() {
-  local key="$1" file="$2"
+  local key="$1"
+  shift
   local current="${!key:-}"
   if [ -n "${current}" ]; then
     printf '%s' "${current}"
     return
   fi
-  [ -f "${file}" ] || return 0
-  grep -E "^[[:space:]]*${key}=" "${file}" 2>/dev/null | tail -1 | cut -d= -f2- | \
-    sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//"
+  local file value
+  for file in "$@"; do
+    [ -n "${file}" ] && [ -r "${file}" ] || continue
+    value="$(grep -E "^[[:space:]]*(export[[:space:]]+)?${key}=" "${file}" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r' | \
+      sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//")"
+    if [ -n "${value}" ]; then
+      printf '%s' "${value}"
+      return
+    fi
+  done
 }
 
-TELEGRAM_BOT_TOKEN="$(read_env TELEGRAM_BOT_TOKEN "${BACKEND_ENV_FILE}")"
-TELEGRAM_ADMIN_CHAT_IDS="$(read_env TELEGRAM_ADMIN_CHAT_IDS "${BACKEND_ENV_FILE}")"
+TELEGRAM_BOT_TOKEN="$(read_env TELEGRAM_BOT_TOKEN "${TELEGRAM_ENV_FILE}" "${BACKEND_ENV_FILE}")"
+TELEGRAM_ADMIN_CHAT_IDS="$(read_env TELEGRAM_ADMIN_CHAT_IDS "${TELEGRAM_ENV_FILE}" "${BACKEND_ENV_FILE}")"
 
 send_telegram() {
   local text="$1" raw chat_id failed=0
@@ -56,15 +69,20 @@ send_telegram() {
     return 1
   fi
   local IFS=','
+  local response http_code body
   for raw in ${TELEGRAM_ADMIN_CHAT_IDS}; do
     chat_id="$(printf '%s' "${raw}" | tr -d '[:space:]')"
     [ -n "${chat_id}" ] || continue
-    if ! curl -fsS --max-time 10 -X POST \
+    response="$(curl -sS --max-time 10 -X POST \
       "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
       --data-urlencode "chat_id=${chat_id}" \
       --data-urlencode "text=${text}" \
-      --data-urlencode "disable_web_page_preview=true" >/dev/null; then
-      log "Telegram send failed for chat ${chat_id}"
+      --data-urlencode "disable_web_page_preview=true" \
+      -w $'\n%{http_code}' 2>&1 || true)"
+    http_code="$(printf '%s\n' "${response}" | tail -n 1)"
+    body="$(printf '%s\n' "${response}" | sed '$d' | tr '\n' ' ' | cut -c1-200)"
+    if [ "${http_code}" != "200" ]; then
+      log "Telegram send failed for chat ${chat_id} (HTTP ${http_code}): ${body}"
       failed=1
     fi
   done
@@ -92,6 +110,10 @@ record_check() {
     read -r prev last_alert < "${state_file}" || true
   fi
   last_alert="${last_alert:-0}"
+
+  if [ "${MONITOR_VERBOSE}" = "1" ]; then
+    log "CHECK ${name}: ${status} — ${detail}"
+  fi
 
   if [ "${status}" = "OK" ]; then
     if [ "${prev}" = "FAIL" ]; then
@@ -177,27 +199,33 @@ else
   record_check backup FAIL "no ${BACKUP_DIR}/luzroja-db-*.sql.gz newer than ${BACKUP_MAX_AGE_HOURS}h${latest_backup:+ (latest: ${latest_backup})}"
 fi
 
-# 7) TLS certificate expiry
+# 7) TLS certificate expiry (prefer live TLS handshake so non-root runs work)
 if [ "${CERT_CHECK_ENABLED}" = "1" ]; then
-  if [ -r "${CERT_PATH}" ] && command -v openssl >/dev/null 2>&1; then
+  end_date=""
+  if command -v openssl >/dev/null 2>&1; then
+    end_date="$(timeout 8 openssl s_client -servername "${CERT_HOST}" -connect "${CERT_HOST}:${CERT_PORT}" </dev/null 2>/dev/null | \
+      openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2- || true)"
+    if [ -z "${end_date}" ] && [ -r "${CERT_PATH}" ]; then
+      end_date="$(openssl x509 -enddate -noout -in "${CERT_PATH}" 2>/dev/null | cut -d= -f2- || true)"
+    fi
+  elif [ -r "${CERT_PATH}" ]; then
     end_date="$(openssl x509 -enddate -noout -in "${CERT_PATH}" 2>/dev/null | cut -d= -f2- || true)"
-    if [ -n "${end_date}" ]; then
-      end_ts="$(date -d "${end_date}" +%s 2>/dev/null || echo 0)"
-      if [ "${end_ts}" -gt 0 ]; then
-        days_left=$(( (end_ts - NOW_TS) / 86400 ))
-        if [ "${days_left}" -ge "${CERT_WARN_DAYS}" ]; then
-          record_check cert OK "expires in ${days_left} days"
-        else
-          record_check cert FAIL "expires in ${days_left} days"
-        fi
+  fi
+
+  if [ -n "${end_date}" ]; then
+    end_ts="$(date -d "${end_date}" +%s 2>/dev/null || echo 0)"
+    if [ "${end_ts}" -gt 0 ]; then
+      days_left=$(( (end_ts - NOW_TS) / 86400 ))
+      if [ "${days_left}" -ge "${CERT_WARN_DAYS}" ]; then
+        record_check cert OK "${CERT_HOST}:${CERT_PORT} expires in ${days_left} days"
       else
-        record_check cert FAIL "could not parse certificate expiry"
+        record_check cert FAIL "${CERT_HOST}:${CERT_PORT} expires in ${days_left} days"
       fi
     else
-      record_check cert FAIL "could not read certificate expiry"
+      record_check cert FAIL "could not parse certificate expiry"
     fi
   else
-    record_check cert FAIL "certificate not readable at ${CERT_PATH}"
+    record_check cert FAIL "could not read certificate expiry from ${CERT_HOST}:${CERT_PORT} (or ${CERT_PATH})"
   fi
 fi
 
