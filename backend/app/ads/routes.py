@@ -68,6 +68,7 @@ class AdsResource(MethodView):
             country=args.get("country"),
             city=args.get("city"),
             service=args.get("service"),
+            q=args.get("q"),
             height_min=args.get("height_min"),
             height_max=args.get("height_max"),
             lang=request_lang(),

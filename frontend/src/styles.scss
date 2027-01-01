@@ -110,3 +110,22 @@ button { font: inherit; }
 .auth-card-wrap h2 { margin-top: 0; }
 .verify-banner { margin-top: 1rem; border-left: 3px solid var(--accent); }
 .verify-banner p { margin: 0.35rem 0 0.6rem; }
+
+
+/* Public listing browse links, search and pagination */
+.browse-locations { margin-bottom: 1.25rem; padding: 1rem 1.1rem; }
+.browse-locations h2 { margin: 0 0 0.6rem; font-size: 1rem; }
+.browse-location-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.browse-location-links a { display: inline-flex; align-items: center; padding: 0.4rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 0.82rem; text-decoration: none; }
+.browse-location-links a:hover { border-color: var(--accent); color: #fff; }
+.search-field { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 240px; }
+.search-field label { margin: 0; }
+.search-wrap { position: relative; flex: 1; min-width: 180px; }
+.search-wrap input { width: 100%; padding-right: 2rem; }
+.search-clear { position: absolute; top: 50%; right: 0.35rem; transform: translateY(-50%); width: 28px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 0.8rem; }
+.search-clear:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.75rem 1rem; margin-top: 1rem; }
+.pager-controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.pager-controls select { width: auto; min-height: 36px; padding: 0.35rem 0.5rem; }
+.pager-controls .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.sr-only-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }

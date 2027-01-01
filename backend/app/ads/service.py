@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import Integer, case, cast, desc, func, select, update
+from sqlalchemy import Integer, Text, case, cast, desc, func, or_, select, update
 from sqlalchemy.orm import selectinload
 
 from app.extensions import db
@@ -87,6 +87,7 @@ def get_ranked_ads(
     country: str | None = None,
     city: str | None = None,
     service: str | None = None,
+    q: str | None = None,
     height_min: int | None = None,
     height_max: int | None = None,
     lang: str = "en",
@@ -131,6 +132,17 @@ def get_ranked_ads(
     base = base.where(Model.account_status == "active")
     if service:
         base = base.where(Ad.services.contains({"tags": [service.strip().lower()]}))
+    if q and q.strip():
+        term = q.strip()
+        pattern = f"%{term.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')}%"
+        base = base.where(
+            or_(
+                Ad.title.ilike(pattern, escape="\\"),
+                Ad.description.ilike(pattern, escape="\\"),
+                cast(Ad.services["tags"], Text).ilike(pattern, escape="\\"),
+                Model.display_name.ilike(pattern, escape="\\"),
+            )
+        )
     if height_min is not None:
         base = base.where(cast(Model.physical["height_cm"].astext, Integer) >= height_min)
     if height_max is not None:

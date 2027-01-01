@@ -23,6 +23,7 @@ This is the working backlog for Luz Roja (Angular SSR + Flask + PostgreSQL + Fir
 - Admin KPI strip (`GET /api/admin/stats`) and model **Source / Referral** columns
 - Dashboard **Your ads**: **View ad**, view counts, **Copy link**, **Share**
 - Dashboard gallery lightbox/carousel (keyboard arrows + Esc)
+- Public listing search (title/description/services/model name) + paginator (25 default, 25/50/100, URL sync) + active-locations links above filters
 - Public listing/gallery blurred previews (`18+ · Click to view image`) + share buttons (WhatsApp/Telegram/copy)
 - WhatsApp contact shortcut on ad detail
 - Bilingual help pages: `/en|es/faq` (with localized `FAQPage` JSON-LD) and `/en|es/how-it-works` (model guide), linked from footer, dashboard and empty listings

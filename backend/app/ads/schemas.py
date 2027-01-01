@@ -32,6 +32,7 @@ class AdQuerySchema(Schema):
     country = fields.String(validate=validate.Regexp(r"^[A-Za-z]{2}$"))
     city = fields.String(validate=validate.Length(min=1, max=80))
     service = fields.String(validate=validate.Length(min=1, max=50))
+    q = fields.String(validate=validate.Length(min=1, max=100))
     height_min = fields.Integer(validate=validate.Range(min=100, max=250))
     height_max = fields.Integer(validate=validate.Range(min=100, max=250))
 

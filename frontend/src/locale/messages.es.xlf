@@ -2390,6 +2390,10 @@
         <source>Premium tiers appear first. Expired premium is demoted automatically.</source>
         <target>Los niveles premium aparecen primero. Los premium caducados se degradan automáticamente.</target>
       </trans-unit>
+      <trans-unit id="listings.browseLocations" datatype="html">
+        <source>Browse active locations</source>
+        <target>Explorar ubicaciones activas</target>
+      </trans-unit>
       <trans-unit id="listings.categoryTabs" datatype="html">
         <source>Category</source>
         <target>Categoría</target>
@@ -2406,6 +2410,18 @@
         <source> Trans </source>
         <target>Trans</target>
       </trans-unit>
+      <trans-unit id="filters.search" datatype="html">
+        <source>Search</source>
+        <target>Buscar</target>
+      </trans-unit>
+      <trans-unit id="filters.searchPlaceholder" datatype="html">
+        <source>Search ads or services…</source>
+        <target>Buscar anuncios o servicios…</target>
+      </trans-unit>
+      <trans-unit id="filters.clearSearch" datatype="html">
+        <source>Clear search</source>
+        <target>Borrar búsqueda</target>
+      </trans-unit>
       <trans-unit id="listings.loading" datatype="html">
         <source>Loading listings...</source>
         <target>Cargando anuncios...</target>
@@ -2413,6 +2429,14 @@
       <trans-unit id="listings.errorTitle" datatype="html">
         <source>Could not load listings.</source>
         <target>No se pudieron cargar los anuncios.</target>
+      </trans-unit>
+      <trans-unit id="listings.noSearchResults" datatype="html">
+        <source>No ads match your search.</source>
+        <target>Ningún anuncio coincide con tu búsqueda.</target>
+      </trans-unit>
+      <trans-unit id="listings.clearSearchButton" datatype="html">
+        <source>Clear search</source>
+        <target>Borrar búsqueda</target>
       </trans-unit>
       <trans-unit id="listings.emptyTitle" datatype="html">
         <source>No listings yet.</source>
@@ -2448,9 +2472,29 @@
         <source> View profile </source>
         <target>Ver perfil</target>
       </trans-unit>
-      <trans-unit id="listings.browseLocations" datatype="html">
-        <source>Browse active locations</source>
-        <target>Explorar ubicaciones activas</target>
+      <trans-unit id="listings.showing" datatype="html">
+        <source>Showing</source>
+        <target>Mostrando</target>
+      </trans-unit>
+      <trans-unit id="listings.of" datatype="html">
+        <source>of</source>
+        <target>de</target>
+      </trans-unit>
+      <trans-unit id="listings.pageSizeLabel" datatype="html">
+        <source>Page size</source>
+        <target>Elementos por página</target>
+      </trans-unit>
+      <trans-unit id="listings.prevPage" datatype="html">
+        <source>Previous</source>
+        <target>Anterior</target>
+      </trans-unit>
+      <trans-unit id="listings.page" datatype="html">
+        <source>Page</source>
+        <target>Página</target>
+      </trans-unit>
+      <trans-unit id="listings.nextPage" datatype="html">
+        <source>Next</source>
+        <target>Siguiente</target>
       </trans-unit>
       <trans-unit id="seo.listingsDescriptionTail" datatype="html">
         <source>Compare profiles, photos, services and contact details on Luz Roja. 18+ only.</source>

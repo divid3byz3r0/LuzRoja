@@ -13,6 +13,7 @@ export interface RankedAdsQuery {
   country?: string;
   city?: string;
   service?: string;
+  q?: string;
   height_min?: number;
   height_max?: number;
 }
@@ -32,6 +33,7 @@ export class AdsService {
     if (params?.country) httpParams = httpParams.set('country', params.country);
     if (params?.city) httpParams = httpParams.set('city', params.city);
     if (params?.service) httpParams = httpParams.set('service', params.service);
+    if (params?.q) httpParams = httpParams.set('q', params.q);
     if (params?.height_min !== undefined) httpParams = httpParams.set('height_min', params.height_min);
     if (params?.height_max !== undefined) httpParams = httpParams.set('height_max', params.height_max);
     return this.http.get<RankedAdsResponse>(`${this.baseUrl}/`, { params: httpParams });
