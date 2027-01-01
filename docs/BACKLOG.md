@@ -76,8 +76,8 @@ If not already applied on production:
   - [ ] Optional email notifications via SMTP/Resend/SES
   - [x] Daily Telegram digest via scheduler (pending queues + 24h referral signups); no per-photo/comment spam
 - [ ] **Video pipeline**: deferred until revenue/critical mass (Bunny Stream paid / worker CPU out of current budget); videos remain unprocessed for now
-- [ ] **Server-side photo processing (full worker)**: Pillow worker via Redis/dedicated container, server EXIF strip/re-encode/perceptual hash, prominent diagonal + corner watermark, processing status polling UI, admin queue only after processed
-- [x] **Monitoring/alerts**: uptime, disk space, backup freshness and TLS expiry via `infra/scripts/monitor.sh` + Telegram state alerts; optional external uptime/Sentry later
+- [x] **Server-side photo processing (full worker)**: Pillow worker container (DB queue), server EXIF strip/re-encode/perceptual hash, prominent diagonal + corner watermark, processing status polling UI + progress banner/failure state, admin queue only after processed (existing rows backfilled processed)
+- [x] **Monitoring/alerts**: uptime, disk space, backup freshness and TLS expiry via `infra/scripts/monitor.sh` + Telegram state alerts; includes `worker` service in compose checks; optional external uptime/Sentry later
 - [ ] **Frontend tests in CI** with headless Chromium/Playwright (local Karma now runs headlessly with Chromium; add CI workflow when repo host/CI is chosen)
 - [ ] **Referral reward workflow refinement**: admin marker/filter for rewarded referrals (rewards remain manual audited premium grants)
 - [x] **Analytics operations**: Umami Cloud configured; extra events added (`search_performed`, `listing_page_change`, `listing_filter_change`, `contact_submitted`, `premium_cta_click`); weekly review template in `docs/ANALYTICS.md`
@@ -103,4 +103,4 @@ If not already applied on production:
 ## 📌 Notes
 
 - Golden rules: ranking response contract `{ items, total, page, pageSize }` stays stable; media never proxied through API; premium only via server-side audited admin action; guest comments moderated/sanitized; no secrets in code.
-- Frontend Karma specs cannot run in the current environment (no Chrome); use build + backend pytest as current gate (61 passing at last check).
+- Frontend Karma specs run headless via Chromium (`npm test -- --watch=false`); backend pytest is 75 passing at last check.

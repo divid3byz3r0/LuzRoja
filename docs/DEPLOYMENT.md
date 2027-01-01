@@ -255,6 +255,7 @@ $COMPOSE up -d --force-recreate --no-build --remove-orphans
 
 ## 7. External services
 
+- **Media worker:** the production Compose stack includes a `worker` service using the same `luzroja-backend` image (`python -m app.media.worker`). Run `alembic upgrade head` (adds media processing columns) and recreate the stack; verify `docker compose ... logs -f worker` shows `Media worker started`. The image installs `fonts-dejavu-core` for watermark rendering. No separate frontend build needed for worker; backend image includes Pillow.
 - **Host monitoring cron:** install a 5-minute cron job:
   ```cron
   */5 * * * * /opt/luzroja/infra/scripts/monitor.sh >> /var/log/luzroja-monitor.log 2>&1

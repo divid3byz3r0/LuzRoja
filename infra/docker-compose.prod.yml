@@ -83,6 +83,21 @@ services:
     networks:
       - private
 
+  worker:
+    image: luzroja-backend:latest
+    pull_policy: never
+    restart: unless-stopped
+    env_file:
+      - ../backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-model_ads}:${POSTGRES_PASSWORD:-model_ads}@postgres:5432/${POSTGRES_DB:-model_ads}
+    command: python -m app.media.worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - private
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped

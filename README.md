@@ -184,10 +184,18 @@ cd backend
 source .venv/bin/activate
 flask --app app run --debug --port 8000
 
-# Terminal 2 — frontend
+# Terminal 2 — media worker (server-side photo processing; same venv/DB)
+cd backend
+source .venv/bin/activate
+python -m app.media.worker
+
+# Terminal 3 — frontend
 cd frontend
 npm start
 ```
+
+- Migration `f3a9c7d2b8e4` adds `media.processing_status` / `processing_error`; run `alembic upgrade head`.
+- In Docker Compose, the `worker` service runs `python -m app.media.worker` automatically.
 
 Frontend: http://localhost:4200
 Backend: http://localhost:8000/api
@@ -232,11 +240,13 @@ Future (post-traction): a payment provider may be added, but premium activation 
 - Ad detail contact reveal includes a **Message on WhatsApp** link when a phone number is present.
 - Public listings blur cover thumbnails and public ad galleries blur previews by default with an **18+ · Click to view image** overlay; clicking reveals list covers / opens the full gallery lightbox. Dashboard and admin remain unblurred.
 - Published ad detail pages have **Share on WhatsApp / Telegram / Copy link** actions with `utm_source` + `utm_medium=share` attribution.
-- Photos are processed client-side before upload: re-encoded through canvas (strips EXIF/GPS metadata), stamped with a subtle "Luz Roja" watermark, and assigned a 64-bit average-hash `perceptual_hash`. Admin **Duplicate media** panel groups identical hashes across models and allows rejecting them.
+- Photos are first resized/re-encoded to WebP in the browser for upload efficiency, then processed canonically **server-side** by the media worker (`python -m app.media.worker`, separate `worker` container): downloads raw upload from Bunny Storage, auto-orients, strips all metadata, resizes to max 2048px, re-encodes WebP, computes the server-side 64-bit perceptual hash, and applies a **prominent watermark** (repeated diagonal “Luz Roja” pattern + corner badge `Luz Roja / luzroja.vip`). Worker uploads the processed object under a new key, updates `media.url` / `perceptual_hash`, deletes the raw original, and sets `processing_status=processed`.
+- Media processing states: `processing_status` (`queued | processing | processed | failed`) + `processing_error`. Existing rows are backfilled as `processed`. New Bunny photo uploads start `queued`; videos/external URLs are `processed`. Public galleries/listings only expose `approved` + `processed` media; admin pending queue only shows processed pending items (approval of unprocessed items blocked with 400).
+- Dashboard shows processing feedback: after upload, cards display **Processing…** with spinner overlay, a persistent notice *“Processing uploaded images — this can take a few seconds; the gallery updates automatically”*, and polls `GET /api/media/mine` every 2.5s while items are `queued`/`processing`, then shows **Pending review** or **Processing failed**. Failed items can be deleted and re-uploaded.
 - Client requests a **presigned upload URL** from `POST /api/media/sign`; the API uses Bunny Storage's **S3-compatible presigned PUT** (`BUNNY_STORAGE_ZONE` as access key, `BUNNY_STORAGE_PASSWORD` as secret, `BUNNY_STORAGE_REGION` `de`/`ny`/`sg`; zone must have S3 compatibility enabled). The API never proxies media bytes.
 - Client uploads directly to Bunny, then saves metadata via `POST /api/media/` (`GET /api/media/mine` lists the model's gallery).
 - Limits enforced server-side and client-side: **12 photos**, **2 videos**, **30s max video**, 10 MB max image
-- Videos are transcoded by Bunny Stream; thumbnails generated automatically
+- Videos currently upload directly without transcoding, thumbnails or metadata stripping; the video pipeline (Bunny Stream/FFmpeg worker) is deferred until revenue allows.
 
 ## Auth
 
@@ -261,7 +271,7 @@ cd backend && pytest
 cd frontend && npm test -- --watch=false
 ```
 
-- Frontend Karma tests run headless via `frontend/karma.conf.js` (`ChromeHeadlessNoSandbox`). It auto-detects `/usr/bin/chromium` or uses `CHROME_BIN=/path/to/chromium`; no local Chrome required if Chromium is installed.
+- Backend suite currently 75 tests passing; frontend Karma tests run headless via `frontend/karma.conf.js` (`ChromeHeadlessNoSandbox`). It auto-detects `/usr/bin/chromium` or uses `CHROME_BIN=/path/to/chromium`; no local Chrome required if Chromium is installed.
 
 Minimum backend coverage: ranking contract/order, premium grant authorization, premium expiration/demotion, and comment/media validation.
 

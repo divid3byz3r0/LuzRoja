@@ -179,13 +179,14 @@ docker compose --env-file infra/.env -f infra/docker-compose.prod.yml logs -f
 - Telegram daily digest via scheduler at `TELEGRAM_DIGEST_HOUR_UTC` (default 14 UTC = 08:00 Central America/Mexico).
 - Admin notifications: optional free Telegram Bot API alerts (`app/notifications/telegram.py`; env `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_IDS`, `FRONTEND_URL`); events contact message, report, verification ready (selfie upload), ad pending review. Best-effort background delivery, HTML-escaped/truncated, never sends private docs. CLI `telegram-chat-ids` / `telegram-test`.
 - Public help pages: `/en|es/faq` (localized FAQPage JSON-LD), `/en|es/how-it-works` (model onboarding guide), and `/en|es/why-premium` (premium benefits/tiers/request flow); linked from footer, dashboard, and empty listing states; in sitemap.
-- Frontend Karma tests run headless via `karma.conf.js` (`ChromeHeadlessNoSandbox`, auto-detect `/usr/bin/chromium` or `CHROME_BIN`); `npm test -- --watch=false`.
+- Backend tests: 75 passing at last check. Frontend Karma tests run headless via `karma.conf.js` (`ChromeHeadlessNoSandbox`, auto-detect `/usr/bin/chromium` or `CHROME_BIN`); `npm test -- --watch=false`.
 - Frontend production builds inject Umami Cloud when `UMAMI_WEBSITE_ID` is configured (`UMAMI_SCRIPT_URL`, `UMAMI_DOMAINS`); custom events include sign-in, profile save, ad publish, verification, contact reveal, share, WhatsApp click, gallery open. First-touch UTM/referrer is stored client-side and sent via `X-Acquisition` into `models.acquisition`.
 - Referral codes: each model has `referral_code`; first-touch `ref` on signup resolves to `referred_by_model_id` (never self). Profile exposes `referral_signups`; admin Models shows code/referrer/signups. Referral rewards are still manual audited admin premium grants (no automatic premium activation).
 
 ## Moderation, Reporting & Legal
 
-- Gallery media is created `pending`; public listings/galleries only expose `approved` media; admin moderation actions audited.
+- Gallery media is created `pending`; public listings/galleries only expose `approved` **and** `processing_status=processed` media; admin pending queue shows processed pending only and blocks approving unprocessed rows.
+- Canonical photo processing runs in separate `worker` container (`python -m app.media.worker`, DB queue `FOR UPDATE SKIP LOCKED`): Pillow auto-orient/metadata strip/max 2048px/WebP/server pHash/prominent diagonal + corner watermark; worker uploads new processed key, updates URL/hash, deletes raw original, sets `processing_status=processed|failed`. Dashboard polls `/api/media/mine` while queued/processing and shows progress/failure UI. Client still resizes/WebP for upload; client watermark removed. Videos remain unprocessed (deferred).
 - Guests can create reports for ads/comments via rate-limited public endpoint; admin queue resolves/dismisses with audit.
 - Comment sanitization uses `bleach` (no HTML tags); rate limits via Flask-Limiter (`RATELIMIT_STORAGE_URI`, Redis in production). `ProxyFix` trusts one Nginx hop; Nginx sets `X-Forwarded-For $remote_addr`; authenticated write limits key by model id, public limits by real client IP.
 - Legal pages live at `/legal/{terms,privacy,dmca}`; compliance template in `docs/COMPLIANCE.md` (not legal advice).

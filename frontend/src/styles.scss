@@ -129,3 +129,13 @@ button { font: inherit; }
 .pager-controls select { width: auto; min-height: 36px; padding: 0.35rem 0.5rem; }
 .pager-controls .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .sr-only-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+
+/* Media processing progress indicators */
+.processing-note { display: flex; align-items: center; gap: 0.55rem; margin: 0.5rem 0 0.25rem; padding: 0.55rem 0.7rem; border: 1px solid rgba(215,38,45,0.45); border-left: 3px solid var(--accent); border-radius: 4px; background: rgba(215,38,45,0.08); color: var(--text); font-size: 0.84rem; }
+.inline-spinner { width: 16px; height: 16px; flex: 0 0 auto; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); border-top-color: #fff; animation: mediaspin 0.8s linear infinite; }
+@keyframes mediaspin { to { transform: rotate(360deg); } }
+.media-status.processing { color: #fff; border-color: rgba(215,38,45,0.7); background: rgba(215,38,45,0.55); }
+.media-status.failed { color: #ff8a8a; border-color: rgba(255,138,138,0.6); background: rgba(120,20,20,0.75); }
+.media-processing-overlay { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; background: rgba(5,5,5,0.35); pointer-events: none; }
+.media-processing-overlay .inline-spinner { width: 28px; height: 28px; border-width: 3px; }

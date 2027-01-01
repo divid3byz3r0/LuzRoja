@@ -33,7 +33,12 @@ def cover_image_url(ad: Ad) -> str | None:
     model = getattr(ad, "model", None)
     if not model or getattr(model, "account_status", "active") != "active":
         return None
-    media = [m for m in (getattr(model, "media", None) or []) if getattr(m, "status", "approved") == "approved"]
+    media = [
+        m
+        for m in (getattr(model, "media", None) or [])
+        if getattr(m, "status", "approved") == "approved"
+        and getattr(m, "processing_status", "processed") == "processed"
+    ]
     photos = sorted((m for m in media if m.type == "photo"), key=lambda m: (m.position or 0))
     if photos:
         return photos[0].url

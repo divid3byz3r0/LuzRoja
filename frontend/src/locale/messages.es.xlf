@@ -1264,6 +1264,10 @@
         <source>Verify your email address before uploading media.</source>
         <target>Verifica tu correo electrónico antes de subir medios.</target>
       </trans-unit>
+      <trans-unit id="media.processingBanner" datatype="html">
+        <source>Processing uploaded images — this can take a few seconds. The gallery updates automatically.</source>
+        <target>Procesando las imágenes subidas — esto puede tardar unos segundos. La galería se actualizará automáticamente.</target>
+      </trans-unit>
       <trans-unit id="media.none" datatype="html">
         <source>No media uploaded yet.</source>
         <target>Aún no se ha subido contenido multimedia.</target>
@@ -1271,6 +1275,14 @@
       <trans-unit id="gallery.open" datatype="html">
         <source>View larger</source>
         <target>Ver más grande</target>
+      </trans-unit>
+      <trans-unit id="media.processingStatus" datatype="html">
+        <source>Processing…</source>
+        <target>Procesando…</target>
+      </trans-unit>
+      <trans-unit id="media.processingFailed" datatype="html">
+        <source>Processing failed</source>
+        <target>Error al procesar</target>
       </trans-unit>
       <trans-unit id="media.deleteAria" datatype="html">
         <source>Delete media</source>
@@ -1498,6 +1510,14 @@
         <source>Could not delete ad.</source>
         <target>No se pudo eliminar el anuncio.</target>
       </trans-unit>
+      <trans-unit id="media.processingFailedNotice" datatype="html">
+        <source>Some images could not be processed. Delete them and try again.</source>
+        <target>Algunas imágenes no se pudieron procesar. Elimínalas e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="media.processingComplete" datatype="html">
+        <source>Images processed and pending review.</source>
+        <target>Imágenes procesadas y pendientes de revisión.</target>
+      </trans-unit>
       <trans-unit id="media.limitError" datatype="html">
         <source>You can only have up to 12 photos and 2 videos in your gallery.</source>
         <target>Solo puedes tener hasta 12 fotos y 2 videos en tu galería.</target>
@@ -1521,6 +1541,10 @@
       <trans-unit id="media.uploadError" datatype="html">
         <source>Could not upload media. Check the file and storage configuration.</source>
         <target>No se pudo subir el contenido multimedia. Comprueba el archivo y la configuración de almacenamiento.</target>
+      </trans-unit>
+      <trans-unit id="media.uploadedProcessing" datatype="html">
+        <source>Media uploaded — processing images now. This may take a few seconds; the gallery updates automatically.</source>
+        <target>Medios subidos — procesando imágenes ahora. Puede tardar unos segundos; la galería se actualizará automáticamente.</target>
       </trans-unit>
       <trans-unit id="media.uploadedPending" datatype="html">
         <source>Media uploaded for review. It will appear publicly after approval.</source>

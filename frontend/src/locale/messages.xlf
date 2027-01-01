@@ -978,7 +978,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">134</context>
+          <context context-type="linenumber">136</context>
         </context-group>
       </trans-unit>
       <trans-unit id="tier.gold" datatype="html">
@@ -993,7 +993,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">135</context>
+          <context context-type="linenumber">137</context>
         </context-group>
       </trans-unit>
       <trans-unit id="tier.platinum" datatype="html">
@@ -1008,7 +1008,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">136</context>
+          <context context-type="linenumber">138</context>
         </context-group>
       </trans-unit>
       <trans-unit id="admin.days7" datatype="html">
@@ -1146,7 +1146,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">32,33</context>
+          <context context-type="linenumber">33,34</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.categoryVerification" datatype="html">
@@ -1157,7 +1157,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">33,34</context>
+          <context context-type="linenumber">34,35</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.categoryReport" datatype="html">
@@ -1168,7 +1168,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">34,35</context>
+          <context context-type="linenumber">35,36</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.categorySupport" datatype="html">
@@ -1179,7 +1179,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">35,36</context>
+          <context context-type="linenumber">36,37</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.categoryOther" datatype="html">
@@ -1190,7 +1190,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">36,39</context>
+          <context context-type="linenumber">37,40</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contactStatus.new" datatype="html">
@@ -1533,7 +1533,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">122</context>
+          <context context-type="linenumber">124</context>
         </context-group>
       </trans-unit>
       <trans-unit id="route.whyPremium" datatype="html">
@@ -1544,7 +1544,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">159</context>
+          <context context-type="linenumber">165</context>
         </context-group>
       </trans-unit>
       <trans-unit id="route.faq" datatype="html">
@@ -2391,7 +2391,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">782</context>
+          <context context-type="linenumber">802</context>
         </context-group>
       </trans-unit>
       <trans-unit id="verification.submitting" datatype="html">
@@ -2465,284 +2465,305 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1071</context>
+          <context context-type="linenumber">1123</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="media.processingBanner" datatype="html">
+        <source>Processing uploaded images — this can take a few seconds. The gallery updates automatically.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
+          <context context-type="linenumber">304,306</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.none" datatype="html">
         <source>No media uploaded yet.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">302,303</context>
+          <context context-type="linenumber">308,309</context>
         </context-group>
       </trans-unit>
       <trans-unit id="gallery.open" datatype="html">
         <source>View larger</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">307</context>
+          <context context-type="linenumber">313</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="media.processingStatus" datatype="html">
+        <source>Processing…</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
+          <context context-type="linenumber">321,322</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="media.processingFailed" datatype="html">
+        <source>Processing failed</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
+          <context context-type="linenumber">324,325</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.deleteAria" datatype="html">
         <source>Delete media</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">315</context>
+          <context context-type="linenumber">328</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.editAd" datatype="html">
         <source>Edit ad</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">322</context>
+          <context context-type="linenumber">335</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.createAd" datatype="html">
         <source>Create ad</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">322,323</context>
+          <context context-type="linenumber">335,336</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.title" datatype="html">
         <source>Title</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">324,325</context>
+          <context context-type="linenumber">337,338</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.titlePlaceholder" datatype="html">
         <source>e.g. Elegant companion</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">325</context>
+          <context context-type="linenumber">338</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.titleError" datatype="html">
         <source>Title must be at least 3 characters.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">327,330</context>
+          <context context-type="linenumber">340,343</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.description" datatype="html">
         <source>Description</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">330,331</context>
+          <context context-type="linenumber">343,344</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.descriptionError" datatype="html">
         <source>Description must be 5000 characters or fewer.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">333,336</context>
+          <context context-type="linenumber">346,349</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.services" datatype="html">
         <source>Services (comma-separated)</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">336,337</context>
+          <context context-type="linenumber">349,350</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.servicesPlaceholder" datatype="html">
         <source>e.g. massage, dinner, travel</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">337</context>
+          <context context-type="linenumber">350</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.country" datatype="html">
         <source>Country</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">341,342</context>
+          <context context-type="linenumber">354,355</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.selectCountry" datatype="html">
         <source>Select country</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">343,344</context>
+          <context context-type="linenumber">356,357</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.city" datatype="html">
         <source>City</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">350,351</context>
+          <context context-type="linenumber">363,364</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.selectCity" datatype="html">
         <source>Select city</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">352,353</context>
+          <context context-type="linenumber">365,366</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.status" datatype="html">
         <source>Status</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">360,361</context>
+          <context context-type="linenumber">373,374</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.statusDraft" datatype="html">
         <source>Draft</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">362,363</context>
+          <context context-type="linenumber">375,376</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.statusPublished" datatype="html">
         <source>Published</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">363,364</context>
+          <context context-type="linenumber">376,377</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.statusPaused" datatype="html">
         <source>Paused</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">364,365</context>
+          <context context-type="linenumber">377,378</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.statusExpired" datatype="html">
         <source>Expired</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">365,366</context>
+          <context context-type="linenumber">378,379</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.statusArchived" datatype="html">
         <source>Archived</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">366,368</context>
+          <context context-type="linenumber">379,381</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.reviewNote" datatype="html">
         <source>Unverified accounts: published ads go to review before appearing publicly.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">368,370</context>
+          <context context-type="linenumber">381,383</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.saving" datatype="html">
         <source>Saving...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">377</context>
+          <context context-type="linenumber">390</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.saveChanges" datatype="html">
         <source>Save changes</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">377</context>
+          <context context-type="linenumber">390</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.createAdButton" datatype="html">
         <source>Create ad</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">377,378</context>
+          <context context-type="linenumber">390,391</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.cancel" datatype="html">
         <source>Cancel</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">379,380</context>
+          <context context-type="linenumber">392,393</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.yourAds" datatype="html">
         <source>Your ads</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">385,386</context>
+          <context context-type="linenumber">398,399</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.loadingAds" datatype="html">
         <source>Loading your ads...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">387,388</context>
+          <context context-type="linenumber">400,401</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.noAds" datatype="html">
         <source>No ads yet. Create your first listing below.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">391,393</context>
+          <context context-type="linenumber">404,406</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.viewsLabel" datatype="html">
         <source>views</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">402,403</context>
+          <context context-type="linenumber">415,416</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.expires" datatype="html">
         <source>expires <x id="INTERPOLATION" equiv-text="{{ ad.premium_expires_at | date: &apos;mediumDate&apos; }}"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">408,409</context>
+          <context context-type="linenumber">421,422</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">411,412</context>
+          <context context-type="linenumber">424,425</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.viewAd" datatype="html">
         <source>View ad</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">413,414</context>
+          <context context-type="linenumber">426,427</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.linkCopied" datatype="html">
         <source>Link copied</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">415</context>
+          <context context-type="linenumber">428</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.copyLink" datatype="html">
         <source>Copy link</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">415,416</context>
+          <context context-type="linenumber">428,429</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.shareAd" datatype="html">
         <source>Share</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">417,418</context>
+          <context context-type="linenumber">430,431</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.edit" datatype="html">
         <source>Edit</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">418,419</context>
+          <context context-type="linenumber">431,432</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.delete" datatype="html">
         <source>Delete</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">419,420</context>
+          <context context-type="linenumber">432,433</context>
         </context-group>
       </trans-unit>
       <trans-unit id="gallery.viewer" datatype="html">
         <source>Gallery viewer</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">439</context>
+          <context context-type="linenumber">452</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/ad-detail/ad-detail-page.component.ts</context>
@@ -2753,7 +2774,7 @@
         <source>Close gallery</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">441</context>
+          <context context-type="linenumber">454</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/ad-detail/ad-detail-page.component.ts</context>
@@ -2764,7 +2785,7 @@
         <source>Previous media</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">444</context>
+          <context context-type="linenumber">457</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/ad-detail/ad-detail-page.component.ts</context>
@@ -2775,7 +2796,7 @@
         <source>Next media</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">450</context>
+          <context context-type="linenumber">463</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/ad-detail/ad-detail-page.component.ts</context>
@@ -2786,231 +2807,252 @@
         <source>Uploading verification document, please wait...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">603</context>
+          <context context-type="linenumber">622</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.uploadingOverlay" datatype="html">
         <source>Uploading media, please wait...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">606</context>
+          <context context-type="linenumber">625</context>
         </context-group>
       </trans-unit>
       <trans-unit id="seo.dashboardDescription" datatype="html">
         <source>Manage your Luz Roja profile, gallery, verification and ads.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">619</context>
+          <context context-type="linenumber">639</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.loadAdsError" datatype="html">
         <source>Could not load your ads.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">669</context>
+          <context context-type="linenumber">689</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.profileSaved" datatype="html">
         <source>Profile saved.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">727</context>
+          <context context-type="linenumber">747</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.profileSaveError" datatype="html">
         <source>Could not save profile.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">730</context>
+          <context context-type="linenumber">750</context>
         </context-group>
       </trans-unit>
       <trans-unit id="verification.invalidImage" datatype="html">
         <source>Please select an image file.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">744</context>
+          <context context-type="linenumber">764</context>
         </context-group>
       </trans-unit>
       <trans-unit id="verification.fileTooLarge" datatype="html">
         <source>Image must be 10 MB or smaller.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">748</context>
+          <context context-type="linenumber">768</context>
         </context-group>
       </trans-unit>
       <trans-unit id="verification.idUploadedOk" datatype="html">
         <source>ID document uploaded.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">765</context>
+          <context context-type="linenumber">785</context>
         </context-group>
       </trans-unit>
       <trans-unit id="verification.selfieUploadedOk" datatype="html">
         <source>Photo with code uploaded.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">766</context>
+          <context context-type="linenumber">786</context>
         </context-group>
       </trans-unit>
       <trans-unit id="verification.storageNotConfigured" datatype="html">
         <source>Private verification storage is not configured.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">772</context>
+          <context context-type="linenumber">792</context>
         </context-group>
       </trans-unit>
       <trans-unit id="verification.uploadError" datatype="html">
         <source>Could not upload verification document. Check the file and storage configuration.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">773</context>
+          <context context-type="linenumber">793</context>
         </context-group>
       </trans-unit>
       <trans-unit id="verification.createError" datatype="html">
         <source>Could not create verification request.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">796</context>
+          <context context-type="linenumber">816</context>
         </context-group>
       </trans-unit>
       <trans-unit id="referral.shareText" datatype="html">
         <source>Join me on Luz Roja — create your profile and publish your ad.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">871</context>
+          <context context-type="linenumber">891</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.deleteConfirm" datatype="html">
         <source>Delete this ad? This cannot be undone.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">900</context>
+          <context context-type="linenumber">924</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.deleteError" datatype="html">
         <source>Could not delete ad.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">908</context>
+          <context context-type="linenumber">932</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="media.processingFailedNotice" datatype="html">
+        <source>Some images could not be processed. Delete them and try again.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
+          <context context-type="linenumber">1004</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="media.processingComplete" datatype="html">
+        <source>Images processed and pending review.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
+          <context context-type="linenumber">1006</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.limitError" datatype="html">
         <source>You can only have up to 12 photos and 2 videos in your gallery.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1082</context>
+          <context context-type="linenumber">1134</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.photoTooLarge" datatype="html">
         <source>Each photo must be 10 MB or smaller.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1127</context>
+          <context context-type="linenumber">1183</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.videoTooLong" datatype="html">
         <source>Videos must be 30 seconds or shorter.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1129</context>
+          <context context-type="linenumber">1185</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.invalidType" datatype="html">
         <source>Invalid file type.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1131</context>
+          <context context-type="linenumber">1187</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.durationError" datatype="html">
         <source>Could not read video duration.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1133</context>
+          <context context-type="linenumber">1189</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.uploadError" datatype="html">
         <source>Could not upload media. Check the file and storage configuration.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1135</context>
+          <context context-type="linenumber">1191</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="media.uploadedProcessing" datatype="html">
+        <source>Media uploaded — processing images now. This may take a few seconds; the gallery updates automatically.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
+          <context context-type="linenumber">1200</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.uploadedPending" datatype="html">
         <source>Media uploaded for review. It will appear publicly after approval.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1142</context>
+          <context context-type="linenumber">1201</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.deleted" datatype="html">
         <source>Media deleted.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1198</context>
+          <context context-type="linenumber">1258</context>
         </context-group>
       </trans-unit>
       <trans-unit id="media.deleteError" datatype="html">
         <source>Could not delete media.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1200</context>
+          <context context-type="linenumber">1260</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.emailVerificationRequired" datatype="html">
         <source>Verify your email address before publishing an ad.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1211</context>
+          <context context-type="linenumber">1271</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.locationRequired" datatype="html">
         <source>Country and city are required to publish an ad.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1215</context>
+          <context context-type="linenumber">1275</context>
         </context-group>
       </trans-unit>
       <trans-unit id="form.contactRequiredToPublish" datatype="html">
         <source>Add a phone number in your profile before publishing an ad.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1220</context>
+          <context context-type="linenumber">1280</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.adReviewSubmitted" datatype="html">
         <source>Ad submitted for review.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1247</context>
+          <context context-type="linenumber">1307</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.adUpdated" datatype="html">
         <source>Ad updated.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1249</context>
+          <context context-type="linenumber">1309</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.adCreated" datatype="html">
         <source>Ad created.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1250</context>
+          <context context-type="linenumber">1310</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.updateAdError" datatype="html">
         <source>Could not update ad. Check your session and try again.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1263</context>
+          <context context-type="linenumber">1323</context>
         </context-group>
       </trans-unit>
       <trans-unit id="dashboard.createAdError" datatype="html">
         <source>Could not create ad. Check your session and try again.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard-page.component.ts</context>
-          <context context-type="linenumber">1264</context>
+          <context context-type="linenumber">1324</context>
         </context-group>
       </trans-unit>
       <trans-unit id="adDetail.back" datatype="html">
@@ -3520,140 +3562,140 @@
         <source>Contact</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">17,18</context>
+          <context context-type="linenumber">18,19</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.title" datatype="html">
         <source>Contact us</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">18,19</context>
+          <context context-type="linenumber">19,20</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.lead" datatype="html">
         <source> Questions about premium listings, verification, reports, or the platform? Send us a message or email us directly. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">20,23</context>
+          <context context-type="linenumber">21,24</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.formTitle" datatype="html">
         <source>Send a message</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">25,27</context>
+          <context context-type="linenumber">26,28</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.sent" datatype="html">
         <source>Message sent. We&apos;ll get back to you soon.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">27,29</context>
+          <context context-type="linenumber">28,30</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.category" datatype="html">
         <source>Category</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">30,31</context>
+          <context context-type="linenumber">31,32</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.name" datatype="html">
         <source>Your name</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">39,40</context>
+          <context context-type="linenumber">40,41</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.nameError" datatype="html">
         <source>Name must be 2–120 characters.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">42,45</context>
+          <context context-type="linenumber">43,46</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.email" datatype="html">
         <source>Your email</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">45,46</context>
+          <context context-type="linenumber">46,47</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.emailError" datatype="html">
         <source>Enter a valid email address.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">48,51</context>
+          <context context-type="linenumber">49,52</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.message" datatype="html">
         <source>Message</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">51,52</context>
+          <context context-type="linenumber">52,53</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.messageError" datatype="html">
         <source>Message must be at least 5 characters.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">54,57</context>
+          <context context-type="linenumber">55,58</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.sending" datatype="html">
         <source>Sending...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">61</context>
+          <context context-type="linenumber">62</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.submit" datatype="html">
         <source>Send message</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">61,62</context>
+          <context context-type="linenumber">62,63</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.directTitle" datatype="html">
         <source>Email us directly</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">67,68</context>
+          <context context-type="linenumber">68,69</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.directBody" datatype="html">
         <source> You can also write to us directly at: </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">69,71</context>
+          <context context-type="linenumber">70,72</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.legalNote" datatype="html">
         <source> For legal, privacy, and DMCA matters, see the legal pages in the footer. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">73,75</context>
+          <context context-type="linenumber">74,76</context>
         </context-group>
       </trans-unit>
       <trans-unit id="seo.contactDescription" datatype="html">
         <source>Contact the Luz Roja platform administration for premium listings, verification, reports, or support.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">123</context>
+          <context context-type="linenumber">125</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.rateLimited" datatype="html">
         <source>Too many messages. Please try again in a few minutes.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">146</context>
+          <context context-type="linenumber">150</context>
         </context-group>
       </trans-unit>
       <trans-unit id="contact.error" datatype="html">
         <source>Could not send your message. Please try again or email us directly.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/contact/contact-page.component.ts</context>
-          <context context-type="linenumber">147</context>
+          <context context-type="linenumber">151</context>
         </context-group>
       </trans-unit>
       <trans-unit id="faq.eyebrow" datatype="html">
@@ -3930,7 +3972,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">75,76</context>
+          <context context-type="linenumber">76,77</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/auth-panel/auth-panel.component.ts</context>
@@ -4682,14 +4724,14 @@
         <source>Compare profiles, photos, services and contact details on Luz Roja. 18+ only.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/listings/listings-page.component.ts</context>
-          <context context-type="linenumber">359</context>
+          <context context-type="linenumber">343</context>
         </context-group>
       </trans-unit>
       <trans-unit id="listings.loadError" datatype="html">
         <source>The API may be offline. Please try again shortly.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/listings/listings-page.component.ts</context>
-          <context context-type="linenumber">558</context>
+          <context context-type="linenumber">555</context>
         </context-group>
       </trans-unit>
       <trans-unit id="login.eyebrow" datatype="html">
@@ -4724,196 +4766,196 @@
         <source>Premium</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">29,30</context>
+          <context context-type="linenumber">30,31</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.title" datatype="html">
         <source>Why Premium?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">30,31</context>
+          <context context-type="linenumber">31,32</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.lead" datatype="html">
         <source> Premium ads get higher visibility on Luz Roja. Activation is manual and audited by our admin team — no automatic payment gateway yet. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">32,35</context>
+          <context context-type="linenumber">33,36</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.tiersTitle" datatype="html">
         <source>Premium tiers</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">45,46</context>
+          <context context-type="linenumber">46,47</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.tiersLead" datatype="html">
         <source> Choose a tier and duration when contacting the admin. Tier weight determines how high your ad ranks above free ads. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">47,49</context>
+          <context context-type="linenumber">48,50</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.durations" datatype="html">
         <source> Durations available: 7, 15 or 30 days. If your ad already has active premium, the new grant extends from its current expiry date. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">59,61</context>
+          <context context-type="linenumber">60,62</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.howTitle" datatype="html">
         <source>How to request premium</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">64,66</context>
+          <context context-type="linenumber">65,67</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.contactCta" datatype="html">
         <source>Contact admin for premium</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">74,75</context>
+          <context context-type="linenumber">75,76</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.faqCta" datatype="html">
         <source>Read FAQ</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">76,78</context>
+          <context context-type="linenumber">77,79</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.note" datatype="html">
         <source> Premium grants are performed only by platform administrators after off-platform proof verification and are recorded in the admin audit log. Ads must still follow moderation rules and can be rejected or removed if they violate them. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">81,83</context>
+          <context context-type="linenumber">82,84</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.b1Title" datatype="html">
         <source>Higher ranking</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">113</context>
+          <context context-type="linenumber">115</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.b1Body" datatype="html">
         <source>Premium ads appear above free ads in category and city listings. Ranking weights tier first (Platinum &gt; Gold &gt; Silver &gt; Free), then remaining premium time, engagement and freshness.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">114</context>
+          <context context-type="linenumber">116</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.b2Title" datatype="html">
         <source>More visibility</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">118</context>
+          <context context-type="linenumber">120</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.b2Body" datatype="html">
         <source>Your ad shows its premium tier badge in listings and on the ad page, making it easier for clients to notice among free profiles.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">119</context>
+          <context context-type="linenumber">121</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.b3Title" datatype="html">
         <source>No 3-day free expiry while premium</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">123</context>
+          <context context-type="linenumber">125</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.b3Body" datatype="html">
         <source>Free ads expire after 3 days. Premium clears the free expiry for the granted period; when premium ends, the ad starts a fresh 3-day free window.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">124</context>
+          <context context-type="linenumber">126</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.b4Title" datatype="html">
         <source>Manual, audited activation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">128</context>
+          <context context-type="linenumber">130</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.b4Body" datatype="html">
         <source>Premium is never activated from the frontend. An admin verifies off-platform proof and grants the tier manually; every grant is recorded in the audit log.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">129</context>
+          <context context-type="linenumber">131</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.silverNote" datatype="html">
         <source>Entry premium visibility</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">134</context>
+          <context context-type="linenumber">136</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.goldNote" datatype="html">
         <source>Strong premium visibility</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">135</context>
+          <context context-type="linenumber">137</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.platinumNote" datatype="html">
         <source>Maximum premium visibility</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">136</context>
+          <context context-type="linenumber">138</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.s1Title" datatype="html">
         <source>1. Publish your ad</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">142</context>
+          <context context-type="linenumber">144</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.s1Body" datatype="html">
         <source>Create and publish your ad from My Profile. Unverified accounts go to review first; verified accounts publish directly.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">143</context>
+          <context context-type="linenumber">145</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.s2Title" datatype="html">
         <source>2. Contact the admin</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">147</context>
+          <context context-type="linenumber">149</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.s2Body" datatype="html">
         <source>Use the contact form (category Premium) or write to soporte@luzroja.vip. Tell us the ad, tier (Silver/Gold/Platinum) and duration (7/15/30 days) and include your proof reference.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">148</context>
+          <context context-type="linenumber">150</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.s3Title" datatype="html">
         <source>3. Admin verifies and grants</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">152</context>
+          <context context-type="linenumber">154</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPage.s3Body" datatype="html">
         <source>After verifying the proof off-platform, an admin activates premium manually and records the grant. If the ad already has active premium, the new period extends from its current expiry.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">153</context>
+          <context context-type="linenumber">155</context>
         </context-group>
       </trans-unit>
       <trans-unit id="seo.whyPremiumDescription" datatype="html">
         <source>Why upgrade to premium on Luz Roja: higher ranking, more visibility, longer runway and manual audited activation.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/why-premium/why-premium-page.component.ts</context>
-          <context context-type="linenumber">160</context>
+          <context context-type="linenumber">166</context>
         </context-group>
       </trans-unit>
       <trans-unit id="auth.emailLinkCompleteTitle" datatype="html">

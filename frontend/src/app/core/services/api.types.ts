@@ -173,6 +173,8 @@ export interface AdminStats {
   new_contact_messages: number;
 }
 
+export type MediaProcessingStatus = 'queued' | 'processing' | 'processed' | 'failed';
+
 export interface MediaItem {
   id: string;
   model_id: string;
@@ -181,6 +183,8 @@ export interface MediaItem {
   thumbnail_url: string | null;
   position: number;
   status: MediaStatus;
+  processing_status: MediaProcessingStatus;
+  processing_error: string | null;
   created_at: string;
 }
 

@@ -33,6 +33,8 @@ class MediaSchema(Schema):
     thumbnail_url = fields.String(allow_none=True)
     position = fields.Integer()
     status = fields.String()
+    processing_status = fields.String()
+    processing_error = fields.String(allow_none=True)
     created_at = fields.DateTime()
 
 

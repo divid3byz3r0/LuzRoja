@@ -26,7 +26,7 @@ CERT_WARN_DAYS="${CERT_WARN_DAYS:-14}"
 CERT_CHECK_ENABLED="${CERT_CHECK_ENABLED:-1}"
 ALERT_REMINDER_SECONDS="${ALERT_REMINDER_SECONDS:-21600}"
 MODE="${1:-}"
-REQUIRED_SERVICES=(frontend backend scheduler postgres redis)
+REQUIRED_SERVICES=(frontend backend scheduler worker postgres redis)
 
 COMPOSE=(docker compose --env-file "${COMPOSE_ENV_FILE}" -f "${COMPOSE_FILE}")
 

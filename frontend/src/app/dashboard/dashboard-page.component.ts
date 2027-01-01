@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, HostListener, LOCALE_ID, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, LOCALE_ID, computed, effect, inject, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -298,6 +298,12 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
             @if (mediaOk()) {
               <p class="ok-text">{{ mediaOk() }}</p>
             }
+            @if (hasProcessingMedia()) {
+              <p class="processing-note" role="status" aria-live="polite">
+                <span class="inline-spinner" aria-hidden="true"></span>
+                <span i18n="@@media.processingBanner">Processing uploaded images — this can take a few seconds. The gallery updates automatically.</span>
+              </p>
+            }
             @if (media().length === 0) {
               <p class="muted" i18n="@@media.none">No media uploaded yet.</p>
             } @else {
@@ -311,7 +317,14 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
                         <video [src]="item.url" [poster]="item.thumbnail_url || undefined" preload="metadata"></video>
                       }
                     </button>
-                    <span class="media-status" [class.approved]="item.status === 'approved'" [class.rejected]="item.status === 'rejected'">{{ labels.mediaStatus(item.status) }}</span>
+                    @if (item.processing_status === 'queued' || item.processing_status === 'processing') {
+                      <span class="media-status processing" i18n="@@media.processingStatus">Processing…</span>
+                      <span class="media-processing-overlay" aria-hidden="true"><span class="inline-spinner"></span></span>
+                    } @else if (item.processing_status === 'failed') {
+                      <span class="media-status failed" [title]="item.processing_error || ''" i18n="@@media.processingFailed">Processing failed</span>
+                    } @else {
+                      <span class="media-status" [class.approved]="item.status === 'approved'" [class.rejected]="item.status === 'rejected'">{{ labels.mediaStatus(item.status) }}</span>
+                    }
                     <button type="button" class="media-delete" (click)="deleteMedia(item)" aria-label="Delete media" i18n-aria-label="@@media.deleteAria">✕</button>
                   </figure>
                 }
@@ -545,6 +558,7 @@ export class DashboardPageComponent {
   private readonly analytics = inject(AnalyticsService);
   private readonly locale = inject(LOCALE_ID);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
   readonly labels = inject(LabelsService);
 
   readonly ads = signal<Ad[]>([]);
@@ -573,6 +587,8 @@ export class DashboardPageComponent {
   readonly mediaOk = signal<string | null>(null);
   readonly copiedAdId = signal<string | null>(null);
   readonly referralCopied = signal(false);
+  private mediaPollTimer: number | null = null;
+  private mediaPollInFlight = false;
   readonly selectedCountryCode = signal<string>('');
 
   readonly adForm = this.fb.group({
@@ -595,6 +611,9 @@ export class DashboardPageComponent {
 
   readonly photos = computed(() => this.media().filter((m) => m.type === 'photo'));
   readonly videos = computed(() => this.media().filter((m) => m.type === 'video'));
+  readonly hasProcessingMedia = computed(() =>
+    this.media().some((m) => m.processing_status === 'queued' || m.processing_status === 'processing')
+  );
   readonly activeVerification = computed(() => this.verificationRequests().find((r) => r.status === 'pending') ?? null);
   readonly latestVerification = computed(() => this.verificationRequests()[0] ?? null);
   readonly currentMedia = computed(() => this.media()[this.lightboxIndex()] ?? null);
@@ -615,6 +634,7 @@ export class DashboardPageComponent {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.stopMediaPolling());
     this.seo.setPage({
       description: $localize`:@@seo.dashboardDescription:Manage your Luz Roja profile, gallery, verification and ads.`,
       robots: 'noindex,nofollow',
@@ -949,8 +969,48 @@ export class DashboardPageComponent {
 
   private loadMedia(): void {
     this.mediaService.listMine().subscribe({
-      next: (items) => this.media.set(items),
+      next: (items) => {
+        this.media.set(items);
+        this.syncMediaPolling();
+      },
       error: () => this.media.set([]),
+    });
+  }
+
+  private syncMediaPolling(): void {
+    if (this.hasProcessingMedia() && !this.mediaPollTimer && typeof window !== 'undefined') {
+      this.mediaPollTimer = window.setInterval(() => this.pollMediaProcessing(), 2500);
+    } else if (!this.hasProcessingMedia()) {
+      this.stopMediaPolling();
+    }
+  }
+
+  private stopMediaPolling(): void {
+    if (this.mediaPollTimer) {
+      window.clearInterval(this.mediaPollTimer);
+      this.mediaPollTimer = null;
+    }
+  }
+
+  private pollMediaProcessing(): void {
+    if (this.mediaPollInFlight) return;
+    this.mediaPollInFlight = true;
+    this.mediaService.listMine().subscribe({
+      next: (items) => {
+        this.mediaPollInFlight = false;
+        this.media.set(items);
+        if (!this.hasProcessingMedia()) {
+          if (items.some((m) => m.processing_status === 'failed')) {
+            this.mediaError.set($localize`:@@media.processingFailedNotice:Some images could not be processed. Delete them and try again.`);
+          } else {
+            this.mediaOk.set($localize`:@@media.processingComplete:Images processed and pending review.`);
+          }
+        }
+        this.syncMediaPolling();
+      },
+      error: () => {
+        this.mediaPollInFlight = false;
+      },
     });
   }
 
@@ -1047,18 +1107,6 @@ export class DashboardPageComponent {
     // Re-encoding through canvas strips EXIF/GPS metadata from the uploaded image.
     ctx.drawImage(img, 0, 0, width, height);
 
-    // Subtle brand watermark in the bottom-right corner.
-    const fontSize = Math.max(14, Math.round(width * 0.028));
-    const margin = Math.max(10, Math.round(width * 0.025));
-    ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.lineWidth = Math.max(2, fontSize * 0.14);
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-    ctx.strokeText('Luz Roja', width - margin, height - margin);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillText('Luz Roja', width - margin, height - margin);
-
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((result) => (result ? resolve(result) : reject(new Error('PROCESS_FAILED'))), 'image/webp', 0.88);
     });
@@ -1089,6 +1137,7 @@ export class DashboardPageComponent {
     }
 
     let uploaded = 0;
+    let processingQueued = 0;
     let errorMessage: string | null = null;
 
     for (const sourceFile of files) {
@@ -1121,10 +1170,13 @@ export class DashboardPageComponent {
           })
         );
         await firstValueFrom(this.mediaService.uploadToSignedUrl(signed, uploadFile));
-        await firstValueFrom(
+        const created = await firstValueFrom(
           this.mediaService.create({ type, url: signed.public_url, perceptual_hash: perceptualHash })
         );
         uploaded++;
+        if (created.processing_status === 'queued' || created.processing_status === 'processing') {
+          processingQueued++;
+        }
       } catch (err) {
         const code = err instanceof Error ? err.message : '';
         if (code === 'PHOTO_TOO_LARGE') {
@@ -1143,7 +1195,11 @@ export class DashboardPageComponent {
 
     this.mediaUploading.set(false);
     if (uploaded > 0) {
-      this.mediaOk.set($localize`:@@media.uploadedPending:Media uploaded for review. It will appear publicly after approval.`);
+      this.mediaOk.set(
+        processingQueued > 0
+          ? $localize`:@@media.uploadedProcessing:Media uploaded — processing images now. This may take a few seconds; the gallery updates automatically.`
+          : $localize`:@@media.uploadedPending:Media uploaded for review. It will appear publicly after approval.`
+      );
       this.analytics.track('media_uploaded', { type, count: uploaded });
       this.loadMedia();
     }

@@ -162,7 +162,7 @@ def notify_daily_digest() -> None:
         return int(db.session.scalar(db.select(func.count()).select_from(model).where(*conditions)) or 0)
 
     pending_ads = count(Ad, Ad.status == "pending_review")
-    pending_media = count(Media, Media.status == "pending")
+    pending_media = count(Media, Media.status == "pending", Media.processing_status == "processed")
     pending_comments = count(Comment, Comment.status == "pending")
     pending_verifications = count(VerificationRequest, VerificationRequest.status == "pending")
     open_reports = count(Report, Report.status == "open")

@@ -7,7 +7,7 @@ from werkzeug.exceptions import BadRequest, Forbidden, NotFound, ServiceUnavaila
 from app.auth.firebase import firebase_auth_required, require_verified_email
 from app.extensions import db, limiter
 from app.media.schemas import MediaCreateSchema, MediaQuerySchema, MediaSchema, MediaSignResponseSchema, MediaSignSchema
-from app.media.service import check_count_limit, create_signed_upload, delete_stored_object, validate_media_payload
+from app.media.service import check_count_limit, create_signed_upload, delete_stored_object, storage_key_from_public_url, validate_media_payload
 from app.models.ad import Ad
 from app.models.media import Media
 from app.models.model import Model
@@ -95,6 +95,15 @@ class MediaResource(MethodView):
         except ValueError as exc:
             raise BadRequest(str(exc)) from exc
 
+        processing_status = "processed"
+        if payload["type"] == "photo":
+            pull_zone = current_app.config.get("BUNNY_PULL_ZONE_URL")
+            if (
+                storage_key_from_public_url(payload["url"], pull_zone)
+                and current_app.config.get("BUNNY_STORAGE_ZONE")
+                and current_app.config.get("BUNNY_STORAGE_PASSWORD")
+            ):
+                processing_status = "queued"
         media = Media(
             model_id=g.current_model.id,
             type=payload["type"],
@@ -103,6 +112,7 @@ class MediaResource(MethodView):
             position=payload.get("position", 0),
             perceptual_hash=payload.get("perceptual_hash"),
             status="pending",
+            processing_status=processing_status,
         )
         db.session.add(media)
         db.session.commit()
@@ -126,6 +136,7 @@ class MediaResource(MethodView):
             .where(
                 Media.model_id == model_id,
                 Media.status == "approved",
+                Media.processing_status == "processed",
                 Model.account_status == "active",
             )
             .order_by(Media.position.asc(), Media.created_at.asc())

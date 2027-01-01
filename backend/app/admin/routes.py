@@ -88,7 +88,7 @@ class AdminStatsResource(MethodView):
             "ads_pending_review": count(Ad, Ad.status == "pending_review"),
             "ad_views_total": int(db.session.scalar(db.select(func.coalesce(func.sum(Ad.view_count), 0))) or 0),
             "pending_comments": count(Comment, Comment.status == "pending"),
-            "pending_media": count(Media, Media.status == "pending"),
+            "pending_media": count(Media, Media.status == "pending", Media.processing_status == "processed"),
             "pending_verifications": count(VerificationRequest, VerificationRequest.status == "pending"),
             "open_reports": count(Report, Report.status == "open"),
             "new_contact_messages": count(ContactMessage, ContactMessage.status == "new"),
@@ -454,6 +454,8 @@ def _admin_media_dict(media: Media) -> dict:
         "thumbnail_url": media.thumbnail_url,
         "position": media.position,
         "status": media.status,
+        "processing_status": media.processing_status,
+        "processing_error": media.processing_error,
         "created_at": media.created_at,
         "model_display_name": model.display_name if model else None,
         "model_email": model.email if model else None,
@@ -513,6 +515,8 @@ class AdminMediaResource(MethodView):
         )
         if args["status"] != "all":
             stmt = stmt.where(Media.status == args["status"])
+        if args["status"] == "pending":
+            stmt = stmt.where(Media.processing_status == "processed")
         media = db.session.scalars(stmt).all()
         return [_admin_media_dict(m) for m in media]
 
@@ -524,7 +528,11 @@ class AdminDuplicateMediaResource(MethodView):
     def get(self):
         groups = db.session.execute(
             db.select(Media.perceptual_hash, func.count(Media.id))
-            .where(Media.perceptual_hash.is_not(None), Media.perceptual_hash != "")
+            .where(
+                Media.perceptual_hash.is_not(None),
+                Media.perceptual_hash != "",
+                Media.processing_status == "processed",
+            )
             .group_by(Media.perceptual_hash)
             .having(func.count(Media.id) > 1)
         ).all()
@@ -555,6 +563,8 @@ class AdminMediaItemResource(MethodView):
         media = db.session.get(Media, media_id, options=[selectinload(Media.model)])
         if not media:
             raise NotFound("Media not found")
+        if payload["action"] == "approve" and media.processing_status != "processed":
+            raise BadRequest("Media is still processing")
         media.status = "approved" if payload["action"] == "approve" else "rejected"
         _audit(
             g.current_model.id,

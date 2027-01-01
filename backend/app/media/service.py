@@ -87,6 +87,65 @@ def storage_key_from_public_url(public_url: str, pull_zone_url: str | None) -> s
     return key or None
 
 
+def download_stored_object(
+    public_url: str,
+    *,
+    storage_zone: str,
+    storage_password: str | None,
+    storage_region: str,
+    pull_zone_url: str | None,
+) -> bytes:
+    """Fetch the original uploaded bytes from Bunny Storage for server-side processing."""
+    key = storage_key_from_public_url(public_url, pull_zone_url)
+    if not key:
+        raise RuntimeError("Media URL is not in the configured Bunny pull zone")
+    if not storage_zone or not storage_password:
+        raise RuntimeError("Bunny Storage credentials are not configured (set BUNNY_STORAGE_PASSWORD)")
+    client = _make_s3_client(
+        storage_zone=storage_zone,
+        storage_password=storage_password,
+        storage_region=storage_region,
+    )
+    try:
+        response = client.get_object(Bucket=storage_zone, Key=key)
+        return response["Body"].read()
+    except Exception as exc:
+        raise RuntimeError(f"Could not download Bunny object: {exc}") from exc
+
+
+def upload_processed_object(
+    data: bytes,
+    *,
+    model_id: str,
+    storage_zone: str,
+    storage_password: str | None,
+    storage_region: str,
+    pull_zone_url: str,
+    extension: str = "webp",
+    content_type: str = "image/webp",
+) -> tuple[str, str]:
+    """Upload processed bytes under a new key and return (key, public_url)."""
+    if not storage_zone or not storage_password:
+        raise RuntimeError("Bunny Storage credentials are not configured (set BUNNY_STORAGE_PASSWORD)")
+    key = f"models/{model_id}/{uuid.uuid4().hex}-processed.{extension}"
+    client = _make_s3_client(
+        storage_zone=storage_zone,
+        storage_password=storage_password,
+        storage_region=storage_region,
+    )
+    try:
+        client.put_object(
+            Bucket=storage_zone,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+            CacheControl="public, max-age=31536000, immutable",
+        )
+    except Exception as exc:
+        raise RuntimeError(f"Could not upload processed Bunny object: {exc}") from exc
+    return key, f"{pull_zone_url.rstrip('/')}/{key}"
+
+
 def delete_stored_object(
     public_url: str,
     *,

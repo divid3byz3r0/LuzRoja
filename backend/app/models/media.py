@@ -18,5 +18,9 @@ class Media(UUIDMixin, TimestampMixin, db.Model):
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     perceptual_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending", server_default="pending", index=True)
+    processing_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="processed", server_default="processed", index=True
+    )  # queued|processing|processed|failed
+    processing_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     model = relationship("Model", back_populates="media")

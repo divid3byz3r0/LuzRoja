@@ -31,6 +31,20 @@ services:
       - ../backend:/app
     command: flask --app app run --debug --host=0.0.0.0 --port=8000
 
+  worker:
+    build:
+      context: ../backend
+    env_file:
+      - ../backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://model_ads:model_ads@postgres:5432/model_ads
+    volumes:
+      - ../backend:/app
+    command: python -m app.media.worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   frontend:
     build:
       context: ../frontend
