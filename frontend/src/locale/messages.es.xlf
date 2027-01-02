@@ -787,16 +787,16 @@
         <target>Luz Roja — Admin</target>
       </trans-unit>
       <trans-unit id="seo.categoryMen" datatype="html">
-        <source>Men models</source>
-        <target>Modelos hombres</target>
+        <source>Masculine Models</source>
+        <target>Modelos Masculinos</target>
       </trans-unit>
       <trans-unit id="seo.categoryTrans" datatype="html">
-        <source>Trans models</source>
-        <target>Modelos trans</target>
+        <source>Trans Models</source>
+        <target>Modelos Trans</target>
       </trans-unit>
       <trans-unit id="seo.categoryWomen" datatype="html">
-        <source>Women models</source>
-        <target>Modelos mujeres</target>
+        <source>Feminine Models</source>
+        <target>Modelos Femeninas</target>
       </trans-unit>
       <trans-unit id="seo.in" datatype="html">
         <source>in</source>
@@ -2423,16 +2423,16 @@
         <target>Categoría</target>
       </trans-unit>
       <trans-unit id="listingsCategory.female" datatype="html">
-        <source> Women </source>
-        <target>Mujeres</target>
+        <source> Feminine Models </source>
+        <target>Modelos Femeninas</target>
       </trans-unit>
       <trans-unit id="listingsCategory.male" datatype="html">
-        <source> Men </source>
-        <target>Hombres</target>
+        <source> Masculine Models </source>
+        <target>Modelos Masculinos</target>
       </trans-unit>
       <trans-unit id="listingsCategory.trans" datatype="html">
-        <source> Trans </source>
-        <target>Trans</target>
+        <source> Trans Models </source>
+        <target>Modelos Trans</target>
       </trans-unit>
       <trans-unit id="filters.search" datatype="html">
         <source>Search</source>

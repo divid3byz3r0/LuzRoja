@@ -1595,21 +1595,21 @@
         </context-group>
       </trans-unit>
       <trans-unit id="seo.categoryMen" datatype="html">
-        <source>Men models</source>
+        <source>Masculine Models</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/core/seo-phrases.ts</context>
           <context context-type="linenumber">6</context>
         </context-group>
       </trans-unit>
       <trans-unit id="seo.categoryTrans" datatype="html">
-        <source>Trans models</source>
+        <source>Trans Models</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/core/seo-phrases.ts</context>
           <context context-type="linenumber">8</context>
         </context-group>
       </trans-unit>
       <trans-unit id="seo.categoryWomen" datatype="html">
-        <source>Women models</source>
+        <source>Feminine Models</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/core/seo-phrases.ts</context>
           <context context-type="linenumber">10</context>
@@ -4549,21 +4549,21 @@
         </context-group>
       </trans-unit>
       <trans-unit id="listingsCategory.female" datatype="html">
-        <source> Women </source>
+        <source> Feminine Models </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/listings/listings-page.component.ts</context>
           <context context-type="linenumber">73,75</context>
         </context-group>
       </trans-unit>
       <trans-unit id="listingsCategory.male" datatype="html">
-        <source> Men </source>
+        <source> Masculine Models </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/listings/listings-page.component.ts</context>
           <context context-type="linenumber">84,86</context>
         </context-group>
       </trans-unit>
       <trans-unit id="listingsCategory.trans" datatype="html">
-        <source> Trans </source>
+        <source> Trans Models </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/listings/listings-page.component.ts</context>
           <context context-type="linenumber">95,97</context>
@@ -4724,14 +4724,14 @@
         <source>Compare profiles, photos, services and contact details on Luz Roja. 18+ only.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/listings/listings-page.component.ts</context>
-          <context context-type="linenumber">343</context>
+          <context context-type="linenumber">345</context>
         </context-group>
       </trans-unit>
       <trans-unit id="listings.loadError" datatype="html">
         <source>The API may be offline. Please try again shortly.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/public/listings/listings-page.component.ts</context>
-          <context context-type="linenumber">555</context>
+          <context context-type="linenumber">557</context>
         </context-group>
       </trans-unit>
       <trans-unit id="login.eyebrow" datatype="html">

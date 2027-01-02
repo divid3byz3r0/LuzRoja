@@ -3,11 +3,11 @@ import { AdCategory } from './services/api.types';
 export function categoryModelsLabel(category: AdCategory | null | undefined): string {
   switch (category) {
     case 'male':
-      return $localize`:@@seo.categoryMen:Men models`;
+      return $localize`:@@seo.categoryMen:Masculine Models`;
     case 'trans':
-      return $localize`:@@seo.categoryTrans:Trans models`;
+      return $localize`:@@seo.categoryTrans:Trans Models`;
     default:
-      return $localize`:@@seo.categoryWomen:Women models`;
+      return $localize`:@@seo.categoryWomen:Feminine Models`;
   }
 }
 

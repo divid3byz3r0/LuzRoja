@@ -70,7 +70,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           (click)="selectCategory('female')"
           i18n="@@listingsCategory.female"
         >
-          Women
+          Feminine Models
         </button>
         <button
           type="button"
@@ -81,7 +81,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           (click)="selectCategory('male')"
           i18n="@@listingsCategory.male"
         >
-          Men
+          Masculine Models
         </button>
         <button
           type="button"
@@ -92,7 +92,7 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
           (click)="selectCategory('trans')"
           i18n="@@listingsCategory.trans"
         >
-          Trans
+          Trans Models
         </button>
       </div>
 
@@ -240,8 +240,8 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .section { padding: 2rem 0 3rem; }
     .section-head { display: flex; justify-content: space-between; gap: 1rem; align-items: end; margin-bottom: 1.25rem; flex-wrap: wrap; }
     .section-head p { margin: 0; }
-    .category-bar { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 1rem; }
-    .category-tab { background: #111; color: var(--text-muted); border: none; padding: 0.7rem 1.2rem; min-height: 44px; cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.82rem; }
+    .category-bar { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 1rem; }
+    .category-tab { background: #111; color: var(--text-muted); border: none; padding: 0.7rem 1rem; min-height: 44px; cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.78rem; line-height: 1.2; text-align: center; }
     .category-tab + .category-tab { border-left: 1px solid var(--border); }
     .category-tab.active { background: var(--accent); color: #fff; }
     .category-tab:hover:not(.active) { color: var(--text); }
@@ -277,6 +277,8 @@ const CATEGORY_PATHS: Record<AdCategory, string> = { female: 'women', male: 'men
     .view-btn { margin-top: auto; width: 100%; }
     @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero-media { min-height: 240px; } }
     @media (max-width: 640px) {
+      .category-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+      .category-tab { padding: 0.55rem 0.3rem; font-size: 0.66rem; letter-spacing: 0.03em; }
       .grid { grid-template-columns: 1fr; }
       .listing-card { flex-direction: column; }
       .listing-media { width: 100%; flex-basis: auto; min-height: 0; height: 180px; border-right: none; border-bottom: 1px solid var(--border); }
