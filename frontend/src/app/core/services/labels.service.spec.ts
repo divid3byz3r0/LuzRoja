@@ -25,5 +25,6 @@ describe('LabelsService', () => {
     expect(labels.mediaStatus('rejected')).toBe('Rejected');
     expect(labels.verificationStatus('verified')).toBe('Verified');
     expect(labels.requestStatus('approved')).toBe('Approved');
+    expect(labels.accountStatus('deleted')).toBe('Deleted');
   });
 });

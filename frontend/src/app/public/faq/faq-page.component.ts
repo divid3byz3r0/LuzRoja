@@ -140,6 +140,11 @@ export class FaqPageComponent {
       question: $localize`:@@faq.q.referrals:Q: How do referral codes work?`,
       answer: $localize`:@@faq.a.referrals:A: Every model gets a referral code and link in My Profile. When another model signs up using your link and completes verification, their account is linked to yours. Contact the admin to claim your referral reward, subject to verification and approval.`,
     },
+    {
+      id: 'delete-account',
+      question: $localize`:@@faq.q.deleteAccount:Q: How do I request deletion of my account and data?`,
+      answer: $localize`:@@faq.a.deleteAccount:A: Send a request through the contact form with category "Account deletion" or email soporte@luzroja.vip. After verifying ownership, we delete or anonymize your profile, ads, gallery media and private verification documents, and remove the sign-in identity. Limited audit, security and record-keeping metadata may be retained as required by law.`,
+    },
   ];
 
   constructor() {

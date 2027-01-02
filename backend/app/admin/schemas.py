@@ -91,6 +91,20 @@ class AdminModelSuspendSchema(Schema):
     reason = fields.String(required=True, validate=validate.Length(min=3, max=1000))
 
 
+class AdminModelDeleteAccountSchema(Schema):
+    confirm_email = fields.Email(required=True, validate=validate.Length(max=320))
+    request_reference = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=120))
+
+
+class AdminModelDeleteAccountResultSchema(Schema):
+    model_id = fields.String()
+    status = fields.String()
+    ads_deleted = fields.Integer()
+    media_deleted = fields.Integer()
+    verification_documents_purged = fields.Integer()
+    firebase_user_deleted = fields.Boolean()
+
+
 class AdminStatsSchema(Schema):
     models_total = fields.Integer()
     models_verified = fields.Integer()

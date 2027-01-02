@@ -233,7 +233,7 @@ export interface AdminDuplicateMediaGroup {
   items: AdminMedia[];
 }
 
-export type ContactCategory = 'premium' | 'verification' | 'report' | 'support' | 'other';
+export type ContactCategory = 'premium' | 'verification' | 'report' | 'support' | 'account_deletion' | 'other';
 export type ContactStatus = 'new' | 'read' | 'resolved';
 
 export interface ContactMessage {

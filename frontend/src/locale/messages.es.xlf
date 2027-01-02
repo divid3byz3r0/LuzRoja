@@ -578,6 +578,10 @@
         <source>General support</source>
         <target>Soporte general</target>
       </trans-unit>
+      <trans-unit id="contact.categoryAccountDeletion" datatype="html">
+        <source>Account deletion</source>
+        <target>Eliminación de cuenta</target>
+      </trans-unit>
       <trans-unit id="contact.categoryOther" datatype="html">
         <source>Other</source>
         <target>Otro</target>
@@ -938,6 +942,10 @@
         <source>Banned</source>
         <target>Bloqueada</target>
       </trans-unit>
+      <trans-unit id="accountStatus.deleted" datatype="html">
+        <source>Deleted</source>
+        <target>Eliminado</target>
+      </trans-unit>
       <trans-unit id="mediaStatus.pending" datatype="html">
         <source>Pending review</source>
         <target>Pendiente de revisión</target>
@@ -1003,8 +1011,16 @@
         <target>Cuenta suspendida</target>
       </trans-unit>
       <trans-unit id="account.suspendedBody" datatype="html">
-        <source>Your account has been suspended. Please contact platform administration for details.</source>
-        <target>Tu cuenta ha sido suspendida. Contacta con la administración de la plataforma para más detalles.</target>
+        <source>Your account has been suspended. If you believe this is a mistake, contact platform administration to appeal.</source>
+        <target>Tu cuenta está suspendida. Si crees que es un error, contacta a la administración de la plataforma para apelar.</target>
+      </trans-unit>
+      <trans-unit id="account.contactSupport" datatype="html">
+        <source>Contact support</source>
+        <target>Contactar soporte</target>
+      </trans-unit>
+      <trans-unit id="account.emailSupport" datatype="html">
+        <source>Email support</source>
+        <target>Enviar correo a soporte</target>
       </trans-unit>
       <trans-unit id="dashboard.signedIn" datatype="html">
         <source>Signed in</source>
@@ -1109,6 +1125,10 @@
       <trans-unit id="form.saveProfile" datatype="html">
         <source>Save profile</source>
         <target>Guardar perfil</target>
+      </trans-unit>
+      <trans-unit id="dashboard.requestDeletion" datatype="html">
+        <source>Request account deletion</source>
+        <target>Solicitar eliminación de cuenta</target>
       </trans-unit>
       <trans-unit id="referral.title" datatype="html">
         <source>Invite other models</source>
@@ -2082,6 +2102,14 @@
         <source>A: Every model gets a referral code and link in My Profile. When another model signs up using your link and completes verification, their account is linked to yours. Contact the admin to claim your referral reward, subject to verification and approval.</source>
         <target>R: Cada modelo recibe un código y enlace de referido en Mi Perfil. Cuando otro modelo se registra con tu enlace y completa la verificación, su cuenta queda vinculada a la tuya. Contacta al administrador para reclamar tu recompensa por referido, sujeta a verificación y aprobación.</target>
       </trans-unit>
+      <trans-unit id="faq.q.deleteAccount" datatype="html">
+        <source>Q: How do I request deletion of my account and data?</source>
+        <target>P: ¿Cómo solicito la eliminación de mi cuenta y mis datos?</target>
+      </trans-unit>
+      <trans-unit id="faq.a.deleteAccount" datatype="html">
+        <source>A: Send a request through the contact form with category "Account deletion" or email soporte@luzroja.vip. After verifying ownership, we delete or anonymize your profile, ads, gallery media and private verification documents, and remove the sign-in identity. Limited audit, security and record-keeping metadata may be retained as required by law.</source>
+        <target>R: Envía una solicitud mediante el formulario de contacto con la categoría «Eliminación de cuenta» o escribe a soporte@luzroja.vip. Tras verificar la titularidad, eliminamos o anonimizamos tu perfil, anuncios, medios de la galería y documentos privados de verificación, y eliminamos la identidad de inicio de sesión. Pueden conservarse metadatos limitados de auditoría, seguridad y registro según lo exija la ley.</target>
+      </trans-unit>
       <trans-unit id="seo.faqDescription" datatype="html">
         <source>Answers about Luz Roja for clients and models: verification, publishing ads, media limits, premium and referral codes.</source>
         <target>Respuestas sobre Luz Roja para clientes y modelos: verificación, publicación de anuncios, límites de medios, premium y códigos de referido.</target>
@@ -2331,8 +2359,8 @@
         <target>Tus derechos y contacto</target>
       </trans-unit>
       <trans-unit id="legal.privacy.rightsBody" datatype="html">
-        <source> You may request access to, correction of, or deletion of your personal data by contacting the platform administration through the private support channel. Account and document deletion requests are handled according to applicable law and our record-keeping obligations. </source>
-        <target>Puedes solicitar el acceso, la corrección o la eliminación de tus datos personales contactando a la administración de la plataforma por el canal de soporte privado. Las solicitudes de eliminación de cuentas y documentos se gestionan conforme a la ley aplicable y nuestras obligaciones de conservación de registros.</target>
+        <source> You may request access to, correction of, or deletion of your personal data using the contact form (category Account deletion) or by emailing soporte@luzroja.vip. We verify ownership before processing. Account deletion removes or anonymizes your profile data, ads, gallery media and private verification documents; limited audit, security and record-keeping metadata may be retained as required by applicable law. See our compliance notes for the current operational procedure. </source>
+        <target>Puedes solicitar el acceso, la corrección o la eliminación de tus datos personales mediante el formulario de contacto (categoría Eliminación de cuenta) o escribiendo a soporte@luzroja.vip. Verificamos la titularidad antes de procesar la solicitud. La eliminación de la cuenta elimina o anonimiza los datos de tu perfil, anuncios, medios de la galería y documentos privados de verificación; pueden conservarse metadatos limitados de auditoría, seguridad y registro según lo exija la legislación aplicable. Consulta nuestras notas de cumplimiento para el procedimiento operativo vigente.</target>
       </trans-unit>
       <trans-unit id="legal.dmca.title" datatype="html">
         <source>DMCA &amp; Copyright Policy</source>

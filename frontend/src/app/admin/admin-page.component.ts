@@ -1070,6 +1070,8 @@ export class AdminPageComponent {
         return $localize`:@@contact.categoryReport:Report content`;
       case 'support':
         return $localize`:@@contact.categorySupport:General support`;
+      case 'account_deletion':
+        return $localize`:@@contact.categoryAccountDeletion:Account deletion`;
       default:
         return $localize`:@@contact.categoryOther:Other`;
     }

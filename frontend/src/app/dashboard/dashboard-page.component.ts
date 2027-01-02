@@ -56,8 +56,12 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
       } @else if (accountSuspended()) {
         <div class="card state">
           <h2 i18n="@@account.suspendedTitle">Account suspended</h2>
-          <p class="muted" i18n="@@account.suspendedBody">Your account has been suspended. Please contact platform administration for details.</p>
-          <button type="button" class="btn btn-secondary" (click)="auth.signOut()" i18n="@@auth.signOut">Sign out</button>
+          <p class="muted" i18n="@@account.suspendedBody">Your account has been suspended. If you believe this is a mistake, contact platform administration to appeal.</p>
+          <div class="badges">
+            <a class="btn" routerLink="/contact" [queryParams]="{ category: 'support' }" i18n="@@account.contactSupport">Contact support</a>
+            <a class="btn btn-secondary" href="mailto:soporte&#64;luzroja.vip" i18n="@@account.emailSupport">Email support</a>
+            <button type="button" class="btn btn-secondary" (click)="auth.signOut()" i18n="@@auth.signOut">Sign out</button>
+          </div>
         </div>
       } @else {
         <div class="account-bar card">
@@ -170,6 +174,9 @@ function internationalPhoneValidator(control: AbstractControl): ValidationErrors
               }
               <button type="submit" class="btn btn-secondary" [class.btn-dirty]="profileForm.dirty" i18n="@@form.saveProfile">Save profile</button>
             </form>
+            <p class="muted small deletion-link">
+              <a routerLink="/contact" [queryParams]="{ category: 'account_deletion' }" i18n="@@dashboard.requestDeletion">Request account deletion</a>
+            </p>
 
             <div class="referral-box">
               <h3 i18n="@@referral.title">Invite other models</h3>

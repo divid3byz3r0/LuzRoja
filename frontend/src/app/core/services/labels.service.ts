@@ -73,6 +73,8 @@ export class LabelsService {
         return $localize`:@@accountStatus.suspended:Suspended`;
       case 'banned':
         return $localize`:@@accountStatus.banned:Banned`;
+      case 'deleted':
+        return $localize`:@@accountStatus.deleted:Deleted`;
       default:
         return status;
     }

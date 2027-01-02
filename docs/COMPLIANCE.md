@@ -8,9 +8,10 @@
 - **18+ only:** registration is through Firebase Auth (Google/social). Models must
   complete manual verification before ads publish directly; unverified models' ads
   go to `pending_review`.
-- **Verification evidence:** legal ID photo + selfie holding the one-time reference
-  code, uploaded to a dedicated **private** Bunny Storage zone (S3 presigned PUT).
-  Files are never placed in a public pull zone.
+- **Verification evidence:** a photo holding the handwritten one-time reference
+  code (face optional) is required; legal ID is optional for now. Files are uploaded
+  to a dedicated **private** Bunny Storage zone (S3 presigned PUT) and never placed
+  in a public pull zone.
 - **Admin review:** moderators compare ID/selfie to public gallery and approve/reject.
   Decisions are recorded on `verification_requests` and `admin_audit_log`; every
   admin document preview adds `verification.document_viewed`.
@@ -27,6 +28,59 @@
   - Manual purge: `POST /api/admin/verification-requests/{id}/purge-documents`
     (audited as `verification.documents_purged`).
   - Deleting a document removes the Bunny object and clears `id_document_ref`/`selfie_ref`.
+
+## Account deletion / data-rights process
+
+This is the operational procedure for access, correction, deletion and appeal requests.
+
+1. **Intake:** the model submits the public contact form (`/en|es/contact`, category
+   **Account deletion**) or emails `soporte@luzroja.vip` from their account email.
+   Requests are visible in Admin → Contact messages (and trigger the Telegram
+   `🗑️ Account deletion request` alert). Suspended models can appeal via the contact
+   form (`category=support`) link shown on the suspended card or the support email.
+2. **Verify ownership:** confirm the request matches the account email / signed-in
+   model (Firebase UID + email). Do not process from a third party or unverified address.
+   Use the admin notes to record the contact request reference.
+3. **Process the deletion** (admin-only; never from the frontend):
+   - CLI inside the backend container:
+     ```bash
+     flask --app app delete-account user@example.com        --confirm-email user@example.com        --reference "contact-message-id-or-note"        --admin-email your-admin@example.com
+     ```
+   - or admin API: `POST /api/admin/models/{model_id}/delete-account` with
+     `{ "confirm_email": "user@example.com", "request_reference": "..." }`
+     (admin session required; admins must be demoted before deletion).
+   The operation:
+   - deletes the Firebase Auth user (sign-in identity removed);
+   - deletes all media objects from Bunny public storage (processed photos, thumbnails)
+     and deletes media/ads/comment replies/premium grants;
+   - purges private verification documents (IDs/selfies) and clears their storage refs;
+   - detaches referred models (`referred_by_model_id = NULL`) and rotates the old
+     referral code;
+   - anonymizes the `models` row to a tombstone: `account_status='deleted'`,
+     `display_name='Deleted account'`, placeholder `deleted-<id>@deleted.invalid`
+     email, phone/physical/acquisition cleared; original `firebase_uid` is kept only
+     so still-valid old tokens are blocked (`403`);
+   - keeps minimal non-image audit/record-keeping metadata: verification request
+     rows (with document refs cleared), `verified_at`/`age_verified_at` dates,
+     admin audit log (`model.deleted` with request reference and counts), and existing
+     moderation/audit records.
+   - The admin audit entry records `model.deleted` with request reference and counts.
+4. **Respond** to the requester confirming completion (use support email; do not
+   include retained internal-only metadata).
+5. **Backups:** local/offsite database backups rotate per retention; deleted/anonymized
+   rows disappear as backups expire. If a legal hold applies, document it and consult
+   counsel before deleting the tombstone/audit metadata.
+6. **Timeline:** target response and completion within 30 days (or shorter if required
+   by applicable law; confirm with counsel). Access/correction requests: provide/update
+   the copy of profile data visible in the account/admin panel; use the same verification
+   of ownership.
+
+## Suspended accounts / appeals
+
+- Suspended accounts cannot use authenticated APIs (403) and their public content is hidden.
+- The dashboard suspended card links to the contact form (`/contact?category=support`)
+  and `soporte@luzroja.vip` for appeals.
+- Admin suspend/reactivate actions are audited (`model.suspended` / `model.reactivated`).
 
 ## Content moderation & reporting
 

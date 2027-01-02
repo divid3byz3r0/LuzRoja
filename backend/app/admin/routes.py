@@ -18,6 +18,8 @@ from app.admin.schemas import (
     AdminContactUpdateSchema,
     AdminDocumentUrlSchema,
     AdminModelSchema,
+    AdminModelDeleteAccountResultSchema,
+    AdminModelDeleteAccountSchema,
     AdminModelSuspendSchema,
     AdminModelUpdateSchema,
     AdminReportQuerySchema,
@@ -36,6 +38,7 @@ from app.admin.constants import ALLOWED_DURATION_DAYS, ALLOWED_PREMIUM_TIERS
 from app.verification import service as verification_service
 from app.verification.retention import purge_request_documents
 from app.media.schemas import AdminDuplicateMediaGroupSchema, AdminMediaModerationSchema, AdminMediaQuerySchema, AdminMediaSchema
+from app.accounts.deletion import anonymize_account
 from app.ads.schemas import AdSchema
 from app.ads.service import apply_free_ad_expiry, serialize_ad
 from app.auth.firebase import admin_required
@@ -284,6 +287,32 @@ class AdminModelResource(MethodView):
             )
         db.session.commit()
         return model
+
+
+@blp.route("/models/<uuid:model_id>/delete-account")
+class AdminModelDeleteAccountResource(MethodView):
+    @admin_required
+    @blp.arguments(AdminModelDeleteAccountSchema)
+    @blp.response(200, AdminModelDeleteAccountResultSchema)
+    def post(self, payload, model_id):
+        model = db.session.get(Model, model_id)
+        if not model:
+            raise NotFound("Model not found")
+        if model.is_admin or model.role == "admin":
+            raise BadRequest("Demote admin accounts before deleting them")
+        if (payload["confirm_email"] or "").strip().lower() != (model.email or "").lower():
+            raise BadRequest("confirm_email does not match the model email")
+        try:
+            return anonymize_account(
+                model,
+                admin_id=g.current_model.id,
+                request_reference=payload.get("request_reference"),
+            )
+        except ValueError as exc:
+            raise BadRequest(str(exc)) from exc
+        except RuntimeError as exc:
+            db.session.rollback()
+            raise ServiceUnavailable(str(exc)) from exc
 
 
 @blp.route("/models/<uuid:model_id>/suspend")

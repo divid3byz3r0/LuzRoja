@@ -33,6 +33,36 @@ def register_cli(app) -> None:
         db.session.commit()
         click.echo(f"Demoted {model.email}.")
 
+    @app.cli.command("delete-account")
+    @click.argument("email")
+    @click.option("--confirm-email", required=True, help="Must exactly match the target account email.")
+    @click.option("--reference", default=None, help="Optional deletion request/reference note.")
+    @click.option("--admin-email", default=None, help="Admin email to record in the audit log.")
+    def delete_account_cli(email: str, confirm_email: str, reference: str | None, admin_email: str | None) -> None:
+        """Anonymize/delete a model account and purge media/verification documents."""
+        from app.accounts.deletion import anonymize_account
+
+        target = db.session.scalar(db.select(Model).where(Model.email == email.strip().lower()))
+        if not target:
+            raise click.ClickException(f"No model found with email {email}")
+        if target.is_admin or target.role == "admin":
+            raise click.ClickException("Demote admin accounts before deleting them.")
+        if target.email.strip().lower() != confirm_email.strip().lower():
+            raise click.ClickException("--confirm-email must exactly match the target account email.")
+        admin_id = None
+        if admin_email:
+            admin = db.session.scalar(db.select(Model).where(Model.email == admin_email.strip().lower()))
+            if not admin or not (admin.is_admin or admin.role == "admin"):
+                raise click.ClickException("--admin-email must match an existing admin account.")
+            admin_id = admin.id
+        result = anonymize_account(target, admin_id=admin_id, request_reference=reference)
+        click.echo(
+            f"Account {result['model_id']} deleted/anonymized: "
+            f"ads={result['ads_deleted']} media={result['media_deleted']} "
+            f"verification_docs={result['verification_documents_purged']} "
+            f"firebase_deleted={result['firebase_user_deleted']}"
+        )
+
     @app.cli.command("telegram-test")
     def telegram_test() -> None:
         """Send a test alert to configured Telegram admin chats."""

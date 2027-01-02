@@ -78,8 +78,12 @@ def notify_admins(text: str) -> None:
 
 
 def notify_contact_message(message) -> None:
-    is_premium = message.category == "premium"
-    title = "💎 <b>Premium inquiry</b>" if is_premium else "📩 <b>New contact message</b>"
+    if message.category == "account_deletion":
+        title = "🗑️ <b>Account deletion request</b>"
+    elif message.category == "premium":
+        title = "💎 <b>Premium inquiry</b>"
+    else:
+        title = "📩 <b>New contact message</b>"
     url = _admin_url("/admin")
     text = "\n".join(
         [

@@ -7,7 +7,7 @@ import { SeoService } from '../../core/services/seo.service';
 import { ContactCategory } from '../../core/services/api.types';
 import { AnalyticsService } from '../../core/services/analytics.service';
 
-const CATEGORIES: ContactCategory[] = ['premium', 'verification', 'report', 'support', 'other'];
+const CATEGORIES: ContactCategory[] = ['premium', 'verification', 'report', 'support', 'account_deletion', 'other'];
 
 @Component({
   selector: 'app-contact-page',
@@ -34,6 +34,7 @@ const CATEGORIES: ContactCategory[] = ['premium', 'verification', 'report', 'sup
               <option value="verification" i18n="@@contact.categoryVerification">Verification</option>
               <option value="report" i18n="@@contact.categoryReport">Report content</option>
               <option value="support" i18n="@@contact.categorySupport">General support</option>
+              <option value="account_deletion" i18n="@@contact.categoryAccountDeletion">Account deletion</option>
               <option value="other" i18n="@@contact.categoryOther">Other</option>
             </select>
 

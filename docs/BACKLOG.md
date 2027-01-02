@@ -26,6 +26,8 @@ Working backlog for Luz Roja (Angular SSR + Flask + PostgreSQL + Firebase Auth +
 - Monitoring: `infra/scripts/monitor.sh` checks frontend HTTP (follows `/en/` redirect), backend `/api/health`, Compose services (`frontend`, `backend`, `scheduler`, `worker`, `postgres`, `redis`), Postgres/Redis readiness, disk, backup freshness, live TLS cert expiry; deduplicated Telegram state alerts + `--test` / `--dry-run` / `MONITOR_VERBOSE=1`; cron installed
 - Rate limiting: Redis-backed Flask-Limiter, `ProxyFix` real-IP behind Nginx (`X-Forwarded-For $remote_addr`), per-IP public limits and per-model authenticated write limits
 - Admin QOL: KPI strip (`/api/admin/stats`), current plan in grant table/modal, View profile link (`profile_ad_id`), full description/services on pending ads, Acquisition Source / Referral columns, reports/contact/verification/media queues, audit log
+- **Account deletion / data-rights process:** public contact category `account_deletion` (+ Telegram alert), dashboard request link, admin-only CLI `flask --app app delete-account <email> --confirm-email ... --reference ... --admin-email ...` and `POST /api/admin/models/{id}/delete-account`, anonymizing tombstone + media/ads/verification-doc purge + Firebase user deletion + audit entry; procedure documented in `docs/COMPLIANCE.md`; FAQ + privacy policy updated
+- **Suspended-account appeals:** suspended dashboard card links to `/contact?category=support` and `soporte@luzroja.vip`; admin suspend/reactivate remains audited
 - Tests: backend pytest **75 passing**; frontend Karma headless Chromium **10 specs passing** (`karma.conf.js`, `npm test -- --watch=false`)
 
 ---
@@ -33,8 +35,6 @@ Working backlog for Luz Roja (Angular SSR + Flask + PostgreSQL + Firebase Auth +
 ## 🔴 P1 — Compliance / trust (active)
 
 - [ ] **CSAM / extreme-content reporting & escalation workflow** — define policy, responsible person, reporting destinations/authorities per jurisdiction, evidence handling, and takedown workflow
-- [ ] **Account deletion / data-rights process** — define and document how deletion requests are handled (purge private docs, anonymize/delete profile and ads/media, retain legally required audit/record-keeping data)
-- [ ] **Suspended-account appeal/contact link** — replace generic text on suspended card with link to `/contact?category=support` (or dedicated appeal flow)
 
 ---
 

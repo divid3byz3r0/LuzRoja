@@ -1,6 +1,6 @@
 from marshmallow import Schema, fields, validate
 
-CONTACT_CATEGORIES = ("premium", "verification", "report", "support", "other")
+CONTACT_CATEGORIES = ("premium", "verification", "report", "support", "account_deletion", "other")
 
 
 class ContactMessageCreateSchema(Schema):

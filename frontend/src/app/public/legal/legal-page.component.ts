@@ -84,9 +84,10 @@ import { SeoService } from '../../core/services/seo.service';
 
           <h2 i18n="@@legal.privacy.rightsTitle">Your rights and contact</h2>
           <p i18n="@@legal.privacy.rightsBody">
-            You may request access to, correction of, or deletion of your personal data by contacting the platform administration
-            through the private support channel. Account and document deletion requests are handled according to applicable law
-            and our record-keeping obligations.
+            You may request access to, correction of, or deletion of your personal data using the contact form (category Account deletion)
+            or by emailing soporte&#64;luzroja.vip. We verify ownership before processing. Account deletion removes or anonymizes your profile
+            data, ads, gallery media and private verification documents; limited audit, security and record-keeping metadata may be retained
+            as required by applicable law. See our compliance notes for the current operational procedure.
           </p>
         }
 

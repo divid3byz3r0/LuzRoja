@@ -189,7 +189,8 @@ docker compose --env-file infra/.env -f infra/docker-compose.prod.yml logs -f
 - Canonical photo processing runs in separate `worker` container (`python -m app.media.worker`, DB queue `FOR UPDATE SKIP LOCKED`): Pillow auto-orient/metadata strip/max 2048px/WebP/server pHash/prominent diagonal + corner watermark; worker uploads new processed key, updates URL/hash, deletes raw original, sets `processing_status=processed|failed`. Dashboard polls `/api/media/mine` while queued/processing and shows progress/failure UI. Client still resizes/WebP for upload; client watermark removed. Videos remain unprocessed (deferred).
 - Guests can create reports for ads/comments via rate-limited public endpoint; admin queue resolves/dismisses with audit.
 - Comment sanitization uses `bleach` (no HTML tags); rate limits via Flask-Limiter (`RATELIMIT_STORAGE_URI`, Redis in production). `ProxyFix` trusts one Nginx hop; Nginx sets `X-Forwarded-For $remote_addr`; authenticated write limits key by model id, public limits by real client IP.
-- Legal pages live at `/legal/{terms,privacy,dmca}`; compliance template in `docs/COMPLIANCE.md` (not legal advice).
+- Legal pages live at `/legal/{terms,privacy,dmca}`; compliance template + account deletion SOP in `docs/COMPLIANCE.md` (not legal advice).
+- Account deletion: contact category `account_deletion`, admin API `POST /api/admin/models/{id}/delete-account` / CLI `delete-account` (service `app/accounts/deletion.py`) deletes Firebase user, public media/ads/comments/grants, purges verification docs, anonymizes model tombstone (`account_status=deleted`), keeps minimal audit/verification metadata, logs `model.deleted`. Suspended dashboard card links to contact support for appeals.
 - Admin CLI: `flask --app app promote-admin <email>` / `demote-admin <email>`.
 
 ## Media (model-scoped)
